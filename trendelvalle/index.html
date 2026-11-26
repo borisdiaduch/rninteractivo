@@ -46,14 +46,14 @@
   /* destacado: un dato o idea clave del texto, con filete negro a la izquierda */
   .destacado{ margin:30px 0; padding:2px 0 2px 18px; border:0; border-left:3px solid var(--black); }
   .destacado p{ margin:0; font-family:var(--serif); font-size:21px; line-height:1.45; font-weight:700; color:var(--black); }
-  .foto-nota img, .foto-ph{ display:block; width:100%; height:auto; }
+  .foto-nota img, .foto-ph{ display:block; width:100%; height:auto; border-radius:5px; overflow:hidden; }
   .foto-ph{ aspect-ratio:3/2; display:flex; align-items:center; justify-content:center; background:#e9e7e0; color:#8d8a80; font-size:13px; font-weight:600; letter-spacing:.02em; text-transform:uppercase; }
   .foto-nota figcaption{ display:flex; justify-content:space-between; align-items:baseline; gap:18px; margin-top:8px; }
   .foto-cred{ flex:none; font-size:12px; line-height:1.3; color:#8f8f8a; }
   /* mosaico de fotos estáticas (ancho intermedio): una grande arriba y dos abajo; epígrafe al ancho del texto */
   .mosaico{ max-width:1000px; margin:60px auto 64px; padding:0 18px; }
   .mosaico-grid{ display:grid; grid-template-columns:1fr 1fr; gap:14px; }
-  .mosaico-grid > *{ display:block; width:100%; aspect-ratio:3/2; object-fit:cover; }
+  .mosaico-grid > *{ border-radius:5px; overflow:hidden; display:block; width:100%; aspect-ratio:3/2; object-fit:cover; }
   .mosaico-grid > .foto-ph{ display:flex; }
   .mosaico-grid > :first-child{ grid-column:1 / -1; aspect-ratio:2/0.8; }
   .mosaico figcaption{ max-width:624px; margin:12px auto 0; }
@@ -72,7 +72,7 @@
   #scVid .sc-step.vacio{ height:var(--vh); }
   #scVid .sc-step.vacio:last-child{ height:calc(var(--vh) * 1.4); }
   .sc-step:last-child{ height:calc(var(--vh) * 1.5); }
-  .box{ pointer-events:auto; width:430px; max-width:100%; background:#fff; border-radius:15px;
+  .box{ pointer-events:auto; width:430px; max-width:100%; background:#fff; border-radius:5px;
         padding:16px 18px 18px; box-shadow:0 14px 36px rgba(20,20,20,.13), 0 1px 3px rgba(20,20,20,.08); will-change:transform; }
   .box .k{ display:flex; align-items:center; gap:8px; font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.02em; color:var(--muted); }
   .box .k b{ display:inline-flex; width:32px; height:30px; padding:0; border-radius:50%; background:#000; color:#fff;
@@ -80,7 +80,7 @@
   .box h3{ margin-top:0; font-size:21px; line-height:1.15; font-weight:800; color:var(--black); }
   .box p b{ font-weight:700; color:var(--black); }
   .box p{ margin-top:6px; font-size:15.5px; line-height:1.45; text-wrap:pretty; }
-  .dato{ display:flex; justify-content:space-between; gap:16px; margin-top:12px; padding:10px 14px 11px; border-radius:11px; background:#f2f1eb; }
+  .dato{ display:flex; justify-content:space-between; gap:16px; margin-top:12px; padding:6px 0 0; border-radius:0; background:none; }
   .dato div{ display:flex; flex-direction:column-reverse; }
   .dato dd{ margin:0; font-family:var(--num); font-size:30px; line-height:1; font-weight:800; color:var(--black); }
   .dato dd small{ font-size:15px; font-weight:600; margin-left:2px; }
@@ -184,9 +184,9 @@
   .gal-rows{ display:flex; flex-wrap:wrap; gap:14px 6px; }
   .gal-item{ margin:0; flex:none; opacity:0; transform:translateY(18px); transition:opacity .6s ease, transform .6s cubic-bezier(.2,.7,.2,1); }
   .gal-item.in{ opacity:1; transform:none; }
-  .gal-img{ display:block; width:100%; padding:0; border:0; margin:0; position:relative; overflow:hidden; cursor:zoom-in; background:#d7d5ce; border-radius:2px; }
+  .gal-img{ border-radius:5px; display:block; width:100%; padding:0; border:0; margin:0; position:relative; overflow:hidden; cursor:zoom-in; background:#d7d5ce; border-radius:2px; }
   .gal-img > *{ position:absolute; inset:0; width:100%; height:100%; transition:transform .6s cubic-bezier(.2,.7,.2,1), filter .4s ease; }
-  .gal-img img{ object-fit:cover; display:block; }
+  .gal-img img{ object-fit:cover; display:block; border-radius:5px; }
   .gal-img:hover > *, .gal-img:focus-visible > *{ transform:scale(1.035); }
   .gal-img:focus-visible{ outline:2px solid var(--black); outline-offset:2px; }
   .gal-ph{ display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; color:#8d8a80;
