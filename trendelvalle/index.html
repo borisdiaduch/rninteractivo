@@ -1042,7 +1042,7 @@ SM.anchorTop = true;
 
 /* ================= GALERÍA: filas justificadas + visor ================= */
 var galRows = document.getElementById("galRows");
-var gItems = [].slice.call(galRows.querySelectorAll(".gal-item"));
+var gItems = [].slice.call(galRows.querySelectorAll(".gal-item")), gOrig = gItems.slice();
 function gRatio(it){
   var img = it.querySelector("img");
   if (img && img.naturalWidth) return img.naturalWidth / img.naturalHeight;
@@ -1051,6 +1051,11 @@ function gRatio(it){
 function layoutGal(){
   /* mosaico editorial: bloques con una foto grande y dos apiladas al costado, alternados con filas justificadas */
   var W = galRows.clientWidth, mob = W <= 760, gx = mob ? 4 : 6, gy = mob ? 12 : 16;
+  /* en celular la foto 5 pasa a ser la grande y la 4 va abajo, al lado de la 6 */
+  var want = mob && gOrig.length === 6 ? [0,1,2,4,3,5].map(function(i){ return gOrig[i]; }) : gOrig;
+  if (want.some(function(it, i){ return it !== gItems[i]; })){
+    gItems.length = 0; want.forEach(function(it){ gItems.push(it); galRows.appendChild(it); });
+  }
   var cap0 = gItems[0].querySelector("figcaption"), cs = getComputedStyle(cap0);
   var c = cs.display === "none" ? 0 : cap0.offsetHeight + parseFloat(cs.marginTop);   // alto del epígrafe (oculto en la galería)
   if (!c) gy = gx;
@@ -1185,7 +1190,7 @@ function lbGo(d){
   lbIdx = j; lbInfo(j);
   a.onfinish = function(){ old.remove(); neu.id = "lbMedia"; lbMedia = neu; a.cancel(); lbBusy = false; };
 }
-gItems.forEach(function(it, i){ it.querySelector(".gal-img").addEventListener("click", function(){ lbOpen(i); }); });
+gItems.forEach(function(it){ it.querySelector(".gal-img").addEventListener("click", function(){ lbOpen(gItems.indexOf(it)); }); });
 lbPrev.addEventListener("click", function(e){ e.stopPropagation(); lbGo(-1); });
 lbNext.addEventListener("click", function(e){ e.stopPropagation(); lbGo(1); });
 lbClose.addEventListener("click", function(e){ e.stopPropagation(); lbShut(); });
