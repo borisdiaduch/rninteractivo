@@ -22,7 +22,7 @@
   /* ---------- nota ---------- */
   .nota{ max-width:660px; margin:0 auto; padding:0 18px; }
   .hero{ text-align:center; padding:34px 0 8px; }
-  .kicker{ font-size:12px; font-weight:800; text-transform:uppercase; letter-spacing:.12em; color:var(--green); }
+  .kicker{ font-size:12px; font-weight:800; text-transform:uppercase; letter-spacing:.02em; color:var(--green); }
   .hero h1{ margin-top:10px; font-size:44px; line-height:1.04; font-weight:800; letter-spacing:-.015em; text-wrap:balance; color:var(--black); }
   .hero .dek{ margin:14px auto 0; max-width:34em; font-size:18px; line-height:1.45; font-weight:500; text-wrap:balance; }
   .byline{ margin:18px auto 0; padding-top:12px; border-top:1px solid var(--black); width:260px; font-size:12px; line-height:1.5; }
@@ -31,7 +31,6 @@
   @keyframes tvBob{ 50%{ transform:translateY(5px); } }
 
   .cuerpo p{ margin:0 0 1.1em; font-size:18px; line-height:1.62; }
-  .cuerpo p:first-child::first-letter{ float:left; font-size:3.6em; line-height:.86; font-weight:800; margin:.06em .08em 0 0; color:var(--black); }
   .cuerpo h2{ margin:1.6em 0 .6em; font-size:25px; line-height:1.15; font-weight:800; color:var(--black); }
   .cuerpo .destacado{ margin:1.4em 0; padding:14px 0; border-top:3px solid var(--black); border-bottom:1px solid var(--black); font-size:23px; line-height:1.3; font-weight:700; color:var(--black); }
   .cuerpo{ padding-top:24px; padding-bottom:12px; }
@@ -48,17 +47,17 @@
   .sc-step:last-child{ height:calc(var(--vh) * 1.5); }
   .box{ pointer-events:auto; width:430px; max-width:100%; background:#fff; border-radius:15px;
         padding:16px 18px 18px; box-shadow:0 14px 36px rgba(20,20,20,.13), 0 1px 3px rgba(20,20,20,.08); will-change:transform; }
-  .box .k{ display:flex; align-items:center; gap:8px; font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.07em; color:var(--muted); }
+  .box .k{ display:flex; align-items:center; gap:8px; font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.02em; color:var(--muted); }
   .box .k b{ display:inline-flex; width:32px; height:30px; padding:0; border-radius:50%; background:#000; color:#fff;
              font-size:17px; font-weight:900; letter-spacing:0; justify-content:center; align-items:center; }
-  .box h3{ margin-top:8px; font-size:21px; line-height:1.15; font-weight:800; color:var(--black); }
+  .box h3{ margin-top:0; font-size:21px; line-height:1.15; font-weight:800; color:var(--black); }
   .box p b{ font-weight:700; color:var(--black); }
   .box p{ margin-top:6px; font-size:15.5px; line-height:1.45; text-wrap:pretty; }
   .dato{ display:flex; justify-content:space-between; gap:16px; margin-top:12px; padding:10px 14px 11px; border-radius:11px; background:#f2f1eb; }
   .dato div{ display:flex; flex-direction:column-reverse; }
   .dato dd{ margin:0; font-family:var(--num); font-size:30px; line-height:1; font-weight:800; color:var(--black); }
   .dato dd small{ font-size:15px; font-weight:600; margin-left:2px; }
-  .dato dt{ margin-top:4px; font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:.05em; color:var(--muted); }
+  .dato dt{ margin-top:4px; font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:.02em; color:var(--muted); }
   .prog{ position:absolute; left:50%; transform:translateX(-50%); bottom:16px; z-index:3; display:flex; gap:6px; }
   /* flechita hacia abajo en lugar de la barra de progreso */
   .prog i{ display:none !important; }
@@ -99,6 +98,7 @@
   .lbls.far .st:not(.main):not(.est) .lead{ opacity:0; }
   .lbls.vfar .st:not(.main) .lead{ opacity:0; }
   .lbls.xfar .st:not(.ends) .lead{ opacity:0; }
+  .lbls .st.nuevo .lead{ opacity:1 !important; }   /* el tramo nuevo siempre con sus estaciones */
   /* primer tramo más lento: más recorrido de scroll entre los pasos 1 y 2 */
   .mhead{ position:absolute; z-index:4; left:0; right:0; top:6%; padding:22px 16px; text-align:center; pointer-events:none;
            background:linear-gradient(to bottom, rgba(236,235,226,0), var(--ground) 22%, var(--ground) 78%, rgba(236,235,226,0)); }
@@ -124,8 +124,21 @@
   .ref .r1{ background:var(--red); } .ref .r2{ background:var(--ink); }
 
   /* ---------- créditos y pie (igual que Brasil 2026) ---------- */
-  .creditos{ margin-top:10px; font-size:13px; line-height:1.55; }
-  .creditos b{ font-weight:800; text-transform:uppercase; font-size:11px; letter-spacing:.06em; display:block; margin-top:8px; }
+  /* elaboración y compartir */
+  .creditos-rn{ background:#fff; margin:40px 0 36px; padding:18px 0 20px; border-top:1px solid var(--black); border-bottom:1px solid var(--black); text-align:center; }
+  .creditos-rn h2{ margin:0 0 14px; font-family:var(--num); font-size:14.5px; line-height:1; font-weight:700; letter-spacing:.02em; text-transform:uppercase; color:var(--black); }
+  .creditos-rn dl{ margin:0; display:grid; grid-template-columns:repeat(4, 1fr); gap:14px 10px; align-items:end; }
+  .creditos-rn dl div{ margin:0; }
+  .creditos-rn dt{ font-family:var(--num); font-size:12px; font-weight:700; letter-spacing:.02em; text-transform:uppercase; color:var(--black); }
+  .creditos-rn dd{ margin:3px 0 0; font-family:'Chivo',sans-serif; font-size:15px; line-height:1.3; color:var(--text); }
+  .compartir{ margin-top:20px; padding-top:16px; border-top:1px solid #d9d5ca; display:flex; align-items:center; justify-content:center; gap:14px; }
+  .compartir h2{ margin:0; }
+  .share{ display:flex; justify-content:center; gap:8px; }
+  .share a{ width:36px; height:36px; display:flex; align-items:center; justify-content:center; border:1.5px solid var(--black); border-radius:50%; color:var(--black);
+            text-decoration:none; transition:background .2s ease, color .2s ease, transform .2s ease; }
+  .share a:hover, .share a:focus-visible{ background:var(--black); color:#fff; transform:translateY(-1px); }
+  .share svg{ display:block; fill:currentColor; transform:scale(.72); }
+  @media (max-width:760px){ .creditos-rn dl{ grid-template-columns:repeat(2, 1fr); gap:16px 10px; } }
   .rn-foot{ display:flex; gap:6px 18px; align-items:baseline; justify-content:space-between; padding:10px 0 0; margin:22px 0 30px; border-top:1px solid var(--black); flex-direction:row-reverse; }
   .rn-foot .firma{ display:inline-flex; align-items:center; flex:none; }
   .rn-foot .firma svg{ height:12px; width:auto; display:block; }
@@ -138,6 +151,72 @@
   .scroll-hint.off{ opacity:0; transform:translate(-50%, 10px); }
   .rn-tv.is-embed .scroll-hint{ position:absolute; bottom:auto; }
   @media (prefers-reduced-motion:reduce){ .scroll-hint svg{ animation:none; } }
+
+  /* ---------- galería de fotos históricas ---------- */
+  .galeria{ width:100%; padding:10px 8px 6px; margin:8px 0 14px; }
+  .gal-rows{ display:flex; flex-wrap:wrap; gap:14px 6px; }
+  .gal-item{ margin:0; flex:none; opacity:0; transform:translateY(18px); transition:opacity .6s ease, transform .6s cubic-bezier(.2,.7,.2,1); }
+  .gal-item.in{ opacity:1; transform:none; }
+  .gal-img{ display:block; width:100%; padding:0; border:0; margin:0; position:relative; overflow:hidden; cursor:zoom-in; background:#d7d5ce; border-radius:2px; }
+  .gal-img > *{ position:absolute; inset:0; width:100%; height:100%; transition:transform .6s cubic-bezier(.2,.7,.2,1), filter .4s ease; }
+  .gal-img img{ object-fit:cover; display:block; }
+  .gal-img:hover > *, .gal-img:focus-visible > *{ transform:scale(1.035); }
+  .gal-img:focus-visible{ outline:2px solid var(--black); outline-offset:2px; }
+  .gal-ph{ display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; color:#8d8a80;
+           background:repeating-linear-gradient(135deg, #d7d5ce 0 10px, #d2d0c8 10px 20px); }
+  .gal-ph i{ font-style:normal; font-size:12px; font-weight:600; letter-spacing:.02em; text-transform:uppercase; }
+  .gal-item figcaption{ display:none !important; }
+  .gal-item > figcaption{ margin-top:6px; padding:0 1px; font-size:12.5px; line-height:1.35; height:2.7em; overflow:hidden;
+                        display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; text-wrap:pretty; }
+  .gal-anio{ font-weight:800; color:var(--black); white-space:nowrap; }
+  .gal-anio::after{ content:" ·"; font-weight:400; color:var(--muted); }
+
+  /* visor ampliado */
+  .lb{ position:fixed; inset:0; z-index:100; }
+  .lb[hidden]{ display:none; }
+  .rn-tv.lb-on .prog, .rn-tv.lb-on .scroll-hint{ opacity:0 !important; }
+  .rn-tv.is-embed .lb{ position:absolute; bottom:auto; }
+  .lb-bg{ position:absolute; inset:0; background:rgba(14,14,13,.94); opacity:0; transition:opacity .35s ease; }
+  .lb.open .lb-bg{ opacity:1; }
+  .lb-stage{ position:absolute; inset:0; overflow:hidden; touch-action:pan-y; }
+  .lb-media{ position:absolute; left:0; top:0; overflow:hidden; background:transparent; border-radius:2px; will-change:transform; }
+  .lb-media > *{ position:absolute; inset:0; width:100%; height:100%; }
+  .lb-media img{ object-fit:contain; background:transparent; }
+  .lb-media .gal-ph i{ font-size:15px; }
+  .lb-cap{ position:absolute; left:50%; bottom:26px; width:min(640px, calc(100% - 40px)); transform:translateX(-50%); color:#f2f1ec;
+           font-size:15px; line-height:1.4; text-align:center; text-wrap:balance; opacity:0; transition:opacity .3s ease .1s; }
+  .lb-cap .gal-anio{ color:#fff; }
+  .lb-cap .gal-txt{ font-size:inherit; font-weight:400; letter-spacing:0; text-transform:none; color:rgba(255,255,255,.8); }
+  .lb-cap .gal-anio::after{ color:rgba(255,255,255,.5); }
+  .gal-cred{ display:block; margin-top:4px; font-weight:400; letter-spacing:0; text-transform:none; color:#8f8f8a; }   /* crédito: gris, regular */
+  .lb-count{ position:absolute; left:50%; top:22px; transform:translateX(-50%); color:rgba(255,255,255,.7); font-family:var(--num); font-size:13px; font-weight:600; letter-spacing:.06em; opacity:0; transition:opacity .3s ease .1s; }
+  .lb.open .lb-cap, .lb.open .lb-count{ opacity:1; }
+  .lb-btn{ position:absolute; width:46px; height:46px; border-radius:50%; border:0; padding:0; display:flex; align-items:center; justify-content:center; cursor:pointer;
+           background:rgba(255,255,255,.12); color:#fff; opacity:0; transition:opacity .3s ease, background .2s ease, transform .2s ease; }
+  .lb.open .lb-btn{ opacity:1; }
+  .lb-btn:hover{ background:rgba(255,255,255,.24); }
+  .lb-btn:active{ transform:scale(.92); }
+  .lb-prev{ left:18px; top:50%; margin-top:-23px; }
+  .lb-next{ right:18px; top:50%; margin-top:-23px; }
+  .lb-close{ right:16px; top:12px; width:42px; height:42px; }
+  .lb-btn[disabled]{ opacity:.25 !important; cursor:default; }
+
+  /* imagen SVG, un poco más ancha que la columna de texto */
+  .svgbox{ max-width:880px; margin:18px auto 26px; padding:0 18px; }
+  .svgbox svg, .svgbox img{ display:block; width:100%; height:auto; }
+  .svg-ph{ aspect-ratio:16/9; display:flex; align-items:center; justify-content:center; border:1.5px dashed #b9b6ab; border-radius:4px;
+           background:#f4f3ee; color:#8d8a80; font-size:13px; font-weight:600; letter-spacing:.02em; text-transform:uppercase; }
+
+  @media (max-width:760px){
+    .galeria{ padding:8px 4px 4px; }
+    .gal-rows{ gap:12px 4px; }
+    .gal-item figcaption{ font-size:12px; }
+    .lb-prev, .lb-next{ top:auto; bottom:88px; margin-top:0; width:42px; height:42px; }
+    .lb-cap{ bottom:22px; font-size:14px; }
+    .svgbox{ padding:0; }
+    .svg-ph{ border-left:0; border-right:0; border-radius:0; aspect-ratio:4/3; }
+  }
+  @media (prefers-reduced-motion:reduce){ .gal-item{ transition:none; opacity:1; transform:none; } }
 
   /* ---------- Chivo al 95% de ancho ---------- */
   .c95, .cuerpo > p, .cuerpo > h2, .box > *{ transform:scaleX(.95); transform-origin:0 0; width:105.264%; }
@@ -160,10 +239,10 @@
     .tv-video{ inset:auto; left:0; top:50%; width:100%; height:auto; aspect-ratio:16/9; margin-top:-28.125%;
                -webkit-mask-image:linear-gradient(to bottom, transparent 0, #000 9%, #000 66%, transparent 98%); mask-image:linear-gradient(to bottom, transparent 0, #000 9%, #000 66%, transparent 98%); }
     .prog{ bottom:10px; }
-    .mhead{ top:0; bottom:auto; padding:34px 14px 26px; }
+    .mhead{ top:0; bottom:auto; padding:96px 14px 26px; }   /* lugar para la barra de navegación del sitio */
     .mhead h3{ font-size:24px; }
     .mhead hr{ width:200px; margin:12px auto 10px; }
-    .vhead{ top:0; bottom:auto; padding:34px 14px 26px; }
+    .vhead{ top:0; bottom:auto; padding:96px 14px 26px; }
     #scVid .vwrap{ top:19%; height:52%; }
     .mdeks{ font-size:16.5px; height:2.8em; }
   }
@@ -172,18 +251,50 @@
 </head>
 <body style="margin:0;">
 <div class="rn-tv hint-on" id="rnTv">
+  <div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="Foto ampliada" hidden>
+    <div class="lb-bg"></div>
+    <div class="lb-stage"><div class="lb-media" id="lbMedia"></div></div>
+    <div class="lb-cap" id="lbCap"></div>
+    <div class="lb-count" id="lbCount"></div>
+    <button class="lb-btn lb-prev" type="button" aria-label="Foto anterior"><svg width="12" height="20" viewBox="0 0 12 20"><path d="M10 2L2 10l8 8" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <button class="lb-btn lb-next" type="button" aria-label="Foto siguiente"><svg width="12" height="20" viewBox="0 0 12 20"><path d="M2 2l8 8-8 8" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <button class="lb-btn lb-close" type="button" aria-label="Cerrar"><svg width="16" height="16" viewBox="0 0 16 16"><path d="M2 2l12 12M14 2L2 14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
+  </div>
   <div class="scroll-hint" id="scrollHint" aria-hidden="true"><svg class="arrow" width="26" height="16" viewBox="0 0 26 16"><path d="M2 2l11 11 11-11" fill="none" stroke="#141414" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
 
-  <header class="nota hero">
-    <p class="kicker">Tren del Valle</p>
-    <h1>Ampliación del Tren del Valle</h1>
-    <p class="dek">El nuevo tramo extenderá el recorrido del servicio desde Cipolletti hasta General Roca, incorporando nuevas paradas intermedias para ampliar la conectividad ferroviaria en el Alto Valle.</p>
-    <p class="byline">Por <b>Mara Diaz</b><br>Infografía: <b>Boris Diaduch</b></p>
-  </header>
 
   <div class="nota cuerpo">
     <p>El Tren del Valle sumará un nuevo tramo entre Cipolletti y General Roca. El servicio, que hoy une Plottier con Cipolletti, extenderá su recorrido hacia el este e incorporará nuevas paradas intermedias para ampliar la conectividad ferroviaria en el Alto Valle.</p>
+    <h2><span class="ph">[Subtítulo de antecedentes]</span></h2>
     <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Integer posuere erat a ante venenatis dapibus, posuere velit aliquet. Donec ullamcorper nulla non metus auctor fringilla, vestibulum id ligula porta felis euismod semper.</p>
+    <p>Cras justo odio, dapibus ac facilisis in, egestas eget quam. Morbi leo risus, porta ac consectetur ac, vestibulum at eros. Nullam quis risus eget urna mollis ornare vel eu leo.</p>
+  </div>
+
+  <!-- ============ GALERÍA DE FOTOS HISTÓRICAS ============
+       Para cargar una foto real: reemplazar <span class="gal-ph">…</span> por <img src="archivo.jpg" alt="…">
+       (las proporciones se toman solas de la imagen; data-w / data-h solo sirven para los recuadros de prueba). -->
+  <section class="galeria" id="galeria" aria-label="Galería de fotos históricas">
+    <div class="gal-rows" id="galRows">
+      <figure class="gal-item" data-w="726" data-h="833"><button class="gal-img" type="button" aria-label="Ampliar foto 1"><img src="fotos/sobre_6449_foto1_1990.jpg" alt="" loading="lazy" decoding="async"></button><figcaption><b class="gal-anio">1990</b> <span class="gal-txt">Un pasajero espera sentado sobre su valija.</span> <span class="gal-cred">Foto: Archivo Diario RÍO NEGRO.</span></figcaption></figure>
+      <figure class="gal-item" data-w="938" data-h="608"><button class="gal-img" type="button" aria-label="Ampliar foto 2"><img src="fotos/sobre_6449_foto2_1981.jpg" alt="" loading="lazy" decoding="async"></button><figcaption><b class="gal-anio">1981</b> <span class="gal-txt">El edificio de la estación y el andén.</span> <span class="gal-cred">Foto: Archivo Diario RÍO NEGRO.</span></figcaption></figure>
+      <figure class="gal-item" data-w="869" data-h="538"><button class="gal-img" type="button" aria-label="Ampliar foto 3"><img src="fotos/sobre_6449_foto3_sf.jpg" alt="" loading="lazy" decoding="async"></button><figcaption><b class="gal-anio">s.f.</b> <span class="gal-txt">Un grupo de vacas cruza las vías frente a la estación.</span> <span class="gal-cred">Foto: Archivo Diario RÍO NEGRO.</span></figcaption></figure>
+      <figure class="gal-item" data-w="1222" data-h="869"><button class="gal-img" type="button" aria-label="Ampliar foto 4"><img src="fotos/sobre_6449_foto4_sf.jpg" alt="" loading="lazy" decoding="async"></button><figcaption><b class="gal-anio">s.f.</b> <span class="gal-txt">Pasajeros y vecinos en el andén cubierto, junto a los coches del tren.</span> <span class="gal-cred">Foto: Archivo Diario RÍO NEGRO.</span></figcaption></figure>
+      <figure class="gal-item" data-w="916" data-h="599"><button class="gal-img" type="button" aria-label="Ampliar foto 5"><img src="fotos/sobre_6449_foto5_1984.jpg" alt="" loading="lazy" decoding="async"></button><figcaption><b class="gal-anio">1984</b> <span class="gal-txt">Saludos desde las ventanillas antes de la partida.</span> <span class="gal-cred">Foto: Archivo Diario RÍO NEGRO.</span></figcaption></figure>
+      <figure class="gal-item" data-w="1359" data-h="904"><button class="gal-img" type="button" aria-label="Ampliar foto 6"><img src="fotos/sobre_6449_foto6_1993.jpg" alt="" loading="lazy" decoding="async"></button><figcaption><b class="gal-anio">1993</b> <span class="gal-txt">Dos niñas se acercan a conversar con las pasajeras asomadas a las ventanillas.</span> <span class="gal-cred">Foto: Archivo Diario RÍO NEGRO.</span></figcaption></figure>
+    </div>
+  </section>
+
+  <div class="nota cuerpo">
+    <p>Praesent commodo cursus magna, vel scelerisque nisl consectetur et. Duis mollis, est non commodo luctus, nisi erat porttitor ligula, eget lacinia odio sem nec elit.</p>
+  </div>
+
+  <!-- ============ IMAGEN SVG (más ancha que la columna de texto) ============
+       Reemplazar el recuadro .svg-ph por el <svg> o por <img src="imagen.svg" alt="…">. -->
+  <figure class="svgbox">
+    <div class="svg-ph"><span>Espacio para imagen SVG</span></div>
+  </figure>
+
+  <div class="nota cuerpo">
     <p>Para el tramo Cipolletti - General Roca, Tren Patagónico prepara tres formaciones tipo tripla.</p>
   </div>
 
@@ -202,36 +313,30 @@
     <div class="sc-steps">
       <article class="sc-step vacio" data-t="0" data-fx=".5" data-fy=".5" data-z="1"></article>
       <article class="sc-step" data-t="4" data-fx=".4" data-fy=".5" data-z="1.2">
-        <div class="box"><p class="k"><b>1</b></p>
-          <h3>Punto de ascenso y descenso</h3>
+        <div class="box"><h3>Punto de ascenso y descenso</h3>
           <p>Los nuevos accesos cuentan con infraestructura accesible y señalización para facilitar el ingreso y egreso de pasajeros.</p>
           <p>Se instalarán <b>refugios, iluminación, tótems identificatorios y sendas podotáctiles</b> que conectarán las calles de acceso con las rampas.</p></div>
       </article>
       <article class="sc-step der" data-t="8" data-fx=".5" data-fy=".45" data-z="1">
-        <div class="box"><p class="k"><b>2</b></p>
-          <h3>Materfer CML</h3>
+        <div class="box"><h3>Formación tipo tripla</h3>
           <p>Una de ellas es una <b>Materfer CML</b>, en una configuración de dos coches motor y un remolque.</p>
           <dl class="dato"><div><dt>coches</dt><dd>3</dd></div><div><dt>largo total</dt><dd>48,5<small>m</small></dd></div><div><dt>velocidad operativa</dt><dd>40<small>km/h</small></dd></div></dl></div>
       </article>
       <article class="sc-step der" data-t="11.8" data-fx=".37" data-fy=".45" data-z="1.6">
-        <div class="box"><p class="k"><b>3</b></p>
-          <h3>Cabina de conducción</h3>
+        <div class="box"><h3>Cabina de conducción</h3>
           <p>Ubicada en los extremos de la formación, concentra los comandos y sistemas necesarios para la operación del tren.</p>
           <p>Desde allí, el conductor controla la marcha, regula la velocidad y supervisa las condiciones de circulación.</p></div>
       </article>
       <article class="sc-step der" data-t="20" data-fx=".45" data-fy=".55" data-z="1.6">
-        <div class="box"><p class="k"><b>4</b></p>
-          <h3>Capacidad</h3>
+        <div class="box"><h3>Capacidad</h3>
           <p>Cada formación cuenta con una capacidad aproximada para <b>240 pasajeros</b> en total, con <b>56 asientos por coche</b>.</p></div>
       </article>
       <article class="sc-step" data-t="32" data-fx=".25" data-fy=".7" data-z="1.3">
-        <div class="box"><p class="k"><b>5</b></p>
-          <h3>Motorización</h3>
-          <p>La formación cuenta con dos coches motores, cada uno equipado con un motor diésel <b>Fiat 619 de 190 HP</b>. Estos motores proporcionan la potencia necesaria para impulsar la unidad y permitir su circulación sobre la infraestructura ferroviaria.</p></div>
+        <div class="box"><h3>Motorización</h3>
+          <p>La formación cuenta con dos coches motores, cada uno equipado con un motor diésel <b>Cummins K19</b>, de 6 cilindros en línea y 19 litros de cilindrada. Estos motores proporcionan la potencia necesaria para impulsar la unidad y permitir su circulación sobre la infraestructura ferroviaria.</p></div>
       </article>
       <article class="sc-step der" data-t="36" data-fx=".45" data-fy=".4" data-z="1.5">
-        <div class="box"><p class="k"><b>6</b></p>
-          <h3>Equipamiento y confort</h3>
+        <div class="box"><h3>Equipamiento y confort</h3>
           <p>Los coches <b>incorporan sistemas de climatización</b>. El aire acondicionado permite regular la temperatura interior y brindar mayor comodidad durante los recorridos.</p></div>
       </article>
       <article class="sc-step vacio" data-t="40.8" data-fx=".5" data-fy=".5" data-z="1"></article>
@@ -643,15 +748,30 @@
     <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Cras justo odio, dapibus ac facilisis in, egestas eget quam. Morbi leo risus, porta ac consectetur ac, vestibulum at eros.</p>
     <p>Praesent commodo cursus magna, vel scelerisque nisl consectetur et. Duis mollis, est non commodo luctus, nisi erat porttitor ligula, eget lacinia odio sem nec elit.</p>
 
-    <div class="rn-foot">
-      <span class="firma" aria-label="Río Negro" title="Infografía: Boris Diaduch"><svg viewBox="0 0 321 50" xmlns="http://www.w3.org/2000/svg" role="img" aria-hidden="true"><path d="M22.984 22.957c0 2.836-1.015 4.082-3.793 4.082H18.06V18.82h1.132c2.72 0 3.793 1.301 3.793 4.137M40.59 49.32v-8.218h-.512c-.504 0-1.191-.399-1.414-1.418l-.34-1.704c-1.02-5.101-3.004-6.8-6.851-7.652v-.226c5.156-1.532 6.965-4.649 6.965-9.012 0-7.656-4.868-11.453-17.38-11.453H0v8.5h1.363c.563 0 1.528.968 1.528 1.535V39.57c0 .567-.965 1.532-1.528 1.532H0v8.218h21.344v-8.218h-2.832v-5.844h1.758c1.921 0 2.828.91 3.054 3.289l1.02 10.773zm7.797-41.047h8.328l5.824-4.875V0H49.58zM42.445 49.32h21.852v-8.218h-1.59c-.562 0-1.531-.965-1.531-1.532V19.672c0-.567.969-1.535 1.531-1.535h1.59v-8.5H42.445v8.5h1.582c.57 0 1.532.968 1.532 1.535V39.57c0 .567-.961 1.532-1.532 1.532h-1.582zm49.18-19.558c0 7.09-1.93 10.543-5.04 10.543-3.112 0-5.034-3.453-5.034-10.543 0-7.086 1.922-10.207 5.035-10.207 3.11 0 5.039 3.12 5.039 10.207m16.016-.282c0-13.156-9.282-20.523-21.055-20.523-11.777 0-21.059 7.367-21.059 20.523C65.527 42.63 74.36 50 86.586 50s21.055-7.371 21.055-20.52m8.98 19.84h17.094v-8.218h-3.113V29.59h.171l10.864 19.73h13.644V19.672c0-.567.961-1.535 1.531-1.535h1.13v-8.5h-16.696v8.5h2.941v9.246h-.167l-9.743-17.746h-17.656v8.5h1.356c.57 0 1.53.968 1.53 1.535V39.57c0 .567-.96 1.532-1.53 1.532h-1.356zm43.176 0h35.379V34.922h-9.34l-1.184 5.496h-6.343v-6.797h8.546v-9.129h-8.546V18.82h6.226l1.3 4.48h8.888V9.638h-34.926v8.5h1.36c.57 0 1.527.968 1.527 1.535V39.57c0 .567-.957 1.532-1.528 1.532h-1.36zm56.762.68c3.34 0 7.195-.738 8.78-1.758 1.016 0 1.524 1.078 1.524 1.078h7.645V38.04c0-.567.96-1.532 1.527-1.532h.621v-8.215h-18.96v7.988h2.152v4.024a4.982 4.982 0 01-1.364.172c-4.297 0-5.316-4.137-5.316-11.223 0-7.938 2.598-10.094 6.957-10.094.453 0 1.363.059 1.813.113l1.527 4.82h9.851V9.638h-10.304c-1.918-.399-3.961-.68-6.11-.68-11.882 0-19.984 7.313-19.984 21.031 0 13.157 7.023 20.012 19.64 20.012m44.368-27.044c0 2.836-1.02 4.082-3.79 4.082h-1.132V18.82h1.133c2.718 0 3.789 1.301 3.789 4.137m17.61 26.363v-8.218h-.513c-.507 0-1.183-.399-1.414-1.418l-.336-1.704c-1.023-5.101-3-6.8-6.851-7.652v-.226c5.148-1.532 6.96-4.649 6.96-9.012 0-7.656-4.866-11.453-17.378-11.453h-21.05v8.5h1.35c.567 0 1.532.968 1.532 1.535V39.57c0 .567-.965 1.532-1.531 1.532h-1.352v8.218h21.332v-8.218h-2.824v-5.844h1.75c1.926 0 2.832.91 3.055 3.289l1.023 10.773zm26.48-19.558c0 7.09-1.922 10.543-5.04 10.543-3.109 0-5.038-3.453-5.038-10.543 0-7.086 1.93-10.207 5.039-10.207 3.117 0 5.039 3.12 5.039 10.207m16.02-.282c0-13.156-9.286-20.523-21.06-20.523-11.777 0-21.058 7.367-21.058 20.523 0 13.149 8.832 20.52 21.059 20.52 12.226 0 21.058-7.371 21.058-20.52" fill="#141414"></path></svg></span>
-      <span class="fuente">Fuente: Tren Patagónico S.A.&#8195;Infografía: Boris Diaduch.</span>
-    </div>
+    <section class="creditos-rn" aria-label="Créditos">
+      <h2>Créditos</h2>
+      <dl>
+        <div><dt>Textos</dt><dd>Mara Díaz</dd></div>
+        <div><dt>Infografía</dt><dd>Boris Diaduch</dd></div>
+        <div><dt>Técnica</dt><dd>Omar Martinez</dd></div>
+        <div><dt>Archivo</dt><dd>Edith Cabrera</dd></div>
+      </dl>
+      <div class="compartir">
+        <h2>Compartir</h2>
+        <div class="share" aria-label="Compartir">
+          <a class="sh-fb" href="#" target="_blank" rel="noopener" aria-label="Compartir en Facebook"><svg width="14" height="24" viewBox="0 0 14 24"><path d="M9 24V13.2h3.6l.6-4.2H9V6.3c0-1.2.4-2.1 2.1-2.1H13.4V.4C13 .3 11.6.2 10.1.2 6.8.2 4.6 2.2 4.6 5.8V9H1v4.2h3.6V24z"/></svg></a>
+          <a class="sh-x" href="#" target="_blank" rel="noopener" aria-label="Compartir en X"><svg width="22" height="20" viewBox="0 0 24 22"><path d="M18.9 0h3.7l-8 9.2L24 22h-7.4l-5.8-7.6L4.1 22H.4l8.6-9.8L0 0h7.6l5.2 6.9zm-1.3 19.8h2L6.5 2.1H4.3z"/></svg></a>
+          <a class="sh-wa" href="#" target="_blank" rel="noopener" aria-label="Compartir en WhatsApp"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M12 0a12 12 0 0 0-10.4 18L0 24l6.2-1.6A12 12 0 1 0 12 0zm0 21.8c-1.8 0-3.6-.5-5.1-1.4l-.4-.2-3.7 1 1-3.6-.2-.4A9.8 9.8 0 1 1 12 21.8zm5.4-7.3c-.3-.1-1.8-.9-2-1-.3-.1-.5-.1-.7.1l-.9 1.2c-.2.2-.3.2-.6.1-.3-.1-1.2-.5-2.4-1.5-.9-.8-1.5-1.8-1.6-2.1-.2-.3 0-.5.1-.6l.5-.5.3-.5c.1-.2 0-.4 0-.5l-.9-2.2c-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.5s1.1 2.9 1.2 3.1c.1.2 2.1 3.2 5.1 4.5.7.3 1.3.5 1.7.6.7.2 1.4.2 1.9.1.6-.1 1.8-.7 2-1.4.3-.7.3-1.3.2-1.4-.1-.2-.3-.3-.6-.4z"/></svg></a>
+        </div>
+      </div>
+    </section>
   </div>
 </div>
 <script>
 (function(){
 var CHART_ID = "ampliacion-tren-del-valle";
+/* URL de la nota para compartir: completar con el link de WordPress cuando esté publicada */
+var NOTA_URL = "", NOTA_TITULO = "Ampliación del Tren del Valle";
 var root = document.getElementById("rnTv");
 var MOBILE = function(){ return window.innerWidth <= 760; };
 
@@ -753,13 +873,8 @@ function videoFrame(){
   }
   cam.fx += (camT.fx - cam.fx) * .12; cam.fy += (camT.fy - cam.fy) * .12; cam.z += (camT.z - cam.z) * .12;
   if (MOBILE()){
-    /* celular: el video entra entero (16:9) y se acerca al punto de interés de cada paso */
-    var box = video.parentNode, W = box.clientWidth, H = box.clientHeight, vw = W, vhh = W * 9 / 16;
-    video.style.objectFit = "contain";
-    var z = Math.max(cam.z, 1), tx = (.5 - cam.fx) * vw * z, ty = (.5 - cam.fy) * vhh * z;
-    var maxX = Math.max(0, (vw * z - W) / 2), maxY = Math.max(0, (vhh * z - H) / 2);
-    tx = Math.max(-maxX, Math.min(maxX, tx)); ty = Math.max(-maxY, Math.min(maxY, ty));
-    video.style.transform = "translate(" + tx.toFixed(1) + "px," + ty.toFixed(1) + "px) scale(" + z.toFixed(3) + ")";
+    /* celular: el video entra entero (16:9), con encuadre fijo, sin acercamientos */
+    video.style.objectFit = "contain"; video.style.transform = "none"; video.style.objectPosition = "50% 50%";
   } else {
     /* escritorio: pantalla completa, recorte centrado en el punto de interés */
     video.style.objectFit = "cover"; video.style.transform = "none";
@@ -791,9 +906,9 @@ var ST = [
   { n:"Neuquén", x:223.3, y:140.5, t:"est", main:1, L:22 },
   { n:"Cipolletti", ends:1, x:271.07, y:119.92, t:"est", main:1, L:14 },
   { n:"Facultad de<br>Medicina", x:291.05, y:122.16, t:"ape", below:1, nuevo:1, L:16 },
-  { n:"Fernández Oro", x:348.0, y:128.56, t:"est", main:1, nuevo:1, L:26 },
+  { n:"Fernández Oro", tier:1, x:348.0, y:128.56, t:"est", main:1, nuevo:1, L:26 },
   { n:"Allen", ends:1, x:422.7, y:137.0, t:"est", main:1, nuevo:1, L:40 },
-  { n:"J.J. Gómez", x:603.4, y:165.9, t:"est", nuevo:1, L:62 },
+  { n:"J.J. Gómez", below:1, x:603.4, y:165.9, t:"est", nuevo:1, L:62 },
   { n:"General Roca", ends:1, x:655.7, y:166.35, t:"est", main:1, nuevo:1, L:62 }
 ];
 function nearest(path, L, x, y){
@@ -804,7 +919,7 @@ function nearest(path, L, x, y){
 ST.forEach(function(s){
   s.f = s.nuevo ? nearest(rNew, LN, s.x, s.y) : (s.n === "Cipolletti" ? 1 : nearest(rOld, LO, s.x, s.y));
   var el = document.createElement("div");
-  el.className = "st" + (s.below ? " below" : "") + (s.main ? " main" : "") + (s.ends ? " ends" : "") + (s.al ? " al-" + s.al : "");
+  el.className = "st" + (s.below ? " below" : "") + (s.main ? " main" : "") + (s.ends ? " ends" : "") + (s.nuevo ? " nuevo" : "") + (s.al ? " al-" + s.al : "");
   var c = document.createElementNS("http://www.w3.org/2000/svg", "circle");
   c.setAttribute("class", "stc"); c.setAttribute("cx", s.x); c.setAttribute("cy", s.y); s.r = s.main ? 2.6 : 1.85; c.setAttribute("r", s.r);
   c.setAttribute("fill", s.nuevo ? "#1f9a3a" : "#2c292a"); c.setAttribute("stroke", "#fff"); c.setAttribute("stroke-width", 1);
@@ -840,8 +955,6 @@ var mc1 = document.getElementById("mc1"), mc2 = document.getElementById("mc2");
 var mapPre = false;   /* Plottier aparece durante la pausa inicial, antes de que arranque la vía */
 var SM = new Scrolly(secM, function(i, f, o){
   mapPre = i >= 1 || o.mid > o.centers[0] + (o.centers[1] - o.centers[0]) * .3;
-  mc1.classList.toggle("on", o.active <= 1);
-  mc2.classList.toggle("on", o.active >= 2);
   var a = mSteps[i], b = mSteps[i + 1] || a, mob = MOBILE(), ca = mob ? a.camm : a.cam, cb = mob ? b.camm : b.cam;
   mT.o = a.o + (b.o - a.o) * f; mT.n = a.n + (b.n - a.n) * f;
   mT.cx = ca[0] + (cb[0] - ca[0]) * f; mT.cy = ca[1] + (cb[1] - ca[1]) * f; mT.w = ca[2] + (cb[2] - ca[2]) * f;
@@ -849,6 +962,8 @@ var SM = new Scrolly(secM, function(i, f, o){
 function mapFrame(){
   var s = mState, sp = .14;
   ["o","n","cx","cy","w"].forEach(function(k){ s[k] += (mT[k] - s[k]) * sp; });
+  var tramo2 = s.o >= .996;   /* la bajada cambia cuando la vía llega a Cipolletti */
+  mc1.classList.toggle("on", !tramo2); mc2.classList.toggle("on", tramo2);
   var W = svg.clientWidth, H = svg.clientHeight; if (!W || !H) return;
   var mob = MOBILE();
   var k = Math.min(W / s.w, H / (mob ? 150 : 250));
@@ -883,8 +998,13 @@ function mapFrame(){
      tramo actual a la altura de Neuquén, tramo nuevo a la altura de Cipolletti. El filete solo
      cambia de largo de forma continua con el zoom. */
   var GAP = 12, TIER = 22;
+  /* base de los rótulos de arriba: la estación más alta de cada tramo + el filete mínimo,
+     así todas las ciudades quedan a la misma altura (solo Fernández Oro sube un escalón) */
+  var topN = 1e9, topC = 1e9;
+  ST.forEach(function(q){ if (q.below) return; var t = q.y - (q.rpx + GAP) / k;
+    if (q.nuevo || q.n === "Cipolletti") topN = Math.min(topN, t); else topC = Math.min(topC, t); });
   ST.forEach(function(q){
-    var base = q.below ? (q.nuevo ? 128 : 162.5) : ((q.nuevo || q.n === "Cipolletti") ? 114 : 134.5);
+    var base = q.below ? (q.nuevo ? 128 : 162.5) : Math.min(topN, topC);
     var L = q.below ? (base - q.y) * k - q.rpx : (q.y - base) * k - q.rpx;
     L = Math.max(GAP, L) + (q.tier ? TIER * q.tier : 0);
     q.el.style.setProperty("--L", L.toFixed(1) + "px");
@@ -912,6 +1032,186 @@ function frame(){
   requestAnimationFrame(frame);
 }
 SM.anchorTop = true;
+(function(){
+  var u = NOTA_URL || (window.parent !== window && document.referrer) || location.href, e = encodeURIComponent(u), t = encodeURIComponent(NOTA_TITULO);
+  var q = function(c){ return document.querySelector(c); };
+  q(".sh-fb").href = "https://www.facebook.com/sharer/sharer.php?u=" + e;
+  q(".sh-x").href = "https://twitter.com/intent/tweet?url=" + e + "&text=" + t;
+  q(".sh-wa").href = "https://wa.me/?text=" + t + "%20" + e;
+})();
+
+/* ================= GALERÍA: filas justificadas + visor ================= */
+var galRows = document.getElementById("galRows");
+var gItems = [].slice.call(galRows.querySelectorAll(".gal-item"));
+function gRatio(it){
+  var img = it.querySelector("img");
+  if (img && img.naturalWidth) return img.naturalWidth / img.naturalHeight;
+  return (+it.dataset.w || 3) / (+it.dataset.h || 2);
+}
+function layoutGal(){
+  /* mosaico editorial: bloques con una foto grande y dos apiladas al costado, alternados con filas justificadas */
+  var W = galRows.clientWidth, mob = W <= 760, gx = mob ? 4 : 6, gy = mob ? 12 : 16;
+  var cap0 = gItems[0].querySelector("figcaption"), cs = getComputedStyle(cap0);
+  var c = cs.display === "none" ? 0 : cap0.offsetHeight + parseFloat(cs.marginTop);   // alto del epígrafe (oculto en la galería)
+  if (!c) gy = gx;
+  var plan = mob ? ["row1","row2","row1","row2"]
+                 : ["tri"];
+  var y = 0, idx = 0, n = gItems.length;
+  function put(it, x, top, w, h){ it.style.position = "absolute"; it.style.left = x + "px"; it.style.top = top + "px"; it.style.width = w + "px"; it.querySelector(".gal-img").style.height = h + "px"; }
+  function row(items){
+    var sr = 0; items.forEach(function(it){ sr += gRatio(it); });
+    var h = (W - gx * (items.length - 1)) / sr, x = 0;
+    if (items.length === 1) h = Math.min(h, W * (mob ? 1.1 : .55));
+    items.forEach(function(it, i){ var w = i === items.length - 1 ? W - x : gRatio(it) * h; put(it, x, y, w, h); x += w + gx; });
+    y += h + c + gy;
+  }
+  function big(items, left){
+    /* en escritorio la protagonista se recorta un poco más apaisada para que el bloque no quede tan alto */
+    var r0 = mob ? gRatio(items[0]) : Math.max(gRatio(items[0]), 1.3), S = 1 / gRatio(items[1]) + 1 / gRatio(items[2]);
+    var im0 = items[0].querySelector("img"); if (im0) im0.style.objectPosition = r0 > gRatio(items[0]) ? "50% 64%" : "";
+    var Hb = (W - gx + (c + gy) / S) / (r0 + 1 / S), w = (Hb - c - gy) / S, bw = W - gx - w;
+    var bx = left ? 0 : w + gx, sx = left ? bw + gx : 0, h1 = w / gRatio(items[1]);
+    put(items[0], bx, y, bw, Hb);
+    put(items[1], sx, y, w, h1);
+    put(items[2], sx, y + h1 + c + gy, w, Hb - h1 - c - gy);
+    y += Hb + c + gy;
+  }
+  /* escritorio: un solo bloque a la altura de la pantalla — 2 apiladas | protagonista | 3 apiladas */
+  function tri(items){
+    var L = [items[1], items[2]], C = items[0], Rr = items.slice(3);
+    function inv(a){ var t = 0; a.forEach(function(it){ t += 1 / gRatio(it); }); return t; }
+    var SL = inv(L), SR = inv(Rr), r0 = gRatio(C);
+    var H = (W - 2 * gx + gy / SL + gy * (Rr.length - 1) / SR) / (1 / SL + r0 + 1 / SR);
+    var maxH = Math.max(420, Math.min(vh * .92, 900));
+    if (H > maxH) H = maxH;
+    var wL = (H - gy) / SL, wR = (H - gy * (Rr.length - 1)) / SR, wC = W - 2 * gx - wL - wR;
+    function stack(a, x, w){ var yy = y; a.forEach(function(it, i){ var h = i === a.length - 1 ? y + H - yy : w / gRatio(it); put(it, x, yy, w, h); yy += h + gy; }); }
+    stack(L, 0, wL);
+    put(C, wL + gx, y, wC, H);
+    stack(Rr, wL + wC + 2 * gx, wR);
+    var im = C.querySelector("img"); if (im) im.style.objectPosition = "50% 60%";
+    y += H + gy;
+  }
+  var p = 0;
+  while (idx < n){
+    var t = plan[p % plan.length]; p++;
+    if (t === "tri" && n - idx === 6){ tri(gItems.slice(idx, idx + 6)); idx += 6; continue; }
+    if (t === "tri") t = "row3";
+    var k = t === "bigL" || t === "bigR" ? 3 : +t.slice(3);
+    if (idx + k > n) k = n - idx;
+    var items = gItems.slice(idx, idx + k); idx += k;
+    if ((t === "bigL" || t === "bigR") && items.length === 3) big(items, t === "bigL"); else row(items);
+  }
+  galRows.style.position = "relative"; galRows.style.height = (y - gy) + "px";
+}
+gItems.forEach(function(it){ var img = it.querySelector("img"); if (img && !img.complete) img.addEventListener("load", layoutGal); });
+layoutGal();
+window.addEventListener("resize", layoutGal);
+/* aparición escalonada al entrar en pantalla */
+if ("IntersectionObserver" in window){
+  var gio = new IntersectionObserver(function(es){
+    es.forEach(function(e){ if (e.isIntersecting){ var i = gItems.indexOf(e.target); e.target.style.transitionDelay = ((i % 4) * 70) + "ms"; e.target.classList.add("in"); gio.unobserve(e.target); } });
+  }, { threshold:.15 });
+  gItems.forEach(function(it){ gio.observe(it); });
+} else gItems.forEach(function(it){ it.classList.add("in"); });
+
+var lb = document.getElementById("lb"), lbMedia = document.getElementById("lbMedia"), lbCap = document.getElementById("lbCap"), lbCount = document.getElementById("lbCount");
+var lbPrev = lb.querySelector(".lb-prev"), lbNext = lb.querySelector(".lb-next"), lbClose = lb.querySelector(".lb-close");
+var lbIdx = -1, lbBusy = false;
+var EASE = "cubic-bezier(.2,.75,.15,1)";
+function lbFrame(){ return { top: embedded ? viewTop : 0, h: embedded ? vh : window.innerHeight, w: window.innerWidth }; }
+function thumbRect(i){
+  var r = gItems[i].querySelector(".gal-img").getBoundingClientRect(), f = lbFrame();
+  return { x:r.left, y:r.top - (embedded ? f.top - window.scrollY : 0), w:r.width, h:r.height };
+}
+function fitRect(i){
+  var f = lbFrame(), mob = f.w <= 760;
+  var padX = mob ? 0 : 84, padT = mob ? 64 : 60, padB = mob ? 150 : 110;
+  var aw = f.w - padX * 2, ah = f.h - padT - padB, r = gRatio(gItems[i]);
+  var w = aw, h = w / r; if (h > ah){ h = ah; w = h * r; }
+  return { x:(f.w - w) / 2, y:padT + (ah - h) / 2, w:w, h:h };
+}
+function setMedia(el, i){
+  var src = gItems[i].querySelector(".gal-img").firstElementChild.cloneNode(true);
+  src.style.transform = ""; el.innerHTML = ""; el.appendChild(src);
+  var R = fitRect(i); el.style.width = R.w + "px"; el.style.height = R.h + "px"; el.style.transform = "translate(" + R.x + "px," + R.y + "px)";
+  return R;
+}
+function lbInfo(i){
+  lbCap.innerHTML = gItems[i].querySelector("figcaption").innerHTML;
+  lbCount.textContent = (i + 1) + " / " + gItems.length;
+  lbPrev.disabled = i === 0; lbNext.disabled = i === gItems.length - 1;
+}
+function flip(el, from, to, dur){
+  var sx = from.w / to.w, sy = from.h / to.h;
+  return el.animate([
+    { transform:"translate(" + from.x + "px," + from.y + "px) scale(" + sx + "," + sy + ")", transformOrigin:"0 0" },
+    { transform:"translate(" + to.x + "px," + to.y + "px) scale(1,1)", transformOrigin:"0 0" }
+  ], { duration:dur, easing:EASE, fill:"both" });
+}
+function lbOpen(i){
+  if (lbBusy) return; lbBusy = true; lbIdx = i;
+  var f = lbFrame();
+  if (embedded){ lb.style.top = f.top + "px"; lb.style.height = f.h + "px"; }
+  lb.hidden = false; lbInfo(i); root.classList.add("lb-on");
+  var to = setMedia(lbMedia, i), from = thumbRect(i);
+  gItems[i].querySelector(".gal-img").style.visibility = "hidden";
+  document.documentElement.style.overflow = "hidden";
+  requestAnimationFrame(function(){ lb.classList.add("open"); });
+  var a = flip(lbMedia, from, to, 480);
+  a.onfinish = function(){ a.cancel(); lbBusy = false; lbClose.focus({ preventScroll:true }); };
+}
+function lbShut(){
+  if (lbBusy || lbIdx < 0) return; lbBusy = true;
+  var i = lbIdx, to = thumbRect(i), from = fitRect(i), f = lbFrame();
+  lb.classList.remove("open");
+  var visible = to.y + to.h > 0 && to.y < f.h;
+  var a = visible ? flip(lbMedia, from, to, 420)
+                  : lbMedia.animate([{ opacity:1 }, { opacity:0 }], { duration:250, fill:"both" });
+  a.onfinish = function(){
+    gItems.forEach(function(it){ it.querySelector(".gal-img").style.visibility = ""; });
+    lb.hidden = true; root.classList.remove("lb-on"); a.cancel(); lbMedia.innerHTML = ""; lbIdx = -1; lbBusy = false;
+    document.documentElement.style.overflow = "";
+  };
+}
+function lbGo(d){
+  var j = lbIdx + d; if (lbBusy || j < 0 || j >= gItems.length) return; lbBusy = true;
+  var f = lbFrame(), old = lbMedia, neu = old.cloneNode(false); neu.removeAttribute("id");
+  old.parentNode.appendChild(neu);
+  var R = setMedia(neu, j), shift = Math.min(f.w * .5, 260) * d;
+  old.animate([{ transform:old.style.transform, opacity:1 }, { transform:old.style.transform + " translateX(" + (-shift) + "px)", opacity:0 }], { duration:340, easing:EASE, fill:"both" });
+  var a = neu.animate([{ transform:"translate(" + (R.x + shift) + "px," + R.y + "px)", opacity:0 }, { transform:"translate(" + R.x + "px," + R.y + "px)", opacity:1 }], { duration:380, easing:EASE, fill:"both" });
+  gItems[lbIdx].querySelector(".gal-img").style.visibility = ""; gItems[j].querySelector(".gal-img").style.visibility = "hidden";
+  lbIdx = j; lbInfo(j);
+  a.onfinish = function(){ old.remove(); neu.id = "lbMedia"; lbMedia = neu; a.cancel(); lbBusy = false; };
+}
+gItems.forEach(function(it, i){ it.querySelector(".gal-img").addEventListener("click", function(){ lbOpen(i); }); });
+lbPrev.addEventListener("click", function(e){ e.stopPropagation(); lbGo(-1); });
+lbNext.addEventListener("click", function(e){ e.stopPropagation(); lbGo(1); });
+lbClose.addEventListener("click", function(e){ e.stopPropagation(); lbShut(); });
+lb.querySelector(".lb-stage").addEventListener("click", function(e){ if (e.target === e.currentTarget) lbShut(); });
+document.addEventListener("keydown", function(e){
+  if (lbIdx < 0) return;
+  if (e.key === "Escape") lbShut(); else if (e.key === "ArrowRight") lbGo(1); else if (e.key === "ArrowLeft") lbGo(-1);
+});
+/* deslizar con el dedo: la foto sigue al dedo y pasa a la siguiente o vuelve */
+(function(){
+  var sx = null, sy = 0, dx = 0, base = "";
+  var st = lb.querySelector(".lb-stage");
+  st.addEventListener("touchstart", function(e){ if (lbBusy || lbIdx < 0) return; sx = e.touches[0].clientX; sy = e.touches[0].clientY; dx = 0; base = lbMedia.style.transform; }, { passive:true });
+  st.addEventListener("touchmove", function(e){
+    if (sx === null) return; dx = e.touches[0].clientX - sx;
+    var edge = (dx > 0 && lbIdx === 0) || (dx < 0 && lbIdx === gItems.length - 1);
+    lbMedia.style.transform = base + " translateX(" + (edge ? dx * .3 : dx) + "px)";
+  }, { passive:true });
+  st.addEventListener("touchend", function(){
+    if (sx === null) return; var d = dx; sx = null;
+    var go = Math.abs(d) > 60 ? (d < 0 ? 1 : -1) : 0, j = lbIdx + go;
+    if (go && j >= 0 && j < gItems.length){ lbMedia.style.transform = base; lbGo(go); }
+    else { var cur = lbMedia.style.transform; lbMedia.animate([{ transform:cur }, { transform:base }], { duration:260, easing:EASE }); lbMedia.style.transform = base; }
+  });
+})();
+window.addEventListener("resize", function(){ if (lbIdx >= 0 && !lbBusy) setMedia(lbMedia, lbIdx); });
 /* barra de progreso del mapa: dos rayitas, una por tramo, que se llenan con la vía */
 var mProg = secM.querySelector(".prog"); [].slice.call(mProg.querySelectorAll("i")).forEach(function(n){ n.remove(); }); SM.bars = [];
 var mBars = [0, 1].map(function(){ var i = document.createElement("i"), b = document.createElement("b"); i.appendChild(b); mProg.appendChild(i); return b; });
