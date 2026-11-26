@@ -5,11 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Ampliación del Tren del Valle</title>
 <style>
-  @import url('https://fonts.googleapis.com/css2?family=Chivo:wght@400;500;600;700;800;900&family=Fira+Sans:wght@400;600;700;800&display=swap');
+  @import url('https://fonts.googleapis.com/css2?family=Chivo:wght@400;500;600;700;800;900&family=Fira+Sans:wght@400;600;700;800&family=PT+Serif:ital,wght@0,400;0,700;1,400&display=swap');
   .rn-tv *{ box-sizing:border-box; }
   .rn-tv{
     --panel:#ffffff; --border:#dedad0; --text:#2b2a25; --muted:#7a7669; --black:#141414;
     --green:#1f9a3a; --red:#ed272d; --ink:#2c292a; --ground:#ecebe2; --vh:100vh;
+    --serif:'PT Serif',Georgia,'Times New Roman',serif;
     --num:'Fira Sans','Segoe UI',system-ui,-apple-system,sans-serif;
     font-family:'Chivo','Segoe UI',system-ui,-apple-system,sans-serif;
     color:var(--text); -webkit-font-smoothing:antialiased; background:#fff;
@@ -17,7 +18,7 @@
   }
   .rn-tv :where(h1, h2, h3, p, span, b, i, small, a, dl, dt, dd){ font-family:inherit; color:inherit; line-height:inherit; text-transform:none; letter-spacing:normal; font-style:normal; margin:0; padding:0; border:0; background:none; }
   .rn-tv svg{ max-width:none; }
-  .ph{ background:#fff3a8; }
+  .ph{ background:none; }
 
   /* ---------- nota ---------- */
   .nota{ max-width:660px; margin:0 auto; padding:0 18px; }
@@ -30,9 +31,35 @@
   .cue{ display:block; margin:18px auto 0; animation:tvBob 1.6s ease-in-out infinite; }
   @keyframes tvBob{ 50%{ transform:translateY(5px); } }
 
-  .cuerpo p{ margin:0 0 1.1em; font-size:18px; line-height:1.62; }
-  .cuerpo h2{ margin:1.6em 0 .6em; font-size:25px; line-height:1.15; font-weight:800; color:var(--black); }
-  .cuerpo .destacado{ margin:1.4em 0; padding:14px 0; border-top:3px solid var(--black); border-bottom:1px solid var(--black); font-size:23px; line-height:1.3; font-weight:700; color:var(--black); }
+  /* texto de lectura y subtítulos en PT Serif, como en rionegro.com.ar */
+  .cuerpo p{ margin:0 0 1.1em; font-family:var(--serif); font-size:19px; line-height:1.6; color:#222; }
+  /* subtítulos de sección: filete negro arriba (mismo que créditos y fichas), Fira Sans */
+  .cuerpo > h2{ margin:46px 0 16px; padding-top:14px; border-top:1px solid var(--black); font-family:var(--serif); font-size:26px; line-height:1.2; font-weight:700; color:var(--black); text-wrap:balance; }
+  /* foto dentro de la nota, al ancho del texto */
+  .foto-nota{ margin:46px 0 50px; }
+  /* cita textual: Fira Sans, comillas, atribución abajo; filete corto arriba */
+  .cita{ margin:34px 0 34px; padding-top:16px; position:relative; }
+  .cita::before{ content:""; position:absolute; left:0; top:0; width:48px; border-top:2px solid var(--black); }
+  .cita p{ margin:0; font-family:var(--serif); font-size:24px; line-height:1.35; font-weight:700; color:var(--black); text-wrap:balance; }
+  .cita footer{ margin-top:10px; font-size:14px; line-height:1.35; color:var(--muted); }
+  .cita footer b{ font-weight:700; color:var(--text); }
+  /* destacado: un dato o idea clave del texto, con filete negro a la izquierda */
+  .destacado{ margin:30px 0; padding:2px 0 2px 18px; border:0; border-left:3px solid var(--black); }
+  .destacado p{ margin:0; font-family:var(--serif); font-size:21px; line-height:1.45; font-weight:700; color:var(--black); }
+  .foto-nota img, .foto-ph{ display:block; width:100%; height:auto; }
+  .foto-ph{ aspect-ratio:3/2; display:flex; align-items:center; justify-content:center; background:#e9e7e0; color:#8d8a80; font-size:13px; font-weight:600; letter-spacing:.02em; text-transform:uppercase; }
+  .foto-nota figcaption{ display:flex; justify-content:space-between; align-items:baseline; gap:18px; margin-top:8px; }
+  .foto-cred{ flex:none; font-size:12px; line-height:1.3; color:#8f8f8a; }
+  /* mosaico de fotos estáticas (ancho intermedio): una grande arriba y dos abajo; epígrafe al ancho del texto */
+  .mosaico{ max-width:1000px; margin:60px auto 64px; padding:0 18px; }
+  .mosaico-grid{ display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+  .mosaico-grid > *{ display:block; width:100%; aspect-ratio:3/2; object-fit:cover; }
+  .mosaico-grid > .foto-ph{ display:flex; }
+  .mosaico-grid > :first-child{ grid-column:1 / -1; aspect-ratio:2/0.8; }
+  .mosaico figcaption{ max-width:624px; margin:12px auto 0; }
+  .mosaico .foto-cred{ margin-left:6px; }
+  .foto-epi{ margin:0; font-family:var(--serif); font-style:italic; font-size:15px; line-height:1.45; color:var(--text); }
+  .foto-epi b{ font-style:normal; font-weight:700; color:var(--black); margin-right:4px; }
   .cuerpo{ padding-top:24px; padding-bottom:12px; }
 
   /* ---------- scrollytelling: común ---------- */
@@ -153,7 +180,7 @@
   @media (prefers-reduced-motion:reduce){ .scroll-hint svg{ animation:none; } }
 
   /* ---------- galería de fotos históricas ---------- */
-  .galeria{ width:100%; padding:10px 8px 6px; margin:8px 0 14px; }
+  .galeria{ width:100%; padding:10px 8px 6px; margin:40px 0 44px; }
   .gal-rows{ display:flex; flex-wrap:wrap; gap:14px 6px; }
   .gal-item{ margin:0; flex:none; opacity:0; transform:translateY(18px); transition:opacity .6s ease, transform .6s cubic-bezier(.2,.7,.2,1); }
   .gal-item.in{ opacity:1; transform:none; }
@@ -237,7 +264,7 @@
   @media (prefers-reduced-motion:reduce){ .gal-item{ transition:none; opacity:1; transform:none; } }
 
   /* ---------- Chivo al 95% de ancho ---------- */
-  .c95, .cuerpo > p, .cuerpo > h2, .box > *{ transform:scaleX(.95); transform-origin:0 0; width:105.264%; }
+  .c95, .box > *{ transform:scaleX(.95); transform-origin:0 0; width:105.264%; }
   .hero .kicker, .hero .dek{ transform:scaleX(.95); transform-origin:50% 0; width:105.264%; margin-left:-2.632%; margin-right:0; max-width:none; }
   .hero .byline, .rn-foot .fuente{ transform:scaleX(.95); }
   .rn-foot .fuente{ transform-origin:0 50%; }
@@ -246,8 +273,14 @@
   @media (max-width:760px){
     .hero h1{ font-size:31px; }
     .hero .dek{ font-size:16px; }
-    .cuerpo p{ font-size:17px; }
-    .cuerpo .destacado{ font-size:20px; }
+    .cuerpo p{ font-size:18px; }
+    .cuerpo > h2{ font-size:22px; margin-top:38px; }
+    .cita p{ font-size:20px; }
+    .foto-nota figcaption{ flex-direction:column; gap:3px; }
+    .mosaico{ padding:0; }
+    .mosaico-grid{ gap:6px; }
+    .mosaico figcaption{ padding:0 18px; }
+    .destacado p{ font-size:18px; }
     .sc-step, .sc-step:first-child{ align-items:flex-end; padding:0 12px calc(var(--vh) * .16); }
     .box{ width:100%; padding:13px 15px 15px; }
     .box h3{ font-size:18px; }
@@ -283,9 +316,36 @@
 
   <div class="nota cuerpo">
     <p>El Tren del Valle sumará un nuevo tramo entre Cipolletti y General Roca. El servicio, que hoy une Plottier con Cipolletti, extenderá su recorrido hacia el este e incorporará nuevas paradas intermedias para ampliar la conectividad ferroviaria en el Alto Valle.</p>
-    <h2><span class="ph">[Subtítulo de antecedentes]</span></h2>
+    <h2><span class="ph">[Subtítulo · Antecedentes: el Zapalero]</span></h2>
     <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Integer posuere erat a ante venenatis dapibus, posuere velit aliquet. Donec ullamcorper nulla non metus auctor fringilla, vestibulum id ligula porta felis euismod semper.</p>
-    <p>Cras justo odio, dapibus ac facilisis in, egestas eget quam. Morbi leo risus, porta ac consectetur ac, vestibulum at eros. Nullam quis risus eget urna mollis ornare vel eu leo.</p>
+    <p>Cras justo odio, dapibus ac facilisis in, egestas eget quam. Morbi leo risus, porta ac consectetur ac, vestibulum at eros. Nullam quis risus eget urna mollis ornare vel eu leo, aenean lacinia bibendum nulla sed consectetur.</p>
+    <!-- FOTO DENTRO DE LA NOTA (ancho del texto): epígrafe abajo a la izquierda, crédito abajo a la derecha.
+         Reemplazar el recuadro .foto-ph por <img src="fotos/archivo.jpg" alt="…">. -->
+    <figure class="foto-nota">
+      <div class="foto-ph"><span>[Foto del Zapalero]</span></div>
+      <figcaption><span class="foto-epi">[Epígrafe de la foto]</span><span class="foto-cred">Foto: Archivo Diario RÍO NEGRO.</span></figcaption>
+    </figure>
+    <p>Praesent commodo cursus magna, vel scelerisque nisl consectetur et. Duis mollis, est non commodo luctus, nisi erat porttitor ligula, eget lacinia odio sem nec elit. Maecenas sed diam eget risus varius blandit sit amet non magna.</p>
+    <h2><span class="ph">[Subtítulo · La Estrella del Valle]</span></h2>
+    <p>Vestibulum id ligula porta felis euismod semper. Curabitur blandit tempus porttitor. Donec sed odio dui, etiam porta sem malesuada magna mollis euismod. Fusce dapibus, tellus ac cursus commodo, tortor mauris condimentum nibh.</p>
+    <blockquote class="cita">
+      <p>«Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore».</p>
+      <footer><b>[Nombre]</b>, [cargo o referencia]</footer>
+    </blockquote>
+    <p>Cras justo odio, dapibus ac facilisis in, egestas eget quam. Morbi leo risus, porta ac consectetur ac, vestibulum at eros. Nullam quis risus eget urna mollis ornare vel eu leo, aenean lacinia bibendum nulla sed consectetur.</p>
+  </div>
+
+  <!-- MOSAICO DE FOTOS ESTÁTICAS (ancho intermedio): reemplazar cada .foto-ph por <img src="…" alt="…">. -->
+  <figure class="mosaico">
+    <div class="mosaico-grid">
+      <div class="foto-ph"><span>[Foto 1]</span></div>
+      <div class="foto-ph"><span>[Foto 2]</span></div>
+      <div class="foto-ph"><span>[Foto 3]</span></div>
+    </div>
+    <figcaption><span class="foto-epi">[Epígrafe de las fotos]</span><span class="foto-cred">Fotos: Archivo Diario RÍO NEGRO.</span></figcaption>
+  </figure>
+
+  <div class="nota cuerpo">
   </div>
 
   <!-- ============ GALERÍA DE FOTOS HISTÓRICAS ============
@@ -293,17 +353,20 @@
        (las proporciones se toman solas de la imagen; data-w / data-h solo sirven para los recuadros de prueba). -->
   <section class="galeria" id="galeria" aria-label="Galería de fotos históricas">
     <div class="gal-rows" id="galRows">
-      <figure class="gal-item" data-w="726" data-h="833"><button class="gal-img" type="button" aria-label="Ampliar foto 1"><img src="fotos/sobre_6449_foto1_1990.jpg" alt="" loading="lazy" decoding="async"></button><figcaption><b class="gal-anio">1990</b> <span class="gal-txt">Un pasajero espera sentado sobre su valija.</span> <span class="gal-cred">Foto: Archivo Diario RÍO NEGRO.</span></figcaption></figure>
-      <figure class="gal-item" data-w="938" data-h="608"><button class="gal-img" type="button" aria-label="Ampliar foto 2"><img src="fotos/sobre_6449_foto2_1981.jpg" alt="" loading="lazy" decoding="async"></button><figcaption><b class="gal-anio">1981</b> <span class="gal-txt">El edificio de la estación y el andén.</span> <span class="gal-cred">Foto: Archivo Diario RÍO NEGRO.</span></figcaption></figure>
-      <figure class="gal-item" data-w="869" data-h="538"><button class="gal-img" type="button" aria-label="Ampliar foto 3"><img src="fotos/sobre_6449_foto3_sf.jpg" alt="" loading="lazy" decoding="async"></button><figcaption><b class="gal-anio">s.f.</b> <span class="gal-txt">Un grupo de vacas cruza las vías frente a la estación.</span> <span class="gal-cred">Foto: Archivo Diario RÍO NEGRO.</span></figcaption></figure>
-      <figure class="gal-item" data-w="1222" data-h="869"><button class="gal-img" type="button" aria-label="Ampliar foto 4"><img src="fotos/sobre_6449_foto4_sf.jpg" alt="" loading="lazy" decoding="async"></button><figcaption><b class="gal-anio">s.f.</b> <span class="gal-txt">Pasajeros y vecinos en el andén cubierto, junto a los coches del tren.</span> <span class="gal-cred">Foto: Archivo Diario RÍO NEGRO.</span></figcaption></figure>
-      <figure class="gal-item" data-w="916" data-h="599"><button class="gal-img" type="button" aria-label="Ampliar foto 5"><img src="fotos/sobre_6449_foto5_1984.jpg" alt="" loading="lazy" decoding="async"></button><figcaption><b class="gal-anio">1984</b> <span class="gal-txt">Saludos desde las ventanillas antes de la partida.</span> <span class="gal-cred">Foto: Archivo Diario RÍO NEGRO.</span></figcaption></figure>
-      <figure class="gal-item" data-w="1359" data-h="904"><button class="gal-img" type="button" aria-label="Ampliar foto 6"><img src="fotos/sobre_6449_foto6_1993.jpg" alt="" loading="lazy" decoding="async"></button><figcaption><b class="gal-anio">1993</b> <span class="gal-txt">Dos niñas se acercan a conversar con las pasajeras asomadas a las ventanillas.</span> <span class="gal-cred">Foto: Archivo Diario RÍO NEGRO.</span></figcaption></figure>
+      <figure class="gal-item" data-w="1548" data-h="1800"><button class="gal-img" type="button" aria-label="Ampliar foto 1"><img src="fotos/sobre_6449_foto1_1990.jpg" alt="" loading="lazy" decoding="async"></button><figcaption><b class="gal-anio">1990</b> <span class="gal-txt">Un pasajero espera sentado sobre su valija.</span> <span class="gal-cred">Foto: Archivo Diario RÍO NEGRO.</span></figcaption></figure>
+      <figure class="gal-item" data-w="1800" data-h="1190"><button class="gal-img" type="button" aria-label="Ampliar foto 2"><img src="fotos/sobre_6449_foto2_1981.jpg" alt="" loading="lazy" decoding="async"></button><figcaption><b class="gal-anio">1981</b> <span class="gal-txt">El edificio de la estación y el andén.</span> <span class="gal-cred">Foto: Archivo Diario RÍO NEGRO.</span></figcaption></figure>
+      <figure class="gal-item" data-w="1800" data-h="1194"><button class="gal-img" type="button" aria-label="Ampliar foto 3"><img src="fotos/sobre_6449_foto3_sf.jpg" alt="" loading="lazy" decoding="async"></button><figcaption><b class="gal-anio">s.f.</b> <span class="gal-txt">Un grupo de vacas cruza las vías frente a la estación.</span> <span class="gal-cred">Foto: Archivo Diario RÍO NEGRO.</span></figcaption></figure>
+      <figure class="gal-item" data-w="1800" data-h="1279"><button class="gal-img" type="button" aria-label="Ampliar foto 4"><img src="fotos/sobre_6449_foto4_sf.jpg" alt="" loading="lazy" decoding="async"></button><figcaption><b class="gal-anio">s.f.</b> <span class="gal-txt">Pasajeros y vecinos en el andén cubierto, junto a los coches del tren.</span> <span class="gal-cred">Foto: Archivo Diario RÍO NEGRO.</span></figcaption></figure>
+      <figure class="gal-item" data-w="1800" data-h="1161"><button class="gal-img" type="button" aria-label="Ampliar foto 5"><img src="fotos/sobre_6449_foto5_1984.jpg" alt="" loading="lazy" decoding="async"></button><figcaption><b class="gal-anio">1984</b> <span class="gal-txt">Saludos desde las ventanillas antes de la partida.</span> <span class="gal-cred">Foto: Archivo Diario RÍO NEGRO.</span></figcaption></figure>
+      <figure class="gal-item" data-w="1358" data-h="897"><button class="gal-img" type="button" aria-label="Ampliar foto 6"><img src="fotos/sobre_6449_foto6_1993.jpg" alt="" loading="lazy" decoding="async"></button><figcaption><b class="gal-anio">1993</b> <span class="gal-txt">Dos niñas se acercan a conversar con las pasajeras asomadas a las ventanillas.</span> <span class="gal-cred">Foto: Archivo Diario RÍO NEGRO.</span></figcaption></figure>
     </div>
   </section>
 
   <div class="nota cuerpo">
-    <p>Praesent commodo cursus magna, vel scelerisque nisl consectetur et. Duis mollis, est non commodo luctus, nisi erat porttitor ligula, eget lacinia odio sem nec elit.</p>
+    <h2><span class="ph">[Subtítulo · El nuevo Tren del Valle]</span></h2>
+    <p>Praesent commodo cursus magna, vel scelerisque nisl consectetur et. Duis mollis, est non commodo luctus, nisi erat porttitor ligula, eget lacinia odio sem nec elit. Maecenas sed diam eget risus varius blandit sit amet non magna.</p>
+    <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Integer posuere erat a ante venenatis dapibus, posuere velit aliquet. Donec ullamcorper nulla non metus auctor fringilla, vestibulum id ligula porta felis euismod semper.</p>
+    <p>Para el tramo Cipolletti - General Roca, Tren Patagónico prepara tres formaciones tipo tripla.</p>
   </div>
 
   <!-- ============ IMAGEN SVG (más ancha que la columna de texto) ============
@@ -333,7 +396,7 @@
   </figure>
 
   <div class="nota cuerpo">
-    <p>Para el tramo Cipolletti - General Roca, Tren Patagónico prepara tres formaciones tipo tripla.</p>
+    <p>Vestibulum id ligula porta felis euismod semper. Curabitur blandit tempus porttitor. Donec sed odio dui, etiam porta sem malesuada magna mollis euismod. Fusce dapibus, tellus ac cursus commodo, tortor mauris condimentum nibh.</p>
   </div>
 
   <!-- ============ PARALLAX 1: el tren (video) ============ -->
@@ -385,7 +448,7 @@
     <h2>El nuevo tramo</h2>
     <p>El proyecto prevé un nuevo recorrido con paradas en cinco puntos entre Cipolletti y Roca: Cipolletti, Fernández Oro, Allen, J. J. Gómez y Roca.</p>
     <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Nullam quis risus eget urna mollis ornare vel eu leo. Maecenas faucibus mollis interdum, sed posuere consectetur est at lobortis.</p>
-    <p class="destacado">Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor.</p>
+    <div class="destacado"><p>Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor.</p></div>
     <p>Vestibulum id ligula porta felis euismod semper. Curabitur blandit tempus porttitor. Donec sed odio dui, etiam porta sem malesuada magna mollis euismod.</p>
   </div>
 
@@ -782,7 +845,7 @@
   </section>
 
   <div class="nota cuerpo">
-    <h2>Lorem ipsum dolor</h2>
+    <h2><span class="ph">[Subtítulo · Cierre]</span></h2>
     <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Cras justo odio, dapibus ac facilisis in, egestas eget quam. Morbi leo risus, porta ac consectetur ac, vestibulum at eros.</p>
     <p>Praesent commodo cursus magna, vel scelerisque nisl consectetur et. Duis mollis, est non commodo luctus, nisi erat porttitor ligula, eget lacinia odio sem nec elit.</p>
 
