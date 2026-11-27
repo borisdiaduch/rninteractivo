@@ -38,26 +38,24 @@
   /* foto dentro de la nota, al ancho del texto */
   .foto-nota{ margin:46px 0 50px; }
   /* cita textual: Fira Sans, comillas, atribución abajo; filete corto arriba */
-  .cita{ margin:34px 0 34px; padding-top:16px; position:relative; }
-  .cita::before{ content:""; position:absolute; left:0; top:0; width:48px; border-top:2px solid var(--black); }
+  .cita{ margin:34px 0 34px; }
   .cita p{ margin:0; font-family:var(--serif); font-size:24px; line-height:1.35; font-weight:700; color:var(--black); text-wrap:balance; }
   .cita footer{ margin-top:10px; font-size:14px; line-height:1.35; color:var(--muted); }
   .cita footer b{ font-weight:700; color:var(--text); }
   /* destacado: un dato o idea clave del texto, con filete negro a la izquierda */
-  .destacado{ margin:30px 0; padding:2px 0 2px 18px; border:0; border-left:3px solid var(--black); }
-  .destacado p{ margin:0; font-family:var(--serif); font-size:21px; line-height:1.45; font-weight:700; color:var(--black); }
+  .destacado{ margin:30px 0; padding:0; border:0; }
+  .destacado p{ margin:0; font-family:var(--serif); font-size:23px; line-height:1.45; font-weight:700; color:var(--black); }
   .foto-nota img, .foto-ph{ display:block; width:100%; height:auto; border-radius:5px; overflow:hidden; }
   .foto-ph{ aspect-ratio:3/2; display:flex; align-items:center; justify-content:center; background:#e9e7e0; color:#8d8a80; font-size:13px; font-weight:600; letter-spacing:.02em; text-transform:uppercase; }
   .foto-nota figcaption{ display:flex; justify-content:space-between; align-items:baseline; gap:18px; margin-top:8px; }
-  .foto-cred{ flex:none; font-size:12px; line-height:1.3; color:#8f8f8a; }
+  .foto-cred{ flex:none; font-size:12px; line-height:1.3; color:#6f6c66; }
   /* mosaico de fotos estáticas (ancho intermedio): una grande arriba y dos abajo; epígrafe al ancho del texto */
   .mosaico{ max-width:1000px; margin:60px auto 64px; padding:0 18px; }
   .mosaico-grid{ display:grid; grid-template-columns:1fr 1fr; gap:14px; }
   .mosaico-grid > *{ border-radius:5px; overflow:hidden; display:block; width:100%; aspect-ratio:3/2; object-fit:cover; }
   .mosaico-grid > .foto-ph{ display:flex; }
   .mosaico-grid > :first-child{ grid-column:1 / -1; aspect-ratio:2/0.8; }
-  .mosaico figcaption{ max-width:624px; margin:12px auto 0; }
-  .mosaico .foto-cred{ margin-left:6px; }
+  .mosaico figcaption{ max-width:624px; margin:10px auto 0; display:flex; justify-content:space-between; align-items:baseline; gap:18px; }
   .foto-epi{ margin:0; font-family:var(--serif); font-style:italic; font-size:15px; line-height:1.45; color:var(--text); }
   .foto-epi b{ font-style:normal; font-weight:700; color:var(--black); margin-right:4px; }
   .cuerpo{ padding-top:24px; padding-bottom:12px; }
@@ -110,6 +108,8 @@
   .lead{ position:absolute; left:0; bottom:calc(var(--r, 6px) + 1px); transform:translateX(-50%); display:flex; flex-direction:column; align-items:center; }
   .lead b{ display:block; font-size:13.5px; font-weight:600; line-height:1.1; white-space:nowrap; color:var(--ink); opacity:0; transition:opacity .25s ease;
            text-shadow:0 0 3px var(--ground),0 0 3px var(--ground),0 0 4px var(--ground); padding-bottom:2px; }
+  .lead .nm{ display:none; }
+  @media (max-width:760px){ .lead .nl{ display:none; } .lead .nm{ display:inline; } }   /* nombre corto en celular */
   .lead i{ display:block; width:1px; height:var(--L, 16px); background:var(--ink); transform:scaleY(0); transform-origin:50% 100%; transition:transform .3s ease; }
   .st.main .lead b{ font-size:15px; font-weight:800; }
   .st.on .lead i{ transform:scaleY(1); }
@@ -213,9 +213,10 @@
   .lb-cap{ position:absolute; left:50%; bottom:26px; width:min(640px, calc(100% - 40px)); transform:translateX(-50%); color:#f2f1ec;
            font-size:15px; line-height:1.4; text-align:center; text-wrap:balance; opacity:0; transition:opacity .3s ease .1s; }
   .lb-cap .gal-anio{ color:#fff; }
-  .lb-cap .gal-txt{ font-size:inherit; font-weight:400; letter-spacing:0; text-transform:none; color:rgba(255,255,255,.8); }
+  .lb-cap .gal-txt{ font-family:var(--serif); font-style:italic; font-size:16px; font-weight:400; letter-spacing:0; text-transform:none; color:rgba(255,255,255,.86); }
+  .lb-cap .gal-anio{ font-family:var(--serif); font-size:16px; }
   .lb-cap .gal-anio::after{ color:rgba(255,255,255,.5); }
-  .gal-cred{ display:block; margin-top:4px; font-weight:400; letter-spacing:0; text-transform:none; color:#8f8f8a; }   /* crédito: gris, regular */
+  .gal-cred{ display:block; margin-top:5px; font-size:12px; font-weight:400; letter-spacing:0; text-transform:none; color:rgba(255,255,255,.55); }   /* crédito: gris, regular */
   .lb-count{ position:absolute; left:50%; top:22px; transform:translateX(-50%); color:rgba(255,255,255,.7); font-family:var(--num); font-size:13px; font-weight:600; letter-spacing:.06em; opacity:0; transition:opacity .3s ease .1s; }
   .lb.open .lb-cap, .lb.open .lb-count{ opacity:1; }
   .lb-btn{ position:absolute; width:46px; height:46px; border-radius:50%; border:0; padding:0; display:flex; align-items:center; justify-content:center; cursor:pointer;
@@ -243,6 +244,9 @@
   .plano-in{ display:flex; align-items:flex-end; justify-content:center; gap:1.84%; }
   .plano svg.fr{ width:4.23%; flex:none; height:auto; }
   .plano svg.lat{ flex:none; height:auto; }
+  .tr-nuevo{ font-style:normal; color:var(--green); }   /* mismo verde que el tramo nuevo del mapa */
+  .escala{ display:flex; align-items:center; justify-content:flex-end; gap:8px; margin:0 0 18px; font-size:12px; color:#6f6c66; }
+  .escala i{ display:block; width:var(--sw); height:5px; border:1px solid #6f6c66; border-top:0; }
   .ficha-txt{ max-width:none; margin:14px auto 0; font-size:15px; line-height:1.5; color:var(--text); text-wrap:balance; }
   .svg-ph{ aspect-ratio:16/9; display:flex; align-items:center; justify-content:center; border:1.5px dashed #b9b6ab; border-radius:4px;
            background:#f4f3ee; color:#8d8a80; font-size:13px; font-weight:600; letter-spacing:.02em; text-transform:uppercase; }
@@ -259,7 +263,8 @@
     .plano{ overflow-x:auto; margin:0 -18px; padding:0 18px; scrollbar-width:none; }
     .plano::-webkit-scrollbar{ display:none; }
     .plano-in{ width:max-content; justify-content:flex-start; gap:16px; }
-    .plano svg.fr, .plano svg.lat{ width:var(--pw) !important; }   /* cada tren a escala, sin espacio vacío al deslizar */
+    .plano svg.fr, .plano svg.lat{ width:var(--pw) !important; }
+    .escala i{ width:var(--swm); }   /* cada tren a escala, sin espacio vacío al deslizar */
     .ficha-txt{ max-width:624px; }   /* en celular el plano se desliza de costado para no quedar diminuto */
   }
   @media (prefers-reduced-motion:reduce){ .gal-item{ transition:none; opacity:1; transform:none; } }
@@ -280,7 +285,7 @@
     .foto-nota figcaption{ flex-direction:column; gap:3px; }
     .mosaico{ padding:0; }
     .mosaico-grid{ gap:6px; }
-    .mosaico figcaption{ padding:0 18px; }
+    .mosaico figcaption{ padding:0 18px; flex-direction:column; gap:3px; }
     .destacado p{ font-size:20px; }
     .sc-step, .sc-step:first-child{ align-items:flex-end; padding:0 12px calc(var(--vh) * .16); }
     .box{ width:100%; padding:13px 15px 15px; }
@@ -386,7 +391,7 @@
       <p class="ficha-txt">Un coche motor y un remolque. 70 asientos por coche.</p>
     </div>
     <div class="ficha">
-      <div class="ficha-h"><h3>CAF Serie 593</h3><span>2 formaciones · Cipolletti — Roca</span></div>
+      <div class="ficha-h"><h3>CAF Serie 593</h3><span>2 formaciones · <em class="tr-nuevo">Cipolletti — Roca</em></span></div>
       <div class="plano"><div class="plano-in">
         <svg class="fr" style="--pw:38.1px" viewBox="0 215 92 125" role="img" aria-label="CAF Serie 593, vista frontal"><use href="#triplas" width="2173.17" height="339.31"/></svg>
         <svg class="lat" style="width:93.93%; --pw:845.4px" viewBox="130 215 2044 125" role="img" aria-label="CAF Serie 593, vista lateral"><use href="#triplas" width="2173.17" height="339.31"/></svg>
@@ -394,13 +399,14 @@
       <p class="ficha-txt">Dos coches motor y un remolque. 72 asientos en cada coche motor y 84 en el remolque central.</p>
     </div>
     <div class="ficha">
-      <div class="ficha-h"><h3>Materfer CML</h3><span>1 formación · Cipolletti — Roca</span></div>
+      <div class="ficha-h"><h3>Materfer CML</h3><span>1 formación · <em class="tr-nuevo">Cipolletti — Roca</em></span></div>
       <div class="plano"><div class="plano-in">
         <svg class="fr" style="--pw:38.1px" viewBox="0 0 92 122" role="img" aria-label="Materfer CML, vista frontal"><use href="#triplas" width="2173.17" height="339.31"/></svg>
         <svg class="lat" style="width:64.94%; --pw:584.5px" viewBox="125 0 1413 122" role="img" aria-label="Materfer CML, vista lateral"><use href="#triplas" width="2173.17" height="339.31"/></svg>
       </div></div>
       <p class="ficha-txt">Dos coches motor y un remolque. 56 asientos por coche.</p>
     </div>
+    <div class="escala" style="--sw:13.39%; --swm:120.5px" aria-hidden="true"><i></i><span>10 m</span></div>
     </div>
   </figure>
 
@@ -1016,7 +1022,7 @@ var ST = [
   { n:"Neuquén", x:223.3, y:140.5, t:"est", main:1, L:22 },
   { n:"Cipolletti", ends:1, x:271.07, y:119.92, t:"est", main:1, L:14 },
   { n:"Facultad de<br>Medicina", x:291.05, y:122.16, t:"ape", below:1, nuevo:1, L:16 },
-  { n:"Fernández Oro", tier:1, x:348.0, y:128.56, t:"est", main:1, nuevo:1, L:26 },
+  { n:"Fernández Oro", nm:"Fdez. Oro", tier:1, x:348.0, y:128.56, t:"est", main:1, nuevo:1, L:26 },
   { n:"Allen", ends:1, x:422.7, y:137.0, t:"est", main:1, nuevo:1, L:40 },
   { n:"J.J. Gómez", below:1, x:603.4, y:165.9, t:"est", nuevo:1, L:62 },
   { n:"General Roca", ends:1, x:655.7, y:166.35, t:"est", main:1, nuevo:1, L:62 }
@@ -1035,7 +1041,7 @@ ST.forEach(function(s){
   c.setAttribute("fill", s.nuevo ? "#1f9a3a" : "#2c292a"); c.setAttribute("stroke", "#fff"); c.setAttribute("stroke-width", 1);
   dotsG.appendChild(c); s.dot = c;
   el.style.setProperty("--L", s.L + "px");
-  el.innerHTML = '<span class="lead"><b>' + s.n + '</b><i></i></span>';
+  el.innerHTML = '<span class="lead"><b>' + (s.nm ? '<span class="nl">' + s.n + '</span><span class="nm">' + s.nm + '</span>' : s.n) + '</b><i></i></span>';
   lbls.appendChild(el); s.el = el;
 });
 var mSteps = [].slice.call(secM.querySelectorAll(".sc-step")).map(function(s){
@@ -1117,7 +1123,24 @@ function mapFrame(){
     var base = q.below ? (q.nuevo ? 128 : 162.5) : Math.min(topN, topC);
     var L = q.below ? (base - q.y) * k - q.rpx : (q.y - base) * k - q.rpx;
     L = Math.max(GAP, L) + (q.tier ? TIER * q.tier : 0);
+    q.L = L;
     q.el.style.setProperty("--L", L.toFixed(1) + "px");
+  });
+  /* si en una pantalla angosta dos rótulos visibles de la misma línea se pisan, el de la derecha sube un escalón */
+  var far = lbls.classList.contains("far"), vfar = lbls.classList.contains("vfar"), xfar = lbls.classList.contains("xfar");
+  var row = ST.filter(function(q){
+    if (q.below) return false;
+    var vis = q.nuevo || !((far && !q.main && q.t !== "est") || (vfar && !q.main) || (xfar && !q.ends));
+    return vis;
+  }).sort(function(a, b){ return a.sx - b.sx; });
+  var placed = [];
+  row.forEach(function(q){
+    var bEl = q.lb || (q.lb = q.el.querySelector(".lead b"));
+    var w = bEl.offsetWidth * .95, x0, x1, t = q.tier || 0, lvl = t;
+    if (q.al === "r"){ x0 = q.sx - w; x1 = q.sx; } else if (q.al === "l"){ x0 = q.sx; x1 = q.sx + w; } else { x0 = q.sx - w / 2; x1 = q.sx + w / 2; }
+    while (placed.some(function(p){ return p.lvl === lvl && x0 < p.x1 + 8 && x1 > p.x0 - 8; })) lvl++;
+    placed.push({ x0:x0, x1:x1, lvl:lvl });
+    q.el.style.setProperty("--L", (q.L + (lvl - t) * TIER).toFixed(1) + "px");
   });
 }
 
