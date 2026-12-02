@@ -266,6 +266,8 @@
     .mdeks{ font-size:16.5px; height:2.8em; }
   }
   @media (prefers-reduced-motion:reduce){ .lead b, .lead i, .stc{ transition:none !important; } }
+  /* protección de imágenes: sin arrastre, selección ni menú de guardado (incluye mantener apretado en iOS) */
+  img, video, svg{ -webkit-user-drag:none; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; }
 </style>
 </head>
 <body style="margin:0;">
@@ -1318,6 +1320,9 @@ function postHeight(){
 }
 if (window.ResizeObserver) new ResizeObserver(function(){ postHeight(); if (embedded) buildSentinels(); }).observe(document.body);
 })();
+// protección de imágenes: bloquea clic derecho y arrastre sobre fotos, video, dibujos y mapa
+document.addEventListener('contextmenu', e=>{ if(e.target.closest('img, video, svg, picture, .gal-img, .vwrap, #lb, .lb')) e.preventDefault(); });
+document.addEventListener('dragstart', e=>{ if(e.target.closest('img, video, svg, picture')) e.preventDefault(); });
 </script>
 </body>
 </html>
