@@ -158,8 +158,12 @@
   /* ---------- galería de fotos históricas ---------- */
   .galeria{ width:100%; padding:10px 8px 6px; margin:40px 0 44px; }
   .gal-rows{ display:flex; flex-wrap:wrap; gap:14px 6px; }
-  .gal-item{ margin:0; flex:none; opacity:0; transform:translateY(18px); transition:opacity .6s ease, transform .6s cubic-bezier(.2,.7,.2,1); }
+  .gal-item{ margin:0; flex:none; opacity:0; transform:translateY(18px); transition:opacity 1.4s ease, transform 1.4s cubic-bezier(.2,.7,.2,1); }
   .gal-item.in{ opacity:1; transform:none; }
+  /* aparición con fade al entrar en pantalla (la clase .rv la pone el JS: sin JS todo se ve) */
+  .rv{ opacity:0; transform:translateY(18px); transition:opacity 1.4s ease, transform 1.4s cubic-bezier(.2,.7,.2,1); }   /* igual que la galería */
+  .rv.in{ opacity:1; transform:none; }
+  @media (prefers-reduced-motion:reduce){ .rv{ transition:none; opacity:1; transform:none; } }
   .gal-img{ border-radius:5px; display:block; width:100%; padding:0; border:0; margin:0; position:relative; overflow:hidden; cursor:zoom-in; background:#d7d5ce; border-radius:2px; }
   .gal-img > *{ position:absolute; inset:0; width:100%; height:100%; transition:transform .6s cubic-bezier(.2,.7,.2,1), filter .4s ease; }
   .gal-img img{ object-fit:cover; display:block; border-radius:5px; }
@@ -1207,10 +1211,26 @@ window.addEventListener("resize", layoutGal);
 /* aparición escalonada al entrar en pantalla */
 if ("IntersectionObserver" in window){
   var gio = new IntersectionObserver(function(es){
-    es.forEach(function(e){ if (e.isIntersecting){ var i = gItems.indexOf(e.target); e.target.style.transitionDelay = ((i % 4) * 70) + "ms"; e.target.classList.add("in"); gio.unobserve(e.target); } });
+    es.forEach(function(e){ if (e.isIntersecting){ var i = gItems.indexOf(e.target); e.target.style.transitionDelay = (700 + (i % 4) * 70) + "ms"; e.target.classList.add("in"); gio.unobserve(e.target); } });
   }, { threshold:.15 });
   gItems.forEach(function(it){ gio.observe(it); });
 } else gItems.forEach(function(it){ it.classList.add("in"); });
+/* fade de fotos, mosaico y fichas: aparecen de a uno (si entran juntos, escalonados) */
+(function(){
+  var els = [].slice.call(root.querySelectorAll(".foto-nota, .mosaico-grid > *, .mosaico > figcaption, .destacado, .ficha"));
+  if (!els.length || !("IntersectionObserver" in window)) return;
+  if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  els.forEach(function(el){ el.classList.add("rv"); });
+  var rio = new IntersectionObserver(function(es){
+    var n = 0;
+    es.forEach(function(e){
+      if (!e.isIntersecting) return;
+      e.target.style.transitionDelay = (700 + n++ * 250) + "ms";
+      e.target.classList.add("in"); rio.unobserve(e.target);
+    });
+  }, { threshold:.25, rootMargin:"0px 0px -12% 0px" });
+  els.forEach(function(el){ rio.observe(el); });
+})();
 
 var lb = document.getElementById("lb"), lbMedia = document.getElementById("lbMedia"), lbCap = document.getElementById("lbCap"), lbCount = document.getElementById("lbCount");
 var lbPrev = lb.querySelector(".lb-prev"), lbNext = lb.querySelector(".lb-next"), lbClose = lb.querySelector(".lb-close");
