@@ -176,7 +176,9 @@
   .rn-cand > .rn-photo{ grid-row:1 / span 2; }
   .rn-cand > .rn-track{ grid-column:2 / -1; }
   .rn-cand .rn-fill{ height:100%; width:0; transition:width .6s ease; }
-  .rn-vermapa{ font:inherit; font-size:10px; font-weight:700; text-transform:uppercase; color:var(--black); background:#fff; border:1px solid var(--black); border-radius:3px; padding:4px 7px; cursor:pointer; white-space:nowrap; align-self:end; }
+  .rn-vermapa{ font:inherit; font-size:10px; font-weight:700; text-transform:uppercase; color:var(--black); background:#fff; border:1px solid var(--black); border-radius:3px; padding:4px 7px; cursor:pointer; white-space:nowrap; align-self:end;
+    display:inline-flex; align-items:center; justify-content:center; gap:4px; min-width:70px; }   /* mismo ancho en los dos estados */
+  .rn-vermapa svg{ width:8px; height:8px; flex:none; display:block; }
   .rn-vermapa:hover{ background:#eeeeec; }
   .rn-vermapa[aria-pressed="true"]{ background:var(--black); color:#fff; }
   .rn-vermapa:focus-visible{ outline:2px solid var(--gray-focus); outline-offset:2px; }
@@ -238,7 +240,14 @@
     .rn-scope-float{ top:12px; }
     .rn-map-wrap{ max-width:280px; margin-top:34px; }   /* lo justo para la etiqueta con "Toda la provincia" */
     .rn-legend{ max-width:300px; }
-    .rn-grid > .rn-right{ margin-top:4px; border-top:1px solid var(--black); }   /* línea divisoria entre el mapa y los datos */
+    /* Orden en celular: datos (escrutado, padrón, votos) y hora de actualización arriba, luego el mapa y las tarjetas */
+    .rn-grid{ display:flex; flex-direction:column; align-items:stretch; }
+    .rn-grid > .rn-right{ display:contents; }
+    .rn-head2{ order:1; border-bottom:0; padding:16px 0 0; }
+    .rn-grid .rn-status{ order:2; border-top:0; padding:8px 0 0; }
+    .rn-grid > .rn-left{ order:3; }
+    .rn-grid .rn-gap{ order:4; }
+    .rn-grid .rn-scroll-wrap{ order:5; border-top:1px solid #a8a49b; }   /* única línea entre el mapa y las tarjetas */
   }
   @media (max-width:640px){
     .rn-title{ font-size:23px; }
@@ -619,6 +628,8 @@
     renderLegend();
   }
   function renderLegend(){
+    setHTML($("rnLegend"), "");   // sin referencia: el color ya lo explica; se vuelve con "Cerrar" en la tarjeta
+    return;
     var r = state.r; if (!r) return;
     var html;
     if (state.cand) {
@@ -785,7 +796,10 @@
       setText(li.querySelector(".rn-cand-votes"), fmtNum(hay ? f.votos : 0) + " votos");
       li.querySelector(".rn-fill").style.width = (hay ? (f.pct || 0) / max * 100 : 0) + "%";
       li.classList.toggle("is-focus", state.cand === f.id);
-      li.querySelector(".rn-vermapa").setAttribute("aria-pressed", String(state.cand === f.id));
+      var vb = li.querySelector(".rn-vermapa"), on = state.cand === f.id, nom = (state.r.info[f.id] || {}).nombre || f.nombre;
+      vb.setAttribute("aria-pressed", String(on));
+      setHTML(vb, on ? '<svg viewBox="0 0 8 8" aria-hidden="true"><path d="M1 1l6 6M7 1 1 7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>Cerrar' : "Ver mapa");
+      vb.setAttribute("aria-label", on ? "Cerrar el mapa de " + nom + " y volver al de ganadores" : "Ver en el mapa los votos de " + nom);
     });
     ol.classList.toggle("has-focus", !!state.cand);
 
