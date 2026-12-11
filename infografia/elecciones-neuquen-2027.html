@@ -48,7 +48,7 @@
 
   /* ---------- grilla: mapa a la izquierda, candidatos a la derecha ---------- */
   .rn-title{ margin:0 0 5px; font-family:'PT Serif', Georgia, 'Times New Roman', serif; font-size:28px; line-height:1.1; font-weight:700; letter-spacing:0; text-align:left; color:var(--black); text-wrap:balance; }
-  .rn-grid{ --sep:36px; display:grid; grid-template-columns:minmax(0, 350px) minmax(0, 380px); gap:0 var(--sep); padding-left:var(--sep); margin-top:0; border-top:2px solid var(--black); align-items:start; }
+  .rn-grid{ --sep:36px; display:grid; grid-template-columns:minmax(0, 350px) minmax(340px, 380px);   /* la columna de candidatos no baja de 340 px: no se pisan los textos */ gap:0 var(--sep); padding-left:var(--sep); margin-top:0; border-top:2px solid var(--black); align-items:start; }
   .rn-grid > .rn-left{ padding-top:22px; padding-bottom:18px; }
   .rn-grid > .rn-right{ display:flex; flex-direction:column; }
   /* Tira de tarjetas con deslizamiento (como en Brasil): sin barra, degradé arriba/abajo cuando queda contenido,
@@ -228,6 +228,10 @@
   .rn-foot .firma svg{ height:12px; width:auto; display:block; }
   .rn-foot .fuente{ font-size:11px; color:var(--text); }
 
+  /* Iframe angosto (p. ej. dentro de la nota): el mapa se arrima al margen izquierdo y el espacio va a los candidatos */
+  @media (max-width:830px){
+    .rn-grid{ --sep:20px; padding-left:0; }
+  }
   @media (max-width:720px){
     .rn-grid{ grid-template-columns:minmax(0,1fr); padding-left:0; }
     .rn-grid > .rn-left{ padding-top:12px; }
