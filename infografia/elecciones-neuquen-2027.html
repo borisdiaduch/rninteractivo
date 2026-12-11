@@ -722,7 +722,7 @@
       var pct = x[3], total = pct != null;
       return '<li class="rn-cand' + (enLegislatura ? " rn-lista" : "") + ' is-x" data-x="' + x[0] + '"><div class="rn-photo is-x"><img src="' + ICONOS[x[0]] + '" alt=""></div>' +
         '<div><p class="rn-cand-name">' + x[1] + '</p><p class="rn-cand-party">\u3164</p>' +
-        '<div class="rn-cand-row"><span class="rn-cand-pct">' + (total ? fmtPct(pct) : "–") + '</span><span class="rn-cand-votes">' + (total ? fmtNum(x[2]) + " votos" : "") + '</span></div>' +
+        '<div class="rn-cand-row"><span class="rn-cand-pct">' + fmtPct(total ? pct : 0) + '</span><span class="rn-cand-votes">' + fmtNum(total ? x[2] : 0) + ' votos</span></div>' +
         '</div><div class="rn-track"><div class="rn-fill" style="width:' + (total && max ? Math.min(100, pct / max * 100) : 0) + '%"></div></div></li>';
     }).join("");
   }
@@ -777,8 +777,8 @@
     }
     F.forEach(function(f){
       var li = ol.querySelector('[data-id="' + f.id.replace(/"/g, '\\"') + '"]');
-      setText(li.querySelector(".rn-cand-pct"), hay ? fmtPct(f.pct) : "–");
-      setText(li.querySelector(".rn-cand-votes"), hay ? fmtNum(f.votos) + " votos" : "");
+      setText(li.querySelector(".rn-cand-pct"), fmtPct(hay ? f.pct : 0));
+      setText(li.querySelector(".rn-cand-votes"), fmtNum(hay ? f.votos : 0) + " votos");
       li.querySelector(".rn-fill").style.width = (hay ? (f.pct || 0) / max * 100 : 0) + "%";
       li.classList.toggle("is-focus", state.cand === f.id);
       li.querySelector(".rn-vermapa").setAttribute("aria-pressed", String(state.cand === f.id));
