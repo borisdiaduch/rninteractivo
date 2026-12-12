@@ -1,0 +1,633 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Rendimiento de notas — Diario RÍO NEGRO</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  /* Mismo sistema visual que el tablero de #diagramación: marco anual arriba, segundo marco con barra de período, KPIs, autores + origen, tabla de notas. */
+  :root {
+    color-scheme: light;
+    --ground: #eef0f3; --frame: #ffffff; --panel: #ffffff; --soft: #f6f7f9;
+    --line: #e9ebef; --line-2: #f1f2f5;
+    --ink: #121418; --ink-2: #4f5561; --ink-3: #868c97; --ink-4: #b4b9c2;
+    --muted-bar: #dfe2e7; --hatch: #e6e8ec;
+    --c-main: #257de0; --c-main-soft: #cfe3fb; --c-orange: #f47230; --c-green: #00b894; --c-ink: #22262d;
+    --good: #12873a; --good-soft: #e6f6ea; --bad: #c4383a; --bad-soft: #fdeaea; --warn: #a15c00; --warn-soft: #fff2db;
+    --r-frame: 22px; --r-card: 14px;
+    --sans: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html, body { margin: 0; background: var(--ground); color: var(--ink); }
+  body { font-family: var(--sans); font-size: 14px; line-height: 1.45; -webkit-font-smoothing: antialiased; font-feature-settings: "cv11", "ss01"; }
+  a { color: inherit; }
+  .page { padding-block: 28px; padding-left: max(28px, env(safe-area-inset-left, 0px)); padding-right: max(28px, env(safe-area-inset-right, 0px)); }
+  .frame { max-width: 1180px; margin: 0 auto; background: var(--frame); border: 1px solid var(--line); border-radius: var(--r-frame); box-shadow: 0 1px 2px rgba(18,20,24,.04), 0 12px 40px rgba(18,20,24,.06); overflow: hidden; }
+  .frame + .frame { margin-top: 20px; }
+  .anual { padding: 20px 22px; }
+
+  .demo { max-width: 1180px; margin: 0 auto 14px; padding: 10px 14px; border-radius: 12px; background: var(--warn-soft); color: var(--warn); font-size: 13px; font-weight: 500; text-align: center; }
+
+  .topbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 20px; padding: 14px 22px; border-bottom: 1px solid var(--line); }
+  .seg { display: inline-flex; padding: 3px; gap: 2px; background: var(--soft); border: 1px solid var(--line); border-radius: 11px; }
+  .seg button { font: 500 13px var(--sans); color: var(--ink-2); background: transparent; border: 0; border-radius: 8px; padding: 7px 14px; cursor: pointer; transition: background .15s, color .15s, box-shadow .15s; }
+  .seg button:hover { color: var(--ink); }
+  .seg button[aria-pressed="true"] { background: var(--panel); color: var(--ink); box-shadow: 0 1px 2px rgba(18,20,24,.08), 0 0 0 1px var(--line); }
+  button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible, th button:focus-visible { outline: 2px solid var(--c-main); outline-offset: 2px; }
+  .meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 12.5px; color: var(--ink-3); }
+  .pill { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 11px; border: 1px solid var(--line); border-radius: 999px; background: var(--panel); color: var(--ink-2); font-size: 12.5px; white-space: nowrap; }
+  .pill b { color: var(--ink); font-weight: 600; }
+  .dot-live { width: 7px; height: 7px; border-radius: 50%; background: #33a256; box-shadow: 0 0 0 3px #c4e8cd; }
+
+  .content { padding: 20px 22px 24px; display: grid; gap: 14px; }
+  .row { display: grid; gap: 14px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .card { border: 1px solid var(--line); border-radius: var(--r-card); background: var(--panel); padding: 18px 20px; min-width: 0; position: relative; }
+  .card-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px 16px; flex-wrap: wrap; }
+  .card h2 { font-size: 15px; font-weight: 600; letter-spacing: -0.01em; margin: 0; text-wrap: balance; }
+  .hint { font-size: 12.5px; color: var(--ink-3); margin: 3px 0 0; max-width: 60ch; }
+  .big { display: flex; align-items: baseline; gap: 8px; margin-top: 14px; }
+  .big strong { font-size: 34px; font-weight: 600; letter-spacing: -0.035em; line-height: 1; font-variant-numeric: tabular-nums; }
+  .big span { color: var(--ink-3); font-size: 14px; }
+
+  .stats4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 18px 0 0; border-top: 1px solid var(--line); }
+  .stats4 > div { padding: 14px 16px 0; border-left: 1px solid var(--line); min-width: 0; }
+  .stats4 > div:first-child { border-left: 0; padding-left: 0; }
+  .stats4 dt { font-size: 12px; color: var(--ink-3); }
+  .stats4 dd { margin: 4px 0 0; font-size: 22px; font-weight: 600; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+  .stats4 dd small { font-size: 12px; font-weight: 400; letter-spacing: 0; color: var(--ink-3); margin-left: 5px; }
+
+  .kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+  .kpi { overflow: hidden; display: flex; flex-direction: column; gap: 10px; padding: 16px 18px 14px; }
+  .kpi::after { content: ""; position: absolute; top: 0; right: 0; width: 120px; height: 90px; pointer-events: none;
+    background-image: radial-gradient(circle, #dde0e5 1px, transparent 1.3px); background-size: 6px 6px;
+    -webkit-mask-image: radial-gradient(circle at 100% 0, #000 0, transparent 70%); mask-image: radial-gradient(circle at 100% 0, #000 0, transparent 70%); }
+  .kpi .top { display: flex; align-items: center; justify-content: space-between; gap: 8px; position: relative; z-index: 1; }
+  .kpi .lab { font-size: 13px; color: var(--ink-2); margin: 0; }
+  .ico { width: 28px; height: 28px; border-radius: 9px; display: grid; place-items: center; color: #fff; flex: none; }
+  .ico svg { width: 15px; height: 15px; }
+  .kpi .val { font-size: 32px; font-weight: 600; letter-spacing: -0.04em; line-height: 1; font-variant-numeric: tabular-nums; position: relative; z-index: 1; }
+  .kpi .sub { font-size: 12.5px; color: var(--ink-3); display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; min-height: 20px; }
+  .chg { display: inline-flex; align-items: center; gap: 3px; font-weight: 600; font-size: 12px; font-variant-numeric: tabular-nums; }
+  .chg.good { color: var(--good); } .chg.bad { color: var(--bad); } .chg.flat { color: var(--ink-3); }
+  .minibars { display: flex; align-items: flex-end; gap: 3px; height: 30px; margin-top: auto; }
+  .minibars span { flex: 1 1 0; min-width: 2px; max-width: 8px; border-radius: 2px; background: var(--muted-bar); }
+  .minibars span:last-child { background: var(--mb, var(--c-ink)); }
+
+  /* gráficos */
+  .chart svg { display: block; overflow: visible; }
+  .chart text { font-family: var(--sans); font-size: 11px; fill: var(--ink-3); font-variant-numeric: tabular-nums; }
+  .grid-line { stroke: var(--line-2); } .base-line { stroke: var(--line); }
+  .bars:hover .bar { opacity: .45; } .bars .bar:hover, .bars .bar:focus { opacity: 1; outline: none; }
+  .chart-box { margin-top: 14px; min-width: 0; }
+
+  /* autores */
+  .rank { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 4px; }
+  .rank button { all: unset; box-sizing: border-box; width: 100%; display: grid; grid-template-columns: 20px minmax(0, 1fr) auto; gap: 4px 10px; align-items: center; padding: 7px 8px; border-radius: 9px; cursor: pointer; }
+  .rank button:hover { background: var(--soft); }
+  .rank button[aria-pressed="true"] { background: #eef5fd; box-shadow: inset 0 0 0 1px var(--c-main-soft); }
+  .rank button:focus-visible { outline: 2px solid var(--c-main); }
+  .rank .n { font: 500 11px var(--mono); color: var(--ink-4); }
+  .rank .nom { font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .rank .v { font-variant-numeric: tabular-nums; font-weight: 600; text-align: right; }
+  .rank .v small { font-weight: 400; color: var(--ink-3); margin-left: 6px; }
+  .rank .trk { grid-column: 2 / 4; height: 6px; border-radius: 4px; background: var(--line-2); overflow: hidden; }
+  .rank .trk i { display: block; height: 100%; border-radius: 4px; background: var(--c-main); transform-origin: 0 50%; }
+
+  /* origen */
+  .stack { display: flex; height: 12px; border-radius: 7px; overflow: hidden; gap: 2px; margin-top: 18px; }
+  .stack i { display: block; height: 100%; }
+  .orig { list-style: none; margin: 16px 0 0; padding: 0; display: grid; gap: 0; }
+  .orig li { display: flex; align-items: center; gap: 10px; padding: 9px 0; border-bottom: 1px solid var(--line-2); font-size: 13px; }
+  .orig li:last-child { border-bottom: 0; }
+  .orig i { width: 8px; height: 8px; border-radius: 50%; flex: none; }
+  .orig .nom { flex: 1; color: var(--ink-2); }
+  .orig b { font-variant-numeric: tabular-nums; font-weight: 600; }
+  .orig span.p { width: 44px; text-align: right; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+
+  /* tabla de notas */
+  .tools { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 14px; }
+  .search { flex: 1 1 260px; display: flex; align-items: center; gap: 8px; height: 36px; padding: 0 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--soft); }
+  .search svg { width: 15px; height: 15px; color: var(--ink-3); flex: none; }
+  .search input { all: unset; flex: 1; font: 400 13.5px var(--sans); color: var(--ink); min-width: 0; }
+  .search input::placeholder { color: var(--ink-3); }
+  select, .chk { font: 500 13px var(--sans); color: var(--ink-2); height: 36px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); padding: 0 10px; }
+  .chk { display: inline-flex; align-items: center; gap: 7px; cursor: pointer; user-select: none; }
+  .chip { display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 6px 0 11px; border-radius: 999px; background: #eef5fd; color: var(--c-main); font-size: 12.5px; font-weight: 500; }
+  .chip button { all: unset; cursor: pointer; width: 20px; height: 20px; display: grid; place-items: center; border-radius: 50%; }
+  .chip button:hover { background: var(--c-main-soft); }
+  .tscroll { overflow-x: auto; margin: 14px -20px 0; }
+  table { border-collapse: collapse; width: 100%; font-size: 13px; }
+  thead th { background: var(--soft); font-family: var(--mono); font-weight: 500; font-size: 11px; letter-spacing: .05em; text-transform: uppercase; color: var(--ink-3); padding: 9px 12px; text-align: right; white-space: nowrap; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+  th button { all: unset; cursor: pointer; } th button:hover { color: var(--ink); }
+  th[aria-sort="descending"] button::after { content: " ↓"; } th[aria-sort="ascending"] button::after { content: " ↑"; }
+  th:first-child, td:first-child { padding-left: 20px; } th:last-child, td:last-child { padding-right: 20px; }
+  th.l, td.l { text-align: left; }
+  td { padding: 10px 12px; text-align: right; border-bottom: 1px solid var(--line-2); font-variant-numeric: tabular-nums; vertical-align: middle; }
+  tbody tr:last-child td { border-bottom: 0; }
+  tbody tr:hover td { background: #fafbfc; }
+  td.pos { font: 500 11px var(--mono); color: var(--ink-4); width: 1%; }
+  td.nota { min-width: 260px; max-width: 520px; }
+  td.nota a { font-weight: 500; text-decoration: none; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  td.nota a:hover { text-decoration: underline; text-underline-offset: 2px; }
+  td.nota .by { color: var(--ink-3); font-size: 12px; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  td.num { font-weight: 600; white-space: nowrap; }
+  td.num2 { color: var(--ink-2); white-space: nowrap; }
+  td.spark { width: 110px; }
+  .table-foot { display: flex; justify-content: center; align-items: center; gap: 12px; margin-top: 12px; font-size: 12.5px; color: var(--ink-3); }
+  .btn { font: 500 13px var(--sans); color: var(--ink); background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 8px 14px; cursor: pointer; box-shadow: 0 1px 2px rgba(18,20,24,.05); }
+  .btn:hover { background: var(--soft); }
+
+  /* ficha de una nota */
+  tbody tr.fila { cursor: pointer; }
+  tbody tr.fila:focus-visible td { background: #eef5fd; outline: none; }
+  td.nota .t { font-weight: 500; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  tbody tr.fila:hover .t { text-decoration: underline; text-underline-offset: 2px; }
+  .det-fondo { position: fixed; inset: 0; z-index: 20; background: rgba(18,20,24,.32); display: flex; justify-content: flex-end; animation: fadeIn .15s ease both; }
+  .det { width: min(560px, 100%); height: 100%; overflow-y: auto; background: var(--frame); box-shadow: -12px 0 40px rgba(18,20,24,.12); padding: 20px 22px 28px; padding-right: max(22px, env(safe-area-inset-right, 0px)); padding-top: max(20px, env(safe-area-inset-top, 0px)); animation: slideIn .22s cubic-bezier(.22,1,.36,1) both; display: grid; gap: 14px; align-content: start; }
+  .det-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+  .det-top .pos { font: 500 12px var(--mono); color: var(--ink-3); }
+  .cerrar { all: unset; cursor: pointer; width: 34px; height: 34px; display: grid; place-items: center; border-radius: 10px; border: 1px solid var(--line); color: var(--ink-2); }
+  .cerrar:hover { background: var(--soft); } .cerrar:focus-visible { outline: 2px solid var(--c-main); }
+  .det h3 { font-size: 21px; line-height: 1.25; letter-spacing: -0.02em; font-weight: 600; margin: 0; text-wrap: balance; }
+  .det .by { color: var(--ink-3); font-size: 13px; margin-top: 6px; }
+  .det .by button { all: unset; cursor: pointer; color: var(--c-main); font-weight: 500; } .det .by button:hover { text-decoration: underline; }
+  .det .abrir { display: inline-flex; align-items: center; gap: 6px; margin-top: 10px; font-size: 13px; font-weight: 500; color: var(--c-main); text-decoration: none; }
+  .det .abrir:hover { text-decoration: underline; }
+  .det-kpis { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .det-kpis div { border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; }
+  .det-kpis dt { font-size: 12px; color: var(--ink-3); }
+  .det-kpis dd { margin: 4px 0 0; font-size: 22px; font-weight: 600; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+  .det-kpis dd small { font-size: 12px; font-weight: 400; letter-spacing: 0; color: var(--ink-3); margin-left: 5px; }
+  .det .card h2 { font-size: 14px; }
+  .det .vacio { color: var(--ink-3); font-size: 13px; margin: 10px 0 0; }
+  @keyframes fadeIn { from { opacity: 0; } }
+  @keyframes slideIn { from { transform: translateX(40px); opacity: 0; } }
+  @media (max-width: 600px) { .det { width: 100%; padding: 16px; padding-top: max(16px, env(safe-area-inset-top, 0px)); } .det h3 { font-size: 19px; } .det-kpis dd small { display: block; margin: 2px 0 0; } .det-kpis div { padding: 10px 12px; } }
+
+  #tip { position: fixed; z-index: 30; pointer-events: none; background: var(--ink); color: #fff; font-size: 12.5px; line-height: 1.5; padding: 9px 12px; border-radius: 10px; box-shadow: 0 8px 28px rgba(18,20,24,.2); max-width: 260px; opacity: 0; transform: translateY(4px); transition: opacity .12s, transform .12s; }
+  #tip.on { opacity: 1; transform: none; } #tip .m { color: #c9ced6; }
+  .note { font-size: 12px; color: var(--ink-3); margin: 4px 2px 0; text-align: center; text-wrap: balance; }
+  .empty { color: var(--ink-3); font-size: 13px; padding: 24px 0; text-align: center; }
+
+  @media (max-width: 1060px) { .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 820px) { .row { grid-template-columns: 1fr; } }
+  @media (max-width: 600px) {
+    body { background: var(--frame); }
+    .page { padding: 0; }
+    .demo { border-radius: 0; margin: 0; }
+    .frame { border: 0; border-radius: 0; box-shadow: none; }
+    .frame + .frame { margin-top: 0; border-top: 10px solid var(--ground); }
+    .anual, .content { padding-left: 16px; padding-right: 16px; }
+    .topbar { padding: 12px 16px; gap: 10px; }
+    .seg { display: flex; width: 100%; } .seg button { flex: 1; padding: 8px 0; }
+    .meta { width: 100%; justify-content: space-between; }
+    .card { padding: 16px; border-radius: 16px; }
+    .stats4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .stats4 > div { padding: 12px 0 0 14px; }
+    .stats4 > div:nth-child(odd) { border-left: 0; padding-left: 0; }
+    .stats4 > div:nth-child(n+3) { border-top: 1px solid var(--line); margin-top: 12px; }
+    .kpis { gap: 10px; } .kpi { padding: 14px; } .kpi .val { font-size: 26px; }
+    .tscroll { margin: 12px -16px 0; }
+    th:first-child, td:first-child { padding-left: 16px; } th:last-child, td:last-child { padding-right: 16px; }
+    .hide-m { display: none; }
+    td.nota { min-width: 0; max-width: none; }
+    td.nota .by { white-space: normal; }
+    td.pos { display: none; } th:first-child { display: none; }
+    th:nth-child(2), td.nota { padding-left: 16px; }
+    .rank .v small { display: none; }
+    .th-largo { display: none; }
+  }
+  @keyframes growY { from { transform: scaleY(0); } }
+  @keyframes growX { from { transform: scaleX(0); } }
+  .anim-on .bar { transform-box: fill-box; transform-origin: 50% 100%; animation: growY .7s cubic-bezier(.22,1,.36,1) both; animation-delay: var(--d, 0ms); }
+  .anim-on .trk i, .anim-on .stack i { animation: growX .7s cubic-bezier(.22,1,.36,1) both; transform-origin: 0 50%; }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } .anim-on * { animation: none !important; } }
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="demo" id="demo" hidden>Datos de ejemplo para ver el diseño. Ejecutá «Actualizar» para traer los datos reales de Marfeel.</div>
+
+  <div class="frame">
+    <div class="anual">
+      <section class="card" aria-labelledby="t-dias">
+        <div class="card-head">
+          <div>
+            <h2 id="t-dias">Páginas vistas por día</h2>
+            <p class="hint" id="dias-hint"></p>
+          </div>
+        </div>
+        <div class="chart chart-box" id="ch-dias"></div>
+        <dl class="stats4" id="dias-stats"></dl>
+      </section>
+    </div>
+  </div>
+
+  <div class="frame">
+    <div class="topbar">
+      <div class="seg" role="group" aria-label="Período">
+        <button type="button" data-rango="1">Hoy</button>
+        <button type="button" data-rango="2">Ayer</button>
+        <button type="button" data-rango="7" aria-pressed="true">7 días</button>
+        <button type="button" data-rango="0" id="r-todo">30 días</button>
+      </div>
+      <div class="meta" id="meta"></div>
+    </div>
+
+    <div class="content">
+      <section class="kpis" id="kpis" aria-label="Resumen del período"></section>
+
+      <div class="row">
+        <section class="card" aria-labelledby="t-aut">
+          <div class="card-head">
+            <div>
+              <h2 id="t-aut">Autores con más lecturas</h2>
+              <p class="hint">Tocá un nombre para ver solo sus notas.</p>
+            </div>
+          </div>
+          <ol class="rank" id="rank"></ol>
+        </section>
+
+        <section class="card" aria-labelledby="t-orig">
+          <h2 id="t-orig">De dónde llegan los lectores</h2>
+          <p class="hint" id="orig-hint"></p>
+          <div class="stack" id="stack"></div>
+          <ul class="orig" id="orig"></ul>
+        </section>
+      </div>
+
+      <section class="card" aria-labelledby="t-notas" id="notas-card">
+        <div class="card-head">
+          <div>
+            <h2 id="t-notas">Notas</h2>
+            <p class="hint" id="notas-hint"></p>
+          </div>
+        </div>
+        <div class="tools">
+          <label class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            <input id="q" type="search" placeholder="Buscar por título, autor o enlace" aria-label="Buscar notas"></label>
+          <select id="sec" aria-label="Sección"></select>
+          <label class="chk"><input type="checkbox" id="solo" checked> Solo notas con autor</label>
+          <span id="chip"></span>
+        </div>
+        <div class="tscroll">
+          <table>
+            <thead><tr>
+              <th class="l" scope="col">#</th>
+              <th class="l" scope="col">Nota</th>
+              <th scope="col" data-k="pv" aria-sort="descending"><button type="button"><span class="th-largo">Páginas </span>vistas</button></th>
+              <th scope="col" data-k="usuarios" class="hide-m"><button type="button" id="th-uu">Usuarios</button></th>
+              <th scope="col" class="hide-m">Por día</th>
+            </tr></thead>
+            <tbody id="tbody"></tbody>
+          </table>
+        </div>
+        <div class="table-foot" id="tfoot"></div>
+      </section>
+
+      <footer class="note" id="pie"></footer>
+    </div>
+  </div>
+</div>
+<div class="det-fondo" id="det-fondo" hidden>
+  <aside class="det" id="det" role="dialog" aria-modal="true" aria-labelledby="det-titulo" tabindex="-1"></aside>
+</div>
+<div id="tip" role="tooltip"></div>
+
+<script id="datos" type="application/json">{"demo":false,"actualizado":null,"desde":null,"hasta":null,"dias_periodo":30,"dias":[],"notas":[],"autores":[],"origen":[]}</script>
+
+<script>
+(function () {
+  "use strict";
+  var D = JSON.parse(document.getElementById("datos").textContent);
+  var NS = "http://www.w3.org/2000/svg";
+  var DSEM = ["dom", "lun", "mar", "mié", "jue", "vie", "sáb"];
+  var DSEM_L = ["domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado"];
+  var COL = { main: "#257de0", ink: "#22262d", muted: "#dfe2e7", ink3: "#868c97" };
+  var MEDIOS = { search: ["Buscadores", "#257de0"], social: ["Redes sociales", "#f47230"], direct: ["Directo", "#22262d"],
+    internal: ["Navegación interna", "#00b894"], referral: ["Otros sitios", "#8b5cf6"], newsletter: ["Newsletter", "#e5a50a"] };
+  var EXTRA = ["#6b7280", "#b4b9c2", "#c4383a", "#12873a"];
+  var N = D.dias_periodo || 30;
+  var rango = 7, autorSel = null, orden = { k: "pv", dir: -1 }, mostrar = 25;
+
+  var fmt = function (n) { return n == null ? "—" : Math.round(n).toLocaleString("es-AR"); };
+  function corto(n) { if (n == null) return "—"; if (n >= 1e6) return (n / 1e6).toLocaleString("es-AR", { maximumFractionDigits: 1 }) + " M"; if (n >= 1e4) return Math.round(n / 1e3).toLocaleString("es-AR") + " mil"; return fmt(n); }
+  function fdate(s) { var p = s.split("-"); return new Date(+p[0], +p[1] - 1, +p[2]); }
+  function iso(d) { return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
+  function addDays(d, n) { var x = new Date(d); x.setDate(x.getDate() + n); return x; }
+  function ddmm(d) { return String(d.getDate()).padStart(2, "0") + "/" + String(d.getMonth() + 1).padStart(2, "0"); }
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  function el(tag, attrs, parent) { var e = document.createElementNS(NS, tag); for (var k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; }
+
+  // ---------- tooltip ----------
+  var tip = document.getElementById("tip");
+  function showTip(html, ev) {
+    tip.innerHTML = html; tip.classList.add("on");
+    var r = tip.getBoundingClientRect(), x, y;
+    if (ev.type === "focus") { var b = ev.target.getBoundingClientRect(); x = b.left; y = b.bottom + 8; } else { x = ev.clientX + 14; y = ev.clientY + 14; }
+    if (x + r.width > innerWidth - 8) x = Math.max(8, innerWidth - r.width - 8);
+    if (y + r.height > innerHeight - 8) y = Math.max(8, y - r.height - 28);
+    tip.style.left = x + "px"; tip.style.top = y + "px";
+  }
+  function hideTip() { tip.classList.remove("on"); }
+  function bindTip(node, html) {
+    ["mousemove", "focus", "click"].forEach(function (t) { node.addEventListener(t, function (e) { showTip(html, e); }); });
+    node.addEventListener("mouseleave", hideTip); node.addEventListener("blur", hideTip);
+  }
+
+  // ---------- período ----------
+  var HASTA = D.hasta ? fdate(D.hasta) : new Date();
+  function fechasRango(r, corr) {
+    // r=1 hoy, r=2 ayer, r=7 últimos 7, r=0 período completo; corr = cuántos períodos hacia atrás
+    corr = corr || 0;
+    if (r === 2) return [iso(addDays(HASTA, -1 - corr))];
+    var len = r === 0 ? N : r, fin = addDays(HASTA, -len * corr), out = [];
+    for (var i = len - 1; i >= 0; i--) out.push(iso(addDays(fin, -i)));
+    return out;
+  }
+  function sumSerie(serie, fechas) { var s = 0; fechas.forEach(function (f) { s += (serie && serie[f]) || 0; }); return s; }
+  var DIAS_MAP = {}; D.dias.forEach(function (d) { DIAS_MAP[d.fecha] = d; });
+  function pvDias(fechas) { var s = 0, hay = false; fechas.forEach(function (f) { if (DIAS_MAP[f]) { hay = true; s += DIAS_MAP[f].pv; } }); return hay ? s : null; }
+  function nombreRango() { return rango === 1 ? "hoy" : rango === 2 ? "ayer" : rango === 7 ? "los últimos 7 días" : "los últimos " + N + " días"; }
+
+  // ---------- marco superior: páginas vistas por día ----------
+  function renderDias() {
+    var box = document.getElementById("ch-dias"); box.innerHTML = "";
+    var dias = fechasRango(0).map(function (f) { return DIAS_MAP[f] || { fecha: f, pv: 0, usuarios: 0, vacio: true }; });
+    if (!D.dias.length) { box.innerHTML = "<div class='empty'>Todavía no hay datos. Ejecutá «Actualizar».</div>"; document.getElementById("dias-stats").innerHTML = ""; return; }
+    var W = Math.max(320, box.clientWidth || 800), H = innerWidth <= 600 ? 170 : 220, L = 44, T = 10, B = 24;
+    var max = Math.max.apply(null, dias.map(function (d) { return d.pv; }).concat([1]));
+    var paso = Math.pow(10, Math.floor(Math.log10(max))); var tope = Math.ceil(max / paso) * paso; if (tope / paso > 6) paso *= 2;
+    var svg = el("svg", { viewBox: "0 0 " + W + " " + H, width: "100%", height: H, role: "img", "aria-label": "Páginas vistas por día, últimos " + N + " días" }, box);
+    for (var v = 0; v <= tope; v += paso) {
+      var y = T + (H - T - B) * (1 - v / tope);
+      el("line", { x1: L, x2: W, y1: y, y2: y, "class": v ? "grid-line" : "base-line" }, svg);
+      el("text", { x: L - 8, y: y + 3.5, "text-anchor": "end" }, svg).textContent = corto(v);
+    }
+    var slot = (W - L) / dias.length, bw = Math.min(32, slot * .68);
+    var g = el("g", { "class": "bars" }, svg);
+    dias.forEach(function (d, i) {
+      var f = fdate(d.fecha), h = (H - T - B) * d.pv / tope, x = L + i * slot + (slot - bw) / 2;
+      var finde = f.getDay() === 0 || f.getDay() === 6;
+      var r = el("rect", { x: x, y: H - B - h, width: bw, height: Math.max(h, 0), rx: Math.min(6, bw / 3), fill: i === dias.length - 1 ? COL.ink : finde ? "#9ec5f1" : COL.main, "class": "bar", tabindex: 0, style: "--d:" + i * 18 + "ms" }, g);
+      bindTip(r, "<b>" + DSEM_L[f.getDay()] + " " + ddmm(f) + "</b><br>" + (d.vacio ? "<span class='m'>Sin datos</span>" : fmt(d.pv) + " páginas vistas<br><span class='m'>" + fmt(d.usuarios) + " usuarios únicos</span>") + (i === dias.length - 1 ? "<br><span class='m'>Día en curso, parcial</span>" : ""));
+      var cada = slot < 26 ? (slot < 14 ? 7 : 3) : 1;
+      if ((dias.length - 1 - i) % cada === 0) el("text", { x: x + bw / 2, y: H - 7, "text-anchor": "middle" }, svg).textContent = ddmm(f);
+    });
+    var conDato = dias.filter(function (d) { return !d.vacio; }), completos = conDato.slice(0, -1);
+    var mejor = conDato.reduce(function (a, b) { return b.pv > a.pv ? b : a; }, conDato[0]);
+    var prom = completos.length ? completos.reduce(function (s, d) { return s + d.pv; }, 0) / completos.length : null;
+    var fm = fdate(mejor.fecha);
+    document.getElementById("dias-hint").textContent = "Últimos " + N + " días. Los fines de semana en celeste; el último día está en curso.";
+    document.getElementById("dias-stats").innerHTML =
+      "<div><dt>Páginas vistas</dt><dd>" + corto(D.pv_periodo != null ? D.pv_periodo : pvDias(fechasRango(0))) + "<small>" + N + " días</small></dd></div>" +
+      "<div><dt>Usuarios únicos</dt><dd>" + corto(D.usuarios_periodo) + "<small>" + N + " días</small></dd></div>" +
+      "<div><dt>Promedio por día</dt><dd>" + corto(prom) + "<small>sin hoy</small></dd></div>" +
+      "<div><dt>Día con más</dt><dd>" + corto(mejor.pv) + "<small>" + DSEM[fm.getDay()] + " " + ddmm(fm) + "</small></dd></div>";
+  }
+
+  // ---------- barra superior ----------
+  function renderMeta() {
+    var m = document.getElementById("meta");
+    if (!D.actualizado) { m.innerHTML = "<span class='pill'>Sin datos todavía</span>"; return; }
+    var p = D.actualizado.split(" "), a = fdate(p[0]);
+    m.innerHTML = "<span class='pill'><i class='dot-live'></i>Actualizado <b>" + DSEM[a.getDay()] + " " + ddmm(a) + (p[1] ? " " + p[1] : "") + "</b></span>" +
+      "<span class='pill'>Fuente: Marfeel</span>";
+  }
+
+  // ---------- KPIs ----------
+  var ICO = {
+    pv: "<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'><path d='M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z'/><circle cx='12' cy='12' r='3'/></svg>",
+    prom: "<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2.2' stroke-linecap='round'><path d='M4 19V9M10 19V5M16 19v-7M22 19H2'/></svg>",
+    nota: "<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'><path d='M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z'/><path d='M14 3v6h6M8 13h8M8 17h5'/></svg>",
+    aut: "<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'><circle cx='12' cy='8' r='4'/><path d='M4 21a8 8 0 0 1 16 0'/></svg>"
+  };
+  function chg(a, b) {
+    if (a == null || b == null || !b) return "";
+    var p = Math.round((a - b) / b * 100);
+    var c = p > 0 ? "good" : p < 0 ? "bad" : "flat";
+    return "<span class='chg " + c + "'>" + (p > 0 ? "▲ +" : p < 0 ? "▼ " : "") + p + "%</span>";
+  }
+  function minibars(vals, color) {
+    var max = Math.max.apply(null, vals.concat([1]));
+    return "<div class='minibars' style='--mb:" + color + "'>" + vals.map(function (v) { return "<span style='height:" + Math.max(6, v / max * 100) + "%'></span>"; }).join("") + "</div>";
+  }
+  function kpi(lab, ico, color, val, sub, bars) {
+    return "<article class='card kpi'><div class='top'><p class='lab'>" + lab + "</p><span class='ico' style='background:" + color + "'>" + ico + "</span></div>" +
+      "<div class='val'>" + val + "</div><div class='sub'>" + sub + "</div>" + (bars || "") + "</article>";
+  }
+  function notasEnRango() {
+    var fs = fechasRango(rango);
+    return D.notas.map(function (n) { return { n: n, pv: sumSerie(n.serie, fs) }; });
+  }
+  function renderKpis() {
+    var fs = fechasRango(rango), prev = fechasRango(rango, 1);
+    var pv = pvDias(fs), pvPrev = pvDias(prev);
+    var ult14 = fechasRango(0).slice(-14).map(function (f) { return DIAS_MAP[f] ? DIAS_MAP[f].pv : 0; });
+    var completos = fs.filter(function (f) { return f !== iso(HASTA); });
+    var prom = rango === 1 ? null : (pvDias(completos) || 0) / Math.max(1, completos.length);
+    var leidas = notasEnRango().filter(function (x) { return x.pv > 0 && x.n.autor; });
+    var autores = {}; leidas.forEach(function (x) { autores[x.n.autor] = 1; });
+    var compar = rango === 1 ? "vs. ayer a la misma altura no disponible" : "vs. " + (rango === 2 ? "anteayer" : "período anterior");
+    document.getElementById("kpis").innerHTML =
+      kpi("Páginas vistas", ICO.pv, COL.main, corto(pv), rango === 1 ? "<span>día en curso</span>" : chg(pv, pvPrev) + "<span>" + compar + "</span>", minibars(ult14, COL.main)) +
+      kpi("Promedio por día", ICO.prom, COL.ink, rango === 1 ? "—" : corto(prom), "<span>" + (rango === 1 ? "elegí un período más largo" : "sin contar el día en curso") + "</span>") +
+      kpi("Notas leídas", ICO.nota, "#00b894", fmt(leidas.length), "<span>con autor y al menos una vista</span>") +
+      kpi("Autores", ICO.aut, "#f47230", fmt(Object.keys(autores).length), "<span>con notas leídas en " + nombreRango() + "</span>");
+  }
+
+  // ---------- autores ----------
+  function renderRank() {
+    var fs = fechasRango(rango);
+    var lista = D.autores.filter(function (a) { return a.autor; }).map(function (a) { return { a: a, pv: sumSerie(a.serie, fs) }; })
+      .filter(function (x) { return x.pv > 0; }).sort(function (x, y) { return y.pv - x.pv; }).slice(0, 10);
+    var ol = document.getElementById("rank");
+    if (!lista.length) { ol.innerHTML = "<li class='empty'>Sin lecturas en " + nombreRango() + ".</li>"; return; }
+    var max = lista[0].pv;
+    ol.innerHTML = lista.map(function (x, i) {
+      return "<li><button type='button' data-autor='" + esc(x.a.autor) + "' aria-pressed='" + (autorSel === x.a.autor) + "'>" +
+        "<span class='n'>" + String(i + 1).padStart(2, "0") + "</span><span class='nom'>" + esc(x.a.autor) + "</span>" +
+        "<span class='v'>" + corto(x.pv) + "<small>" + fmt(x.a.notas_nuevas) + " notas nuevas</small></span>" +
+        "<span class='trk'><i style='width:" + (x.pv / max * 100) + "%'></i></span></button></li>";
+    }).join("");
+    ol.querySelectorAll("button").forEach(function (b) {
+      b.addEventListener("click", function () { autorSel = autorSel === b.dataset.autor ? null : b.dataset.autor; mostrar = 25; renderRank(); renderNotas(); if (autorSel) document.getElementById("notas-card").scrollIntoView({ behavior: "smooth", block: "start" }); });
+    });
+  }
+
+  // ---------- origen ----------
+  function renderOrigen() {
+    var o = D.origen.filter(function (x) { return x.pv > 0; }).sort(function (a, b) { return b.pv - a.pv; });
+    var tot = o.reduce(function (s, x) { return s + x.pv; }, 0), k = 0;
+    document.getElementById("orig-hint").textContent = "Páginas vistas de los últimos " + N + " días según el canal de llegada.";
+    if (!tot) { document.getElementById("orig").innerHTML = "<li class='empty'>Sin datos.</li>"; document.getElementById("stack").innerHTML = ""; return; }
+    var items = o.map(function (x) { var m = MEDIOS[x.medio] || [x.medio || "Sin dato", EXTRA[k++ % EXTRA.length]]; return { nom: m[0], col: m[1], pv: x.pv }; });
+    document.getElementById("stack").innerHTML = items.map(function (x) { return "<i style='width:" + (x.pv / tot * 100) + "%;background:" + x.col + "' title='" + esc(x.nom) + "'></i>"; }).join("");
+    document.getElementById("orig").innerHTML = items.map(function (x) {
+      return "<li><i style='background:" + x.col + "'></i><span class='nom'>" + esc(x.nom) + "</span><b>" + corto(x.pv) + "</b><span class='p'>" + Math.round(x.pv / tot * 100) + "%</span></li>";
+    }).join("");
+  }
+
+  // ---------- notas ----------
+  var secSel = document.getElementById("sec"), q = document.getElementById("q"), solo = document.getElementById("solo");
+  (function () {
+    var s = {}; D.notas.forEach(function (n) { if (n.seccion) s[n.seccion] = 1; });
+    secSel.innerHTML = "<option value=''>Todas las secciones</option>" + Object.keys(s).sort(function (a, b) { return a.localeCompare(b, "es"); }).map(function (x) { return "<option>" + esc(x) + "</option>"; }).join("");
+    if (!Object.keys(s).length) secSel.hidden = true;
+  })();
+  function sinAcentos(s) { return String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase(); }
+  function spark(serie) {
+    var fs = fechasRango(0), vals = fs.map(function (f) { return (serie && serie[f]) || 0; }), max = Math.max.apply(null, vals.concat([1]));
+    var w = 100, h = 24, pts = vals.map(function (v, i) { return (i / (vals.length - 1) * w).toFixed(1) + "," + (h - 2 - v / max * (h - 4)).toFixed(1); });
+    var fi = fechasRango(rango), ini = fs.indexOf(fi[0]), fin = fs.indexOf(fi[fi.length - 1]);
+    var x0 = ini / (vals.length - 1) * w, x1 = fin / (vals.length - 1) * w;
+    return "<svg viewBox='0 0 " + w + " " + h + "' width='" + w + "' height='" + h + "' aria-hidden='true'>" +
+      "<rect x='" + (x0 - 1.5) + "' y='0' width='" + (x1 - x0 + 3) + "' height='" + h + "' rx='3' fill='#eef5fd'/>" +
+      "<polyline points='" + pts.join(" ") + "' fill='none' stroke='" + COL.main + "' stroke-width='1.5' stroke-linejoin='round' stroke-linecap='round'/></svg>";
+  }
+  function renderNotas() {
+    var t = sinAcentos(q.value.trim()), s = secSel.value;
+    var lista = notasEnRango().filter(function (x) {
+      var n = x.n;
+      if (solo.checked && !n.autor) return false;
+      if (autorSel && n.autor !== autorSel) return false;
+      if (s && n.seccion !== s) return false;
+      if (t && sinAcentos(n.titulo + " " + n.autor + " " + n.url).indexOf(t) < 0) return false;
+      return x.pv > 0 || t || autorSel;
+    });
+    lista.sort(function (a, b) { var va = orden.k === "pv" ? a.pv : a.n.usuarios, vb = orden.k === "pv" ? b.pv : b.n.usuarios; return (va - vb) * orden.dir; });
+    document.getElementById("chip").innerHTML = autorSel ? "<span class='chip'>" + esc(autorSel) + "<button type='button' aria-label='Quitar filtro de autor'>✕</button></span>" : "";
+    var cb = document.querySelector("#chip button"); if (cb) cb.onclick = function () { autorSel = null; renderRank(); renderNotas(); };
+    document.getElementById("notas-hint").textContent = "Páginas vistas en " + nombreRango() + ". Tocá una nota para ver sus estadísticas.";
+    document.getElementById("th-uu").textContent = "Usuarios " + N + " d";
+    var tb = document.getElementById("tbody");
+    if (!lista.length) { tb.innerHTML = "<tr><td colspan='5' class='empty' style='text-align:center'>No hay notas que coincidan.</td></tr>"; document.getElementById("tfoot").innerHTML = ""; return; }
+    tb.innerHTML = lista.slice(0, mostrar).map(function (x, i) {
+      var n = x.n, by = [n.autor || "Sin autor", n.seccion].filter(Boolean).map(esc).join(" · ");
+      return "<tr class='fila' tabindex='0' data-i='" + i + "' aria-label='Ver estadísticas de " + esc(n.titulo || n.url) + "'><td class='pos l'>" + (i + 1) + "</td><td class='nota l'><div class='t'>" + esc(n.titulo || n.url) + "</div><div class='by'>" + by + "</div></td>" +
+        "<td class='num'>" + fmt(x.pv) + "</td><td class='num2 hide-m'>" + fmt(n.usuarios) + "</td><td class='spark hide-m'>" + spark(n.serie) + "</td></tr>";
+    }).join("");
+    listaActual = lista;
+    var f = document.getElementById("tfoot");
+    f.innerHTML = "<span>" + Math.min(mostrar, lista.length) + " de " + fmt(lista.length) + "</span>" + (lista.length > mostrar ? "<button class='btn' type='button'>Ver 25 más</button>" : "");
+    var b = f.querySelector("button"); if (b) b.onclick = function () { mostrar += 25; renderNotas(); };
+  }
+  document.querySelectorAll("th[data-k] button").forEach(function (b) {
+    b.addEventListener("click", function () {
+      var th = b.parentNode, k = th.dataset.k;
+      orden = { k: k, dir: orden.k === k ? -orden.dir : -1 };
+      document.querySelectorAll("th[data-k]").forEach(function (x) { x.removeAttribute("aria-sort"); });
+      th.setAttribute("aria-sort", orden.dir < 0 ? "descending" : "ascending");
+      renderNotas();
+    });
+  });
+  var listaActual = [];
+  var tbody = document.getElementById("tbody");
+  tbody.addEventListener("click", function (e) { var tr = e.target.closest("tr.fila"); if (tr) abrirNota(listaActual[+tr.dataset.i].n, tr); });
+  tbody.addEventListener("keydown", function (e) { var tr = e.target.closest("tr.fila"); if (tr && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); abrirNota(listaActual[+tr.dataset.i].n, tr); } });
+
+  // ---------- ficha de una nota ----------
+  var fondo = document.getElementById("det-fondo"), det = document.getElementById("det"), volverA = null, notaAbierta = null;
+  function puesto(n) {
+    var fs = fechasRango(rango), orden = notasEnRango().filter(function (x) { return x.n.autor && x.pv > 0; }).sort(function (a, b) { return b.pv - a.pv; });
+    for (var i = 0; i < orden.length; i++) if (orden[i].n === n) return { i: i + 1, de: orden.length };
+    return null;
+  }
+  function graficoNota(box, n) {
+    var fs = fechasRango(0), dias = fs.map(function (f) { return { f: f, v: (n.serie && n.serie[f]) || 0 }; });
+    var fi = fechasRango(rango), W = Math.max(260, box.clientWidth || 480), H = 160, L = 38, T = 8, B = 22;
+    var max = Math.max.apply(null, dias.map(function (d) { return d.v; }).concat([1]));
+    var paso = Math.pow(10, Math.floor(Math.log10(max))), tope = Math.ceil(max / paso) * paso; if (tope / paso > 5) paso *= 2;
+    box.innerHTML = "";
+    var svg = el("svg", { viewBox: "0 0 " + W + " " + H, width: "100%", height: H, role: "img", "aria-label": "Páginas vistas por día de esta nota" }, box);
+    for (var v = 0; v <= tope; v += paso) { var y = T + (H - T - B) * (1 - v / tope); el("line", { x1: L, x2: W, y1: y, y2: y, "class": v ? "grid-line" : "base-line" }, svg); el("text", { x: L - 6, y: y + 3.5, "text-anchor": "end" }, svg).textContent = corto(v); }
+    var slot = (W - L) / dias.length, bw = Math.min(14, slot * .7), g = el("g", { "class": "bars" }, svg);
+    dias.forEach(function (d, i) {
+      var h = (H - T - B) * d.v / tope, x = L + i * slot + (slot - bw) / 2, dentro = fi.indexOf(d.f) >= 0, fd = fdate(d.f);
+      var r = el("rect", { x: x, y: H - B - h, width: bw, height: Math.max(h, d.v ? 1 : 0), rx: Math.min(3, bw / 3), fill: dentro ? COL.main : "#b9d5f5", "class": "bar", tabindex: 0 }, g);
+      bindTip(r, "<b>" + DSEM_L[fd.getDay()] + " " + ddmm(fd) + "</b><br>" + fmt(d.v) + " páginas vistas");
+      if ((dias.length - 1 - i) % 7 === 0) el("text", { x: x + bw / 2, y: H - 6, "text-anchor": "middle" }, svg).textContent = ddmm(fd);
+    });
+  }
+  function abrirNota(n, desde) {
+    notaAbierta = n; volverA = desde || null;
+    var fs = fechasRango(rango), pv = sumSerie(n.serie, fs), pvTodo = sumSerie(n.serie, fechasRango(0));
+    var dias = Object.keys(n.serie || {}).filter(function (f) { return n.serie[f] > 0; }).sort();
+    var mejor = dias.reduce(function (a, f) { return !a || n.serie[f] > n.serie[a] ? f : a; }, null);
+    var totalDiario = pvDias(fs), pz = puesto(n), aut = n.autor ? D.autores.filter(function (a) { return a.autor === n.autor; })[0] : null;
+    var pvAut = aut ? sumSerie(aut.serie, fs) : null;
+    var primero = dias.length ? fdate(dias[0]) : null, fm = mejor ? fdate(mejor) : null;
+    var h = "<div class='det-top'><span class='pos'>" + (pz ? "Puesto " + pz.i + " de " + fmt(pz.de) + " en " + nombreRango() : "Sin lecturas en " + nombreRango()) + "</span>" +
+      "<button class='cerrar' type='button' aria-label='Cerrar'><svg width='14' height='14' viewBox='0 0 14 14' aria-hidden='true'><path d='M2 2l10 10M12 2 2 12' stroke='currentColor' stroke-width='1.8' stroke-linecap='round'/></svg></button></div>" +
+      "<div><h3 id='det-titulo'>" + esc(n.titulo || n.url) + "</h3>" +
+      "<div class='by'>" + (n.autor ? "<button type='button' class='ver-autor'>" + esc(n.autor) + "</button>" : "Sin autor") + (n.seccion ? " · " + esc(n.seccion) : "") + "</div>" +
+      "<a class='abrir' href='" + esc(n.url) + "' target='_blank' rel='noopener'>Abrir la nota ↗</a></div>" +
+      "<dl class='det-kpis'>" +
+      "<div><dt>Páginas vistas</dt><dd>" + fmt(pv) + "<small>" + nombreRango() + "</small></dd></div>" +
+      "<div><dt>Usuarios únicos</dt><dd>" + fmt(n.usuarios) + "<small>" + N + " días</small></dd></div>" +
+      "<div><dt>Día con más lecturas</dt><dd>" + (mejor ? fmt(n.serie[mejor]) + "<small>" + DSEM[fm.getDay()] + " " + ddmm(fm) + "</small>" : "—") + "</dd></div>" +
+      "<div><dt>Del total del diario</dt><dd>" + (totalDiario && pv ? (pv / totalDiario * 100).toLocaleString("es-AR", { maximumFractionDigits: pv / totalDiario < .01 ? 2 : 1 }) + "%" : "—") + "<small>de las páginas vistas</small></dd></div>" +
+      (pvAut ? "<div><dt>Del total de su autor</dt><dd>" + Math.round(pv / pvAut * 100) + "%<small>" + nombreRango() + "</small></dd></div>" : "") +
+      "<div><dt>Primera lectura registrada</dt><dd>" + (primero ? ddmm(primero) + "<small>" + (pvTodo ? fmt(dias.length) + " días con lecturas" : "") + "</small>" : "—") + "</dd></div>" +
+      "</dl>" +
+      "<section class='card'><h2>Páginas vistas por día</h2><p class='hint'>Últimos " + N + " días; en azul fuerte, el período elegido.</p><div class='chart chart-box' id='det-chart'></div></section>" +
+      "<section class='card'><h2>De dónde llegaron los lectores</h2><p class='hint'>Páginas vistas de los últimos " + N + " días según el canal.</p><div id='det-orig'></div></section>";
+    det.innerHTML = h;
+    fondo.hidden = false; document.body.style.overflow = "hidden";
+    graficoNota(document.getElementById("det-chart"), n);
+    var o = (n.origen || []).filter(function (x) { return x.pv > 0; }).sort(function (a, b) { return b.pv - a.pv; }), tot = o.reduce(function (s, x) { return s + x.pv; }, 0), k = 0;
+    var box = document.getElementById("det-orig");
+    if (!tot) box.innerHTML = "<p class='vacio'>Sin datos de origen para esta nota (Marfeel solo informa los canales de las notas más leídas).</p>";
+    else {
+      var items = o.map(function (x) { var m = MEDIOS[x.medio] || [x.medio || "Sin dato", EXTRA[k++ % EXTRA.length]]; return { nom: m[0], col: m[1], pv: x.pv }; });
+      box.innerHTML = "<div class='stack'>" + items.map(function (x) { return "<i style='width:" + (x.pv / tot * 100) + "%;background:" + x.col + "'></i>"; }).join("") + "</div>" +
+        "<ul class='orig'>" + items.map(function (x) { return "<li><i style='background:" + x.col + "'></i><span class='nom'>" + esc(x.nom) + "</span><b>" + fmt(x.pv) + "</b><span class='p'>" + Math.round(x.pv / tot * 100) + "%</span></li>"; }).join("") + "</ul>";
+    }
+    det.querySelector(".cerrar").onclick = cerrarNota;
+    var va = det.querySelector(".ver-autor");
+    if (va) va.onclick = function () { autorSel = n.autor; mostrar = 25; cerrarNota(); renderRank(); renderNotas(); document.getElementById("notas-card").scrollIntoView({ behavior: "smooth", block: "start" }); };
+    det.scrollTop = 0; det.focus();
+  }
+  function cerrarNota() {
+    if (fondo.hidden) return;
+    fondo.hidden = true; document.body.style.overflow = ""; hideTip(); notaAbierta = null;
+    if (volverA && document.body.contains(volverA)) volverA.focus();
+  }
+  fondo.addEventListener("click", function (e) { if (e.target === fondo) cerrarNota(); });
+  document.addEventListener("keydown", function (e) {
+    if (fondo.hidden) return;
+    if (e.key === "Escape") cerrarNota();
+    if (e.key === "Tab") { var f = det.querySelectorAll("button, a, [tabindex='0']"); if (!f.length) return; var a = f[0], z = f[f.length - 1];
+      if (e.shiftKey && document.activeElement === a) { e.preventDefault(); z.focus(); } else if (!e.shiftKey && document.activeElement === z) { e.preventDefault(); a.focus(); } }
+  });
+
+  q.addEventListener("input", function () { mostrar = 25; renderNotas(); });
+  secSel.addEventListener("change", function () { mostrar = 25; renderNotas(); });
+  solo.addEventListener("change", renderNotas);
+
+  // ---------- período ----------
+  document.getElementById("r-todo").textContent = N + " días";
+  document.querySelectorAll(".seg button").forEach(function (b) {
+    b.addEventListener("click", function () {
+      rango = +b.dataset.rango; mostrar = 25;
+      document.querySelectorAll(".seg button").forEach(function (x) { x.setAttribute("aria-pressed", x === b); });
+      renderPeriodo();
+    });
+  });
+  function renderPeriodo() { renderKpis(); renderRank(); renderNotas(); if (notaAbierta) abrirNota(notaAbierta, volverA); }
+
+  document.getElementById("demo").hidden = !D.demo;
+  document.getElementById("pie").textContent = "Datos de Marfeel. Las páginas vistas de cada período se suman día por día; los usuarios únicos solo se informan para el período completo porque no se pueden sumar por día." + (D.desde ? " Período consultado: " + ddmm(fdate(D.desde)) + " al " + ddmm(fdate(D.hasta)) + "." : "");
+  document.body.classList.add("anim-on");
+  renderMeta(); renderDias(); renderOrigen(); renderPeriodo();
+  var tmr; addEventListener("resize", function () { clearTimeout(tmr); tmr = setTimeout(function () { document.body.classList.remove("anim-on"); renderDias(); }, 150); });
+})();
+</script>
+</body>
+</html>
