@@ -400,8 +400,7 @@
     var m = document.getElementById("meta");
     if (!D.actualizado) { m.innerHTML = "<span class='pill'>Sin datos todavía</span>"; return; }
     var p = D.actualizado.split(" "), a = fdate(p[0]);
-    m.innerHTML = "<span class='pill'><i class='dot-live'></i>Actualizado <b>" + DSEM[a.getDay()] + " " + ddmm(a) + (p[1] ? " " + p[1] : "") + "</b></span>" +
-      "<span class='pill'>Fuente: Marfeel</span>";
+    m.innerHTML = "<span class='pill'><i class='dot-live'></i>Actualizado <b>" + DSEM[a.getDay()] + " " + ddmm(a) + (p[1] ? " " + p[1] : "") + "</b></span>";
   }
 
   // ---------- KPIs ----------
