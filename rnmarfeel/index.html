@@ -102,6 +102,9 @@
   .rank .trk { grid-column: 2 / 4; height: 6px; border-radius: 4px; background: var(--line-2); overflow: hidden; }
   .rank .trk i { display: block; height: 100%; border-radius: 4px; background: var(--c-main); transform-origin: 0 50%; }
 
+  .rank-foot { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line-2); font-size: 12.5px; color: var(--ink-3); }
+  .rank-foot:empty { display: none; }
+
   /* origen */
   .stack { display: flex; height: 12px; border-radius: 7px; overflow: hidden; gap: 2px; margin-top: 18px; }
   .stack i { display: block; height: 100%; }
@@ -255,6 +258,7 @@
             </div>
           </div>
           <ol class="rank" id="rank"></ol>
+          <div class="rank-foot" id="rank-foot"></div>
         </section>
 
         <section class="card" aria-labelledby="t-orig">
@@ -445,14 +449,22 @@
   }
 
   // ---------- autores ----------
+  var AUTORES_INI = 5, autoresTodos = false;
   function renderRank() {
     var fs = fechasRango(rango);
     var lista = D.autores.filter(function (a) { return a.autor; }).map(function (a) { return { a: a, pv: sumSerie(a.serie, fs) }; })
-      .filter(function (x) { return x.pv > 0; }).sort(function (x, y) { return y.pv - x.pv; }).slice(0, 10);
-    var ol = document.getElementById("rank");
-    if (!lista.length) { ol.innerHTML = "<li class='empty'>Sin lecturas en " + nombreRango() + ".</li>"; return; }
-    var max = lista[0].pv;
-    ol.innerHTML = lista.map(function (x, i) {
+      .filter(function (x) { return x.pv > 0; }).sort(function (x, y) { return y.pv - x.pv; });
+    var ol = document.getElementById("rank"), pie = document.getElementById("rank-foot");
+    if (!lista.length) { ol.innerHTML = "<li class='empty'>Sin lecturas en " + nombreRango() + ".</li>"; pie.innerHTML = ""; return; }
+    var max = lista[0].pv, todos = lista.length;
+    var visibles = autoresTodos ? lista : lista.slice(0, AUTORES_INI);
+    pie.innerHTML = todos > AUTORES_INI ? "<span>" + visibles.length + " de " + fmt(todos) + " autores</span><button class='btn' type='button' aria-expanded='" + autoresTodos + "'>" + (autoresTodos ? "Ver menos" : "Ver más") + "</button>" : "";
+    var bm = pie.querySelector("button");
+    if (bm) bm.onclick = function () {
+      autoresTodos = !autoresTodos; renderRank();
+      if (!autoresTodos) { var c = document.getElementById("t-aut").closest(".card"), r = c.getBoundingClientRect(); if (r.top < 0) c.scrollIntoView({ behavior: "smooth", block: "start" }); }
+    };
+    ol.innerHTML = visibles.map(function (x, i) {
       return "<li><button type='button' data-autor='" + esc(x.a.autor) + "' aria-pressed='" + (autorSel === x.a.autor) + "'>" +
         "<span class='n'>" + String(i + 1).padStart(2, "0") + "</span><span class='nom'>" + esc(x.a.autor) + "</span>" +
         "<span class='v'>" + corto(x.pv) + "<small>" + fmt(x.a.notas_nuevas) + " notas nuevas</small></span>" +
