@@ -53,9 +53,6 @@
   .cbar b small{ font-size:13px; font-weight:500; margin-left:2px; }
   .compara.pre .cbar i{ width:0; }
   .compara figcaption{ margin-top:8px; padding-top:8px; border-top:1px solid var(--border); font-size:12px; color:#6f6c66; }
-  /* aparición de a una fila, como las fichas de los trenes en Tren del Valle */
-  .compara .rv{ opacity:0; transform:translateY(18px); transition:opacity 1.4s ease, transform 1.4s cubic-bezier(.2,.7,.2,1); }
-  .compara .rv.in{ opacity:1; transform:none; }
 
   /* ---------- cabina 3D ---------- */
   .tc3d{ margin:44px 0 40px; position:relative; --stageH:clamp(560px, var(--vh), 920px); }
@@ -164,6 +161,13 @@
   #scMap.map-portrait .sc-step{ align-items:flex-start; padding:calc(var(--vh)*.05) 12px 0; }
   #scMap.map-portrait .box{width:100%;}
   #scMap .sc-stage{ background:#2f6fb8; }
+  /* Fundido al blanco de la nota, debajo de los rótulos y la flecha. */
+  #scMap .sc-stage::after{
+    content:""; position:absolute; inset:auto 0 0; height:min(14%,144px);
+    z-index:1; pointer-events:none;
+    background:linear-gradient(to bottom,rgba(255,255,255,0),rgba(255,255,255,.09) 24%,
+      rgba(255,255,255,.42) 53%,rgba(255,255,255,.86) 82%,#fff 100%);
+  }
   .map-svg{ position:absolute; inset:0; width:100%; height:100%; display:block; }
   .pista{ fill:none; stroke-linecap:round; stroke-linejoin:round; }
   .pista-c{ fill:none; stroke:#fff; stroke-linecap:round; stroke-linejoin:round; opacity:.8; }
@@ -234,6 +238,21 @@
     .destacado p{ font-size:20px; }
     .tc-head h3, .mhead h3{ font-size:24px; }
     .rn-tv{ --nav-height:75px; }
+    #scMap .sc-stage::after{ height:min(11%,96px); }
+    /* Mantener el área táctil aunque el punto visible sea más chico. */
+    .tc-spot, .tc-spot:hover, .tc-spot.is-active{
+      display:grid; place-items:center; width:44px; height:44px; margin:-22px 0 0 -22px;
+      background:transparent; box-shadow:none; border:0; font-size:12px; line-height:1;
+      -webkit-tap-highlight-color:transparent; touch-action:manipulation;
+    }
+    .tc-spot::before{
+      content:""; position:absolute; inset:11px; z-index:-1; pointer-events:none;
+      background:var(--black); border-radius:50%; border:1.5px solid #fff;
+      box-shadow:0 1px 4px rgba(0,0,0,.32);
+    }
+    .tc-spot.is-active::before{ background:#fff; border-color:var(--black); }
+    .tc-spot::after{ display:none; }
+    .rn-hint{ transform:scale(.68); }
     .tc-head{ padding:calc(var(--nav-height) + 14px) 14px 48px; }
     .tc-head hr, .mhead hr{ width:200px; margin:12px auto 10px; }
     .tc-head p, .mhead p{ font-size:16px; }
@@ -316,7 +335,7 @@
       <div class="tc-box" id="tcBox" aria-live="polite">
         <div class="tc-body" id="tcBody"></div>
         <div class="tc-nav">
-          <span class="tc-count" id="tcCount">7 características</span>
+          <span class="tc-count" id="tcCount">6 características</span>
           <span class="tc-arrows">
             <button class="tc-arrow" id="tcPrev" type="button" aria-label="Anterior" disabled><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3 5 8l5 5"/></svg></button>
             <button class="tc-arrow" id="tcNext" type="button" aria-label="Empezar"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 3 5 5-5 5"/></svg></button>
@@ -704,7 +723,6 @@ function mapFrame(now){
 
 /* ================= barras de la comparación: crecen al entrar en pantalla ================= */
 var compara = document.getElementById("compara");
-/* cada fila entra de a una (fade y leve subida, como las fichas de Tren del Valle) y recién ahí sus barras crecen con la cifra */
 function fmtBar(v, fmt){
   if (fmt === "mmss"){ var m = Math.floor(v / 60), sec = Math.round(v % 60); if (sec === 60){ m++; sec = 0; }
     return (sec ? m + ":" + (sec < 10 ? "0" : "") + sec : String(m)) + "<small>min</small>"; }
@@ -715,28 +733,30 @@ function setBar(b, p){
   b.querySelector("i").style.width = "calc((100% - 110px) * " + (f * p).toFixed(4) + ")";
   b.querySelector("b").innerHTML = fmtBar(v * p, b.dataset.fmt);
 }
-function growRow(row, delay){
-  var bs = [].slice.call(row.querySelectorAll(".cbar")), DUR = 3200;
-  setTimeout(function(){
-    var t0 = performance.now();
-    (function step(now){ var k = Math.min(1, (now - t0) / DUR), e = 1 - Math.pow(1 - k, 3); bs.forEach(function(b){ setBar(b, e); }); if (k < 1) requestAnimationFrame(step); })(t0);
-  }, delay);
+// Las filas están visibles desde el inicio. Solo se animan el largo y la cifra.
+function growRow(row){
+  var bars=row.querySelectorAll(".cbar"), duration=4300, start=performance.now();
+  function step(now){
+    var t=clamp01((now-start)/duration);
+    bars.forEach(function(b){ setBar(b,t*(2-t)); });
+    if(t<1) requestAnimationFrame(step);
+  }
+  requestAnimationFrame(step);
 }
-var cRows = [].slice.call(compara.querySelectorAll(".compara-ley, .compara-fila, figcaption"));
 compara.classList.remove("pre");
 if ("IntersectionObserver" in window && !REDUCE){
-  cRows.forEach(function(r){ r.classList.add("rv"); r.querySelectorAll(".cbar").forEach(function(b){ setBar(b, 0); }); });
-  var cio = new IntersectionObserver(function(es){
-    var n = 0;
-    es.forEach(function(e){
-      if (!e.isIntersecting) return;
-      var d = 700 + n++ * 450;
-      e.target.style.transitionDelay = d + "ms"; e.target.classList.add("in"); cio.unobserve(e.target);
-      growRow(e.target, d + 500);
+  var cio=new IntersectionObserver(function(entries){
+    entries.forEach(function(e){
+      if(!e.isIntersecting || e.intersectionRatio<.55) return;
+      cio.unobserve(e.target);
+      growRow(e.target);
     });
-  }, { threshold:.25, rootMargin:"0px 0px -12% 0px" });
-  cRows.forEach(function(r){ cio.observe(r); });
-} else compara.querySelectorAll(".cbar").forEach(function(b){ setBar(b, 1); });
+  }, {threshold:.55});
+  compara.querySelectorAll(".compara-fila").forEach(function(row){
+    row.querySelectorAll(".cbar").forEach(function(b){setBar(b,0);});
+    cio.observe(row);
+  });
+} else compara.querySelectorAll(".cbar").forEach(function(b){ setBar(b,1); });
 
 /* ================= indicador de scroll ================= */
 var hint = document.getElementById("scrollHint"), hintTop = null, hintMoves = 0, hintLast = 0, hintGone = false;
@@ -813,16 +833,13 @@ const SPOTS = [
   { title:'Portaesquís', fig:'', unit:'',
     txt:'Los esquís viajan por fuera, en dos módulos montados en la parte baja de las puertas, y no le quitan lugar a los pasajeros.',
     pos:[0.245, -3.8, -1.27], n:[0,0,-1], view:[148, 6, 5.78, -.02, -3.2, -.83], skis:true },
-  { title:'Capacidad', head:'Capacidad para 10 pasajeros',
-    txt:'Cada cabina lleva a diez personas sentadas, contra cuatro de la Amancay actual. Con sus 68 cabinas, la línea podrá trasladar 2.100 pasajeros por hora.',
-    pos:[0, -2.9, 1.44], n:[0,0,1], view:[22, 6, 6.3, 0, -3.12, 0.4] },
-  { title:'Confort', fig:'', unit:'',
-    txt:'Adentro hay dos bancos enfrentados, de cinco asientos cada uno. La cabina es espaciosa y cuenta con un sistema de amortiguación para que el viaje sea más suave.',
-    pos:[0.1, -3.85, 0.9], n:null, view:[20, 36, 6.8, 0, -3.55, 0.15], glass:true },
+  { title:'Capacidad y confort', head:'Capacidad para 10 pasajeros',
+    txt:'La capacidad pasa de cuatro a diez pasajeros, con dos bancos enfrentados de cinco plazas. El sistema de amortiguación suaviza el viaje. Con 68 cabinas, la línea podrá trasladar a 2.100 personas por hora.',
+    pos:[0, -2.9, 1.44], n:[0,0,1], view:[34.72, 10.28, 6.95, 0, -3.22, .05], passengers:true },
   { title:'Vista panorámica', head:'Vista panorámica de 360°',
     txt:'Las superficies vidriadas rodean toda la cabina y permiten una vista panorámica durante el ascenso.',
     pos:[-0.9, -2.85, 0.15], n:[-1,0,0], view:[-131, 2, 12.18, 0, -2.05, .1], panorama:true },
-  { title:'Porta bicicletas', head:'Porta bicicletas', fig:'', unit:'',
+  { title:'Portabicicletas', head:'Portabicicletas', fig:'', unit:'',
     txt:'Fuera de la temporada de nieve, la telecabina también podrá subir bicicletas, que viajan colgadas por fuera, a los costados de la cabina.',
     pos:[1.26, -3.05, -0.78], n:[1,0,0], view:[138, 5, 8.22, 0.14, -3.1, -0.48], bikes:true },
 ];
@@ -836,7 +853,7 @@ const reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)
 const mobile = () => window.innerWidth <= 760;
 let current = -1, swapTimer;
 let skiHolders = [];
-const season = {value:0};
+const season = {value:0}, occupiedGlass = {value:0};
 
 /* ---------- tarjeta ---------- */
 function esc(s){ return String(s).replace(/[&<>"']/g, (c) => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c])); }
@@ -862,6 +879,149 @@ function renderBox(i, animate){
   body.classList.add('is-swapping'); swapTimer = setTimeout(apply, 150);
 }
 
+/* Figuras blancas sentadas, construidas en milímetros en torno a la cadera.
+   Una sola geometría por pasajero, sin archivos ni texturas adicionales. */
+function buildPassengers(){
+  const group = new THREE.Group();
+  group.name = 'Pasajeros';
+  const mat = new THREE.MeshStandardMaterial({
+    name:'Siluetas', vertexColors:true, roughness:.79, metalness:0,
+    envMapIntensity:1.35, emissive:0xf4f8ff, emissiveIntensity:.14
+  });
+  // Durante el fundido, dibujar solo la superficie más próxima de las cinco
+  // figuras. Así no se suman sus opacidades al cruzarse desde la cámara.
+  const depth = new THREE.MeshBasicMaterial({colorWrite:false});
+  function skier(bench, seat, size, lean, look, tilt, hands, hat){
+    const vertices=[], colors=[], faces=[];
+    const V=THREE.Vector3, M=THREE.Matrix4;
+    const identity=new M();
+    const matrix=(x,y,z,rx=0,ry=0,rz=0)=>new M().makeRotationFromEuler(
+      new THREE.Euler(rx*DEG, ry*DEG, rz*DEG,'YXZ')).setPosition(x,y,z);
+    // Perfil transversal: altura, semiancho, profundidad y desplazamiento.
+    function loft(m, profile, shade=1, n=16){
+      const start=vertices.length/3, v=new V();
+      profile.forEach(([y,rx,rz,z=0,x=0],j)=>{
+        for(let i=0;i<n;i++){
+          const a=2*Math.PI*i/n;
+          v.set(x+rx*Math.cos(a),y,z+rz*Math.sin(a)).applyMatrix4(m);
+          vertices.push(v.x,v.y,v.z);
+          colors.push(shade*.973,shade*.988,shade);
+          if(j){
+            const p=start+(j-1)*n+i,q=start+(j-1)*n+(i+1)%n;
+            faces.push(p,p+n,q,q,p+n,q+n);
+          }
+        }
+      });
+    }
+    function oval(m,x,y,z,a,b,c,shade=1){
+      const rings=[];
+      for(let i=0;i<=10;i++){
+        const t=(i/10-.5)*Math.PI;
+        rings.push([y+b*Math.sin(t),a*Math.cos(t),c*Math.cos(t),z,x]);
+      }
+      loft(m,rings,shade);
+    }
+    function limb(a,b,profile,shade){
+      const d=b.clone().sub(a), len=d.length();
+      const m=new M().makeRotationFromQuaternion(new THREE.Quaternion()
+        .setFromUnitVectors(new V(0,1,0),d.normalize())).setPosition(a);
+      loft(m,profile.map(([t,r,depth=r])=>[t*len,r,depth]),shade);
+    }
+    const chest=matrix(0,105,0,lean,look*.23,tilt*.3);
+    // Parka, cuello y capucha doblada sobre la espalda.
+    loft(chest,[[-103,0,0],[-94,123,94],[-75,167,122],[-36,176,142],
+      [29,177,154,8],[54,170,147,9],[69,175,151,10],[140,164,147,9],
+      [230,160,132,1],[313,175,141,-5],[367,183,135,-11],
+      [410,177,116,-16],[440,148,99,-17],[468,97,89,-13],[477,0,0]],1,24);
+    oval(chest,0,422,-94,149,96,87,.84);
+    loft(chest,[[407,0,0],[424,115,127],[466,125,129],[506,116,112,-8],
+      [514,83,88],[490,0,0]],.88);
+    // Cabeza, mandíbula y perfil de la cara orientados hacia el paisaje.
+    const head=chest.clone().multiply(matrix(0,578,5,tilt-lean*.68,look));
+    loft(head,[[-110,0,0,49],[-105,34,34,48],[-89,55,59,33],
+      [-57,70,79,16],[-19,80,93,6],[27,80,98],[66,69,83,-5],
+      [91,48,64,-8],[107,0,0]],.95,20);
+    loft(head,[[-53,0,0,92],[-45,16,19,96],[-35,14,20,98],[-3,9,8,93],[9,0,0,89]],.93,10);
+    if(hat){
+      loft(head,[[-6,0,0],[-4,86,108],[27,90,108],[62,84,102,-4],
+        [98,68,84,-13],[118,45,60,-24],[130,0,0,-36]]);
+      loft(head,[[-23,0,0],[-19,90,110,-5],[-11,93,114,-4],[19,93,113,-3],[25,86,106],[26,0,0]],.87);
+      oval(head,0,139,-40,33,33,33);
+    } else {
+      loft(head,[[-52,0,0,-38],[-39,85,78,-32],[-9,99,105,-15],[25,101,120,-1],
+        [49,97,115,-3],[78,91,108,-7],[100,72,92,-11],[119,45,64,-15],[128,0,0,-16]],1,24);
+      for(const s of [-1,1]) oval(head,82*s,-29,-12,18,52,42,.83);
+      loft(head,[[-37,0,0,69],[-31,58,36,73],[-20,77,51,61],
+        [7,87,67,49],[23,86,69,45],[30,58,52,44],[32,0,0,43]],.73,20);
+      oval(head,0,31,58,92,12,74);
+    }
+    for(const side of [-1,1]){
+      const hip=new V(side*84,89,8);
+      const knee=new V(side*(102+hands*7),83,392+side*tilt*2);
+      const ankle=new V(knee.x,-349/size,353+side*tilt*3);
+      // Pantalón y botas. La altura de la suela es común a las cinco plazas.
+      limb(hip,knee,[[-.22,0],[-.15,70],[-.01,97],[.28,94],[.7,86],[.96,81],[1.10,69],[1.18,0]],.86);
+      limb(ankle,knee,[[.03,0],[.09,69],[.28,75],[.47,80],[.52,75],
+        [.61,79],[.86,74],[1.02,78],[1.12,65],[1.17,46],[1.2,0]],.85);
+      const foot=matrix(ankle.x,-438/size,ankle.z,0,side*7);
+      loft(foot,[[0,0,0,66],[0,58,143,66],[19,62,145,66],[24,61,143,66],[24,0,0,66]],.59);
+      loft(foot,[[21,0,0,68],[22,58,139,66],[59,59,132,65],[81,58,109,44],[112,59,82,20],
+        [174,65,79,8],[195,64,78,8],[199,0,0,8]],.8);
+      for(const y of [120,159])loft(foot,[[y,61,84,12],[y+13,65,86,11]],.99);
+      // Codos y guantes sobre los muslos o juntos en el regazo.
+      const shoulder=new V(side*163,361,-5).applyMatrix4(chest);
+      const elbow=new V(side*192,238,62+lean*3);
+      const wrist=new V(side*(hands?71:123),218+(hands?13:0),272+side*tilt*2);
+      const finger=new V(side*(hands?9:107),183+(hands?29+side*13:0),370+side*tilt*2);
+      limb(shoulder,elbow,[[-.31,0],[-.24,53],[-.12,77],[.15,81],[.49,75],[.88,66],[1.06,69],[1.23,53],[1.29,0]],.97);
+      limb(elbow,wrist,[[-.28,0],[-.2,54],[.04,69],[.41,69],[.77,63],[.87,56],[.96,57],[1.01,50],[1.02,0]],.99);
+      limb(wrist,finger,[[-.27,0],[-.1,45],[.21,47],[.62,43],[.91,36],[1.1,23],[1.16,0]],.83);
+      oval(identity,wrist.x-side*37,wrist.y+6,wrist.z+44,22,22,37,.85);
+    }
+    const geometry=new THREE.BufferGeometry();
+    geometry.setAttribute('position',new THREE.Float32BufferAttribute(vertices,3));
+    geometry.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));
+    geometry.setIndex(faces);
+    geometry.computeVertexNormals();
+    // Relieve suave en la ropa blanca, con más sombra bajo los pliegues.
+    const tint=geometry.attributes.color, normal=geometry.attributes.normal;
+    for(let i=0;i<tint.count;i++){
+      const light=1+.38*normal.getY(i)+.13*normal.getX(i)*bench;
+      const k=light*(bench>0?1.16:.91);
+      tint.setXYZ(i,tint.getX(i)*k,tint.getY(i)*k,tint.getZ(i)*k);
+    }
+    const person=new THREE.Mesh(geometry,mat);
+    person.name='Pasajero_'+(group.children.length+1);
+    person.scale.setScalar(.001*size);
+    person.rotation.y=-bench*Math.PI/2;
+    person.position.set(bench*.533,-3.807,.215+seat*.394);
+    person.castShadow=person.receiveShadow=true;
+    person.renderOrder=-2; // durante el fundido, antes que los vidrios
+    const mask=new THREE.Mesh(geometry,depth);
+    mask.visible=false;
+    person.add(mask);
+    group.add(person);
+  }
+  // Tres plazas en un banco y dos en el opuesto, una por par de esquís.
+  skier(-1,-2,.955, 6,-19, 1,false,false);
+  skier(-1, 0,1.04,-3, 17,-5,true, true);
+  skier(-1, 2,.998, 5,-31, 4,false,false);
+  skier( 1,-1,1.01, 9, 22, 7,true, false);
+  skier( 1, 1,.937, 0,-15,-4,false,true);
+  group.visible=false;
+  group.userData.setPresence=alpha=>{
+    group.visible=alpha>0;
+    const fading=alpha>0 && alpha<1;
+    mat.opacity=alpha;
+    if(mat.transparent!==fading){
+      mat.transparent=fading;
+      mat.needsUpdate=true;
+    }
+    for(const person of group.children) person.children[0].visible=fading;
+  };
+  return group;
+}
+
 /* ---------- WebGL ---------- */
 let renderer;
 try { renderer = new THREE.WebGLRenderer({ antialias:true, alpha:true }); }
@@ -869,7 +1029,11 @@ catch (e) { stage.parentElement.classList.remove('tc-run'); $('tcLoading').inner
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(30, 1, 0.05, 200);
 let controls, model, doors = [], glassMats = [], rack, skis = [], needs = true;
-const state = { doors:0, doorsTo:0, glass:0, glassTo:0, rack:0, rackTo:0, skis:0, skisTo:0 };
+let passengers, fadeSkiHolders, fadeSkis, fadeBikes;
+const capacityIndex=SPOTS.findIndex(p=>p.passengers);
+const skiIndex=SPOTS.findIndex(p=>p.skis);
+const state = { doors:0, doorsTo:0, aboard:0, aboardTo:0, rack:0, rackTo:0, skis:0, skisTo:0,
+  holders:1, holdersTo:1, bikeVisibility:0, bikeVisibilityTo:0 };
 const ICON_NEXT = nextBtn.innerHTML;
 const ICON_RESTART = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8a5 5 0 1 0 1.6-3.7"/><path d="M3 2.5v2.8h2.8"/></svg>';
 /* todas las tarjetas con la misma altura: así las flechas no se mueven al avanzar */
@@ -1097,18 +1261,27 @@ if (renderer){
     // normal de cada paño. La vista de los bancos también atenúa los reflejos.
     glassMats.forEach(m => {
       m.onBeforeCompile = sh => {
+        sh.uniforms.occupiedGlass=occupiedGlass;
         Object.assign(sh.uniforms,skyUniforms);
         sh.vertexShader = 'varying vec3 vPane;\n' + sh.vertexShader.replace('#include <begin_vertex>',
           '#include <begin_vertex>\n vPane=(modelMatrix*vec4(transformed,1.)).xyz;');
-        sh.fragmentShader = sampleSky + '\n varying vec3 vPane;\n' + sh.fragmentShader.replace('#include <opaque_fragment>', `
+        sh.fragmentShader = sampleSky + '\n uniform float occupiedGlass; varying vec3 vPane;\n' + sh.fragmentShader.replace('#include <opaque_fragment>', `
           vec3 n = inverseTransformDirection(normal,viewMatrix);
           vec3 v = inverseTransformDirection(geometryViewDir,viewMatrix);
           // El GLB incluye la cara interior de cada paño a 6 mm de la exterior.
-          if(dot(n.xz,vPane.xz-vec2(0.,.18)) < -.25) discard;
+          if(dot(n.xz,vPane.xz-vec2(0.,.18)) < -.25){
+            // El paño opuesto conserva el tinte detrás de las figuras blancas.
+            if(occupiedGlass <= 0.) discard;
+            diffuseColor.a=.64*occupiedGlass;
+          } else {
+            diffuseColor.a=mix(diffuseColor.a,.59,occupiedGlass);
+          }
           n.y = mix(n.y,clamp((vPane.y+3.25)*.178,-.22,.22),.9);
           vec3 ray = reflect(-v,normalize(n));
-          vec3 reflected = mountainLight(ray,.95);
+          // Mantener el reflejo sin tapar las siluetas en ángulos rasantes.
+          vec3 reflected = mountainLight(ray,.95+occupiedGlass*.95);
           float fresnel = pow(1.-clamp(dot(normal,geometryViewDir),0.,1.),4.);
+          fresnel *= 1.-.68*occupiedGlass;
           float tint = smoothstep(.10,.68,diffuseColor.a);
           vec3 glass = vec3(.005,.011,.015) + reflected * vec3(.125,.16,.18);
           glass = mix(glass,reflected*.86,fresnel);
@@ -1260,6 +1433,9 @@ if (renderer){
     skiHolders = ['Portaesquis_Izq','Portaesquis_Der'].map(n=>model.getObjectByName(n)).filter(Boolean);
     if(pinza) finishGrip(pinza);
     lightModel(model);
+    fadeSkiHolders=equipmentFade(skiHolders,0);
+    fadeSkis=equipmentFade(skis, .45);
+    fadeBikes=bicycleSequence(rack);
 
     if(current >= 0) syncEquipment();
     $('tcLoading').classList.add('is-done');
@@ -1348,7 +1524,9 @@ function frameCabin(){
   camera.updateMatrixWorld();
 }
 function viewToPos(v){
-  const [az, el, dd, tx, ty, tz] = v;
+  const [az, el, distance, tx, ty, tz] = v;
+  // Conservar el ángulo y dejar margen para la cabina y el punto 6 en celular.
+  const dd = mobile() && v===SPOTS[capacityIndex].view ? 7.9 : distance;
   return { target:new THREE.Vector3(tx, ty, tz), pos:new THREE.Vector3(tx + dd*Math.sin(az*DEG)*Math.cos(el*DEG), ty + dd*Math.sin(el*DEG), tz + dd*Math.cos(az*DEG)*Math.cos(el*DEG)) };
 }
 function setView(v, instant){
@@ -1395,8 +1573,10 @@ function placeSpots(){
   const bx0 = br.left - sr.left - 10, bx1 = br.right - sr.left + 10, by0 = br.top - sr.top - 10, by1 = br.bottom - sr.top + 10;
   SPOTS.forEach((s, i) => {
     const b = spotBtns[i]; if (!b) return;
-    tmp.copy(s.v); toCam.copy(camera.position).sub(tmp).normalize();   // la cámara no tiene padre: su posición ya es la del mundo
-    const facing = s.nv ? s.nv.dot(toCam) : 1;
+    if(s.passengers && current===i) tmp.set(.86,-2.34,.22);
+    else tmp.copy(s.v);
+    toCam.copy(camera.position).sub(tmp).normalize();   // la cámara no tiene padre: su posición ya es la del mundo
+    const facing = s.passengers && current===i ? 1 : s.nv ? s.nv.dot(toCam) : 1;
     tmp.project(camera);
     const x = (tmp.x * .5 + .5) * w, y = (-tmp.y * .5 + .5) * h;
     const under = x > bx0 && x < bx1 && y > by0 && y < by1;
@@ -1422,13 +1602,14 @@ function moveTip(i){
 
 /* ---------- selección ---------- */
 function syncEquipment(){
-  // El portaesquís está montado en la puerta, separado de los propios esquís.
-  const summer = !!SPOTS[current]?.bikes;
-  skiHolders.forEach(o=>o.visible=!summer);
-  if(summer){
-    skis.forEach(o=>o.visible=false); state.skis=0;
-  } else if(rack){
-    rack.visible=false; state.rack=0;
+  state.holdersTo=1-state.rackTo;
+  state.bikeVisibilityTo=state.rackTo;
+  // Al volver con las flechas siguen a bordo. Solo el reinicio vacía la cabina.
+  if(current<0) state.aboardTo=0;
+  else if(current>=capacityIndex) state.aboardTo=1;
+  if(state.aboardTo && model && !passengers){
+    passengers=buildPassengers();
+    model.add(passengers);
   }
   if(renderer) renderer.shadowMap.needsUpdate=true;
 }
@@ -1439,7 +1620,9 @@ function select(i){
   }
   userMoved(); hideTip(); current = i;
   const s = i >= 0 ? SPOTS[i] : null;
-  state.doorsTo = s && s.doors ? 1 : 0; state.glassTo = s && s.glass ? 1 : 0; state.rackTo = s && s.bikes ? 1 : 0; state.skisTo = s && s.skis ? 1 : 0;
+  state.doorsTo = s?.doors ? 1 : 0;
+  state.rackTo = s?.bikes ? 1 : 0;
+  state.skisTo = i>=skiIndex && !s?.bikes ? 1 : 0;
   syncEquipment();
   spotBtns.forEach((b, k) => { b.classList.toggle('is-active', k === i); b.setAttribute('aria-pressed', k === i ? 'true' : 'false'); });
   resetBtn.hidden = true;   // sin botón "Ver toda la cabina": la flecha final vuelve a la introducción
@@ -1450,6 +1633,54 @@ function select(i){
 prevBtn.addEventListener('click', () => select(Math.max(-1, current - 1)));
 nextBtn.addEventListener('click', () => select(current >= SPOTS.length - 1 ? -1 : current + 1));
 resetBtn.addEventListener('click', () => select(-1));
+
+/* Primero se revela el soporte en su posición definitiva. Tras una breve
+   pausa, las dos bicicletas bajan juntas y encastran en los soportes. */
+const rackFadeTime=.65, rackPause=.15, bikeDropTime=1.05;
+const bikeDuration=rackFadeTime+rackPause+bikeDropTime;
+function bicycleSequence(group){
+  if(!group) return ()=>{};
+  const bikes=group.children.filter(o=>o.name.startsWith('Bici_'));
+  const supports=group.children.filter(o=>!bikes.includes(o));
+  const revealSupports=equipmentFade(supports,0);
+  const lowerBikes=equipmentFade(bikes,.72);
+  return (progress,visibility)=>{
+    const time=progress*bikeDuration;
+    group.visible=progress>0 && visibility>0;
+    revealSupports(Math.min(1,time/rackFadeTime),visibility);
+    lowerBikes(progress===1 ? 1 : THREE.MathUtils.clamp((time-rackFadeTime-rackPause)/bikeDropTime,0,1),visibility);
+  };
+}
+
+/* El desplazamiento y la opacidad comparten el progreso del encastre. */
+function equipmentFade(roots, offsetY){
+  const anchors=roots.map(root=>root.position.y);
+  const materials=new Map(), meshes=[];
+  for(const root of roots) root.traverse(o=>{
+    if(!o.isMesh) return;
+    const solid=o.material;
+    if(!materials.has(solid)){
+      const fade=solid.clone();
+      fade.transparent=true;
+      fade.onBeforeCompile=solid.onBeforeCompile;
+      materials.set(solid,fade);
+    }
+    meshes.push({o,solid,fade:materials.get(solid),shadow:o.castShadow});
+  });
+  return (progress,visibility=1)=>{
+    const alpha=THREE.MathUtils.smoothstep(progress,0,1)*THREE.MathUtils.smoothstep(visibility,0,1);
+    const offset=offsetY*(1-ease(progress));
+    roots.forEach((root,i)=>{
+      root.visible=alpha>0;
+      root.position.y=anchors[i]+offset;
+    });
+    for(const [solid,fade] of materials) fade.opacity=solid.opacity*alpha;
+    for(const {o,solid,fade,shadow} of meshes){
+      o.material=alpha<1?fade:solid;
+      o.castShadow=shadow && alpha>.9;
+    }
+  };
+}
 
 /* ---------- puertas, vidrio y portabicis ---------- */
 function approach(key, dt, speed){
@@ -1466,9 +1697,41 @@ function applyStates(dt){
     changed=true;
   }
   if ((!state.doorsTo || !tween) && approach('doors', dt, 1.05 * sp)){ const e = ease(state.doors); doors.forEach(d => d.o.position.set(d.dir * 0.36 * e, 0, -0.05 * Math.min(1, e * 4))); changed = true; }
-  if (approach('glass', dt, 2.2 * sp)){ glassMats.forEach(m => { m.opacity = THREE.MathUtils.lerp(m.userData.base, 0.12, state.glass); }); changed = true; }
-  if (approach('rack', dt, 2.0 * sp) && rack){ rack.visible = state.rack > 0.001; const e = ease(state.rack); rack.position.set(0, (1 - e) * -0.4, 0); changed = true; }
-  if ((!state.skisTo || (!tween && !state.doors)) && approach('skis', dt, 1.55 * sp)){ const e = ease(state.skis); skis.forEach(o => { o.visible = state.skis > 0.001; o.position.y = (1 - e) * 0.45; }); changed = true; }
+  // El tinte y las figuras comparten una sola transición, incluso al
+  // navegar rápido. Cambiar de tarjeta no vuelve a iniciar el fundido.
+  if (passengers && approach('aboard',dt,sp/(state.aboardTo ? .46 : .30))){
+    const alpha=THREE.MathUtils.smoothstep(state.aboard,0,1);
+    passengers.userData.setPresence(alpha);
+    occupiedGlass.value=alpha;
+    changed=true;
+  }
+  // Fundir el equipo saliente donde está. Solo después puede entrar el otro.
+  // Separar la visibilidad del encastre permite invertir el cambio a mitad de camino.
+  const fadeSpeed=sp/.45;
+  if(reduce || state.rackTo || state.bikeVisibility===0){
+    if(approach('holders',dt,fadeSpeed)){
+      fadeSkiHolders(state.holders);
+      if(state.holders===0) state.skis=0;
+      fadeSkis(state.skis,state.holders);
+      changed=true;
+    }
+  }
+  if(!state.rackTo || state.holders===0){
+    // El soporte ya tiene su propio fundido inicial en bicycleSequence.
+    if(state.rackTo && state.rack===0) state.bikeVisibility=1;
+    const fading=approach('bikeVisibility',dt,fadeSpeed);
+    if(state.bikeVisibility===0) state.rack=0;
+    const loading=state.rackTo && (state.rack>0 || !tween) && approach('rack',dt,sp/bikeDuration);
+    if(fading || loading){
+      fadeBikes(state.rack,state.bikeVisibility);
+      changed=true;
+    }
+  }
+  if (!state.rackTo && state.holders===1 &&
+      (!state.skisTo || state.skis>0 || (!tween && !state.doors)) && approach('skis',dt,1.15*sp)){
+    fadeSkis(state.skis);
+    changed=true;
+  }
   if (changed && renderer) renderer.shadowMap.needsUpdate = true; // puertas, portabicis o esquís se movieron: rehacer la sombra
   return changed;
 }
