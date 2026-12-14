@@ -366,23 +366,23 @@
     <!-- data-cam / data-camm: centro x, centro y y ancho visible de la imagen (escritorio / celular)
          data-pis: pistas dibujadas · data-am: línea Amancay · data-cab: cabinas · data-viaje: cabina con reloj · data-velo: velo sobre la foto -->
     <div class="sc-steps">
-      <article class="sc-step vacio" data-cam="1288,960,2576" data-camm="1450,933,900" data-pis="0" data-am="0" data-cab="0" data-viaje="0" data-velo="0"></article>
-      <article class="sc-step" data-cam="1640,1150,2100" data-camm="1600,933,900" data-pis="1" data-am="0" data-cab="0" data-viaje="0" data-velo="0">
+      <article class="sc-step vacio" data-cam="1288,960,2576" data-camm="1480,933,900" data-pis="0" data-am="0" data-cab="0" data-viaje="0" data-velo="0"></article>
+      <article class="sc-step" data-cam="1640,1150,2100" data-camm="1480,933,900" data-pis="1" data-am="0" data-cab="0" data-viaje="0" data-velo="0">
         <div class="box"><h3>Las pistas del cerro</h3>
           <p>Desde las cumbres, a más de 2.000 metros de altura, las pistas bajan hacia la base del cerro. El color indica la dificultad.</p>
           <ul class="ley"><li><i class="k-verde"></i>Fácil</li><li><i class="k-azul"></i>Intermedia</li><li><i class="k-roja"></i>Difícil</li></ul></div>
       </article>
-      <article class="sc-step" data-cam="1490,1386,1500" data-camm="1472,933,900" data-pis="1" data-am="1" data-cab="0" data-viaje="0" data-velo=".22">
+      <article class="sc-step" data-cam="1490,1386,1500" data-camm="1480,933,900" data-pis="1" data-am="1" data-cab="0" data-viaje="0" data-velo=".22">
         <div class="box"><h3>La nueva Amancay</h3>
           <p>La línea unirá la base del cerro con la estación intermedia, en la zona de La Roca.</p>
           <dl class="dato"><div><dt>recorrido horizontal</dt><dd>1.826<small>m</small></dd></div><div><dt>desnivel</dt><dd>651<small>m</small></dd></div><div><dt>torres</dt><dd>11</dd></div></dl></div>
       </article>
-      <article class="sc-step" data-cam="1490,1391,1350" data-camm="1472,933,900" data-pis="1" data-am="1" data-cab="1" data-viaje="1" data-velo=".22">
+      <article class="sc-step" data-cam="1490,1391,1350" data-camm="1480,933,900" data-pis="1" data-am="1" data-cab="1" data-viaje="1" data-velo=".22">
         <div class="box"><h3>Hasta 68 cabinas</h3>
           <p>Arrancará con <b>48 cabinas</b> y llegará a <b>68</b>. Cada una viajará a hasta 6 metros por segundo.</p>
           <dl class="dato"><div><dt>pasajeros por hora</dt><dd>2.980</dd></div><div><dt>viaje</dt><dd>5:35<small>min</small></dd></div></dl></div>
       </article>
-      <article class="sc-step vacio" data-cam="1700,1250,1850" data-camm="1500,933,900" data-pis="1" data-am="1" data-cab="1" data-viaje="0" data-velo=".08"></article>
+      <article class="sc-step vacio" data-cam="1700,1250,1850" data-camm="1480,933,900" data-pis="1" data-am="1" data-cab="1" data-viaje="0" data-velo=".08"></article>
     </div>
   </section>
 
@@ -611,7 +611,7 @@ function mapFrame(now){
   /* corrimiento para dejar lugar a las tarjetas: a la izquierda en escritorio, abajo en celular */
   var ox = mob ? 0 : W * .17 * clamp01(s.pis + s.am), oy = mob ? -H * .12 : 0;
   // Mantener visibles los dos extremos de la línea al acercarnos.
-  var focus = clamp01(s.am*1.8);
+  var focus = clamp01(s.am*1.8)*(mob ? .35 : 1);   // en el celular el encuadre se mueve menos entre pasos
   // Dejar las cumbres y sus rótulos a la vista debajo de la tarjeta móvil.
   if(W<=760){
     var trails=clamp01(s.pis)*(1-focus);
