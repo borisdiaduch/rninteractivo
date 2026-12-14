@@ -277,7 +277,7 @@
   <div class="scroll-hint" id="scrollHint" aria-hidden="true"><svg width="26" height="16" viewBox="0 0 26 16"><path d="M2 2l11 11 11-11" fill="none" stroke="#141414" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
 
   <div class="nota cuerpo">
-    <p>La nueva telecabina Amancay ya tiene todo listo para instalarse en el cerro Catedral. El equipo, fabricado por la francesa POMA, reemplazará a la Amancay actual, que tiene más de 40 años: tendrá cabinas para diez pasajeros sentados, triplicará la capacidad de traslado y reducirá el viaje entre la base y la estación intermedia de 15 minutos a 5 minutos y 35 segundos.</p>
+    <p>La nueva telecabina Amancay ya tiene todo listo para instalarse en el cerro Catedral. El equipo, fabricado por la francesa POMA, reemplazará a la Amancay actual, que tiene más de 40 años: tendrá cabinas para diez pasajeros sentados, triplicará la capacidad de traslado y reducirá el viaje entre la base y la estación superior de 15 minutos a 5 minutos y 35 segundos.</p>
     <p>El equipamiento ya está en el país, guardado en 82 contenedores, a la espera de la autorización municipal para empezar la obra.</p>
     <blockquote class="cita">
       <p>«Es una góndola de diez pasajeros sentados, de última tecnología, lista para ser instalada en cerro Catedral».</p>
@@ -328,7 +328,7 @@
 
   <div class="nota cuerpo">
     <h2>Más capacidad, menos espera</h2>
-    <p>La Amancay actual lleva cuatro pasajeros por cabina y traslada unas 1.000 personas por hora. La nueva arrancará con 48 cabinas, que permitirán mover 2.100 pasajeros por hora, y llegará a 2.980 cuando funcionen las 68 previstas.</p>
+    <p>La Amancay actual lleva cuatro pasajeros por cabina y traslada unas 1.000 personas por hora. La nueva aumentará la capacidad a más del doble: llegará a 2.980 personas.</p>
     <figure class="compara pre" id="compara">
       <div class="compara-ley"><span><i style="background:var(--gris)"></i>Amancay actual</span><span><i style="background:var(--azul)"></i>Nueva Amancay</span></div>
       <div class="compara-fila"><h3>Pasajeros por cabina</h3>
@@ -337,12 +337,12 @@
       <div class="compara-fila"><h3>Pasajeros por hora</h3>
         <div class="cbar" data-v="1000" style="--f:.336"><i></i><b>1.000</b></div>
         <div class="cbar nueva" data-v="2980" style="--f:1"><i></i><b>2.980</b></div></div>
-      <div class="compara-fila"><h3>Viaje entre la base y la estación intermedia</h3>
+      <div class="compara-fila"><h3>Viaje entre la base y la estación superior</h3>
         <div class="cbar" data-v="900" data-fmt="mmss" style="--f:1"><i></i><b>15<small>min</small></b></div>
         <div class="cbar nueva" data-v="335" data-fmt="mmss" style="--f:.372"><i></i><b>5:35<small>min</small></b></div></div>
       <figcaption>La capacidad de la nueva telecabina es con las 68 cabinas previstas.</figcaption>
     </figure>
-    <p>Las cabinas viajarán a hasta 6 metros por segundo, unos 21,6 km/h, y el trayecto entre la base y la estación intermedia bajará a un tercio del tiempo actual.</p>
+    <p>Las cabinas viajarán a hasta 6 metros por segundo, unos 21,6 km/h, y el trayecto entre la base y la estación superior bajará a un tercio del tiempo actual.</p>
   </div>
 
   <!-- ============ PARALLAX: mapa del cerro ============ -->
@@ -374,12 +374,12 @@
       </article>
       <article class="sc-step" data-cam="1490,1386,1500" data-camm="1480,933,900" data-pis="1" data-am="1" data-cab="0" data-viaje="0" data-velo=".22">
         <div class="box"><h3>La nueva Amancay</h3>
-          <p>La línea unirá la base del cerro con la estación intermedia, en la zona de La Roca.</p>
+          <p>La línea unirá la base del cerro con la estación superior, en la zona de La Roca.</p>
           <dl class="dato"><div><dt>recorrido horizontal</dt><dd>1.826<small>m</small></dd></div><div><dt>desnivel</dt><dd>651<small>m</small></dd></div><div><dt>torres</dt><dd>11</dd></div></dl></div>
       </article>
       <article class="sc-step" data-cam="1490,1391,1350" data-camm="1480,933,900" data-pis="1" data-am="1" data-cab="1" data-viaje="1" data-velo=".22">
-        <div class="box"><h3>Hasta 68 cabinas</h3>
-          <p>Arrancará con <b>48 cabinas</b> y llegará a <b>68</b>. Cada una viajará a hasta 6 metros por segundo.</p>
+        <div class="box"><h3>68 cabinas</h3>
+          <p>Son 68 cabinas con un sistema monocable de 10 plazas sentadas con cabinas panorámicas (Diamond EVO).</p>
           <dl class="dato"><div><dt>pasajeros por hora</dt><dd>2.980</dd></div><div><dt>viaje</dt><dd>5:35<small>min</small></dd></div></dl></div>
       </article>
       <article class="sc-step vacio" data-cam="1700,1250,1850" data-camm="1480,933,900" data-pis="1" data-am="1" data-cab="1" data-viaje="0" data-velo=".08"></article>
@@ -575,7 +575,7 @@ mk("path",{d:"M-5 -4H-1V1H-6Z M1 -4H5L6 1H1Z",fill:"#fff"},traveler);
 var tripStart=null;
 /* rótulos de las estaciones (filete hasta el punto, como en Tren del Valle) */
 function label(html, below){ var el = document.createElement("div"); el.className = "st" + (below ? " below" : ""); el.innerHTML = '<span class="lead"><b>' + html + '</b><i></i></span>'; lbls.appendChild(el); return el; }
-var lbA = label("Estación base", true), lbB = label("Estación intermedia", false);
+var lbA = label("Estación base", true), lbB = label("Estación superior", false);
 /* cumbres */
 var picos = Object.keys(MAPDATA.picos).map(function(k){
   var el = document.createElement("div"); el.className = "pico"; var n = k.split("|");
@@ -807,7 +807,7 @@ const DEG = Math.PI / 180;
    ============================================================ */
 const SPOTS = [
   { title:'Velocidad', head:'Velocidad de 6 m/s',
-    txt:'La cabina viaja enganchada al cable a hasta 6 metros por segundo, unos 21,6 km/h. El viaje entre la base y la estación intermedia bajará de 15 minutos a 5 minutos y 35 segundos.',
+    txt:'La cabina viaja enganchada al cable a hasta 6 metros por segundo, unos 21,6 km/h. El viaje entre la base y la estación superior bajará de 15 minutos a 5 minutos y 35 segundos.',
     pos:[0, -.435, -.44], n:null, view:[27, 9, 4.65, -.045, -.76, -.20] },
   { title:'Acceso', fig:'', unit:'',
     txt:'Las puertas son corredizas y el acceso es amplio. En las estaciones, la cabina se desengancha del cable y avanza a 0,25 metros por segundo: los pasajeros tienen unos 24 segundos para subir.',
