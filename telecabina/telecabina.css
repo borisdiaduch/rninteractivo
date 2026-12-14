@@ -1,0 +1,282 @@
+@import url('https://fonts.googleapis.com/css2?family=Chivo:wght@400;500;600;700;800;900&family=Fira+Sans:wght@600;700;800;900&family=PT+Serif:ital,wght@0,400;0,700;1,400&display=swap');
+  .rn-tv *{ box-sizing:border-box; }
+  .rn-tv{
+    --text:#2b2a25; --muted:#7a7669; --black:#141414; --border:#dedad0;
+    --ink:#2c292a; --ground:#ecebe2; --vh:100vh;
+    --azul:#1f63c6; --gris:#b9b6ad;
+    --serif:'PT Serif',Georgia,'Times New Roman',serif;
+    --num:'PT Serif',Georgia,'Times New Roman',serif;
+    --fig:'Fira Sans','Segoe UI',system-ui,sans-serif;
+    font-family:'Chivo','Segoe UI',system-ui,-apple-system,sans-serif;
+    color:var(--text); -webkit-font-smoothing:antialiased; background:#fff;
+    font-size:16px; line-height:1.35; text-align:left; overflow-x:clip;
+  }
+  .rn-tv :where(h1, h2, h3, p, span, b, i, small, a, dl, dt, dd){ font-family:inherit; color:inherit; line-height:inherit; text-transform:none; letter-spacing:normal; font-style:normal; margin:0; padding:0; border:0; background:none; }
+  .rn-tv svg{ max-width:none; }
+  .rn-tv [hidden]{ display:none !important; }
+  @keyframes tvBob{ 50%{ transform:translateY(5px); } }
+
+  /* ---------- nota (igual que Tren del Valle) ---------- */
+  .nota{ max-width:776px; margin:0 auto; padding:0 18px; }
+  .cuerpo{ padding-top:24px; padding-bottom:12px; }
+  .cuerpo p{ margin:0 0 1.1em; font-family:var(--serif); font-size:19px; line-height:1.6; color:#222; }
+  .cuerpo > h2{ margin:46px 0 16px; padding-top:14px; border-top:1px solid var(--black); font-family:var(--serif); font-size:26px; line-height:1.2; font-weight:700; color:var(--black); text-wrap:balance; }
+  .cita{ margin:40px auto 40px; max-width:640px; text-align:center; }
+  .cita p{ margin:0; font-family:var(--serif); font-size:28px; line-height:1.3; font-weight:700; color:var(--black); text-wrap:balance; }
+  .cita footer{ margin-top:12px; font-size:14px; line-height:1.35; color:var(--muted); text-align:center; text-wrap:balance; }
+  .cita footer b{ font-weight:700; color:var(--text); }
+  .destacado{ margin:30px 0; padding:0; border:0; }
+  .destacado p{ margin:0; font-family:var(--serif); font-size:23px; line-height:1.45; font-weight:700; color:var(--black); }
+
+  /* ---------- comparación actual / nueva ---------- */
+  .compara{ margin:30px 0 40px; }
+  .compara-ley{ display:flex; gap:18px; font-size:13px; font-weight:600; margin-bottom:6px; }
+  .compara-ley span{ display:inline-flex; align-items:center; gap:6px; }
+  .compara-ley i{ width:11px; height:11px; border-radius:2px; display:block; }
+  .compara-fila{ padding:12px 0 10px; border-top:1px solid var(--border); }
+  .compara-fila h3{ font-size:12px; font-weight:600; text-transform:uppercase; color:var(--muted); }
+  /* la cifra va pegada al final de la barra y avanza con ella */
+  .cbar{ display:flex; align-items:center; gap:8px; margin-top:5px; min-width:0; }
+  .cbar i{ flex:none; display:block; height:16px; border-radius:2px; background:var(--gris); width:calc((100% - 110px) * var(--f)); }
+  .cbar.nueva i{ background:var(--azul); }
+  .cbar b{ font-family:var(--fig); font-size:19px; font-weight:500; color:#4a4842; font-variant-numeric:tabular-nums; white-space:nowrap; }
+  .cbar.nueva b{ font-weight:800; color:var(--black); }
+  .cbar b small{ font-size:13px; font-weight:500; margin-left:2px; }
+  .compara.pre .cbar i{ width:0; }
+  .compara figcaption{ margin-top:8px; padding-top:8px; border-top:1px solid var(--border); font-size:12px; color:#6f6c66; }
+
+  /* ---------- cabina 3D ---------- */
+  .tc3d{ margin:44px 0 40px; position:relative; --stageH:clamp(560px, var(--vh), 920px); }
+  @media (max-width:760px){.tc3d{--stageH:clamp(570px, var(--vh), 860px);}}
+  @media (prefers-reduced-motion:no-preference){
+    .tc3d.tc-run{height:calc(var(--stageH) + var(--vh)*1.75);}
+    .tc3d.tc-run .tc-stage{position:sticky; top:calc((var(--vh) - var(--stageH))*.5); height:var(--stageH);}
+    .rn-tv.is-embed .tc-run .tc-stage{position:absolute; top:0;}
+  }
+  /* el título va dentro del escenario 3D, sobre un degradado blanco que se funde con el cielo */
+  .tc-head{ position:absolute; z-index:3; left:0; right:0; top:0; padding:30px 18px 64px; text-align:center; pointer-events:none;
+    background:linear-gradient(180deg,#fff 0%,#fff 38%,rgba(255,255,255,.82) 62%,rgba(255,255,255,0) 100%); }
+  .tc-head > *{ max-width:740px; margin-left:auto; margin-right:auto; }
+  .tc-head h3{ font-family:var(--num); font-size:32px; line-height:1.15; font-weight:700; color:var(--black); text-wrap:balance; }
+  .tc-head hr{ width:256px; height:0; border:0; border-top:1px solid var(--black); margin:14px auto 12px; }
+  .tc-head p{ font-size:17px; text-wrap:balance; transform:scaleX(.95); }
+  .tc-stage{ position:relative; width:100%; height:clamp(560px, var(--vh), 920px); overflow:hidden; user-select:none; -webkit-user-select:none;
+    background:linear-gradient(180deg,#e6ecf2 0%,#f3f5f7 55%,#ffffff 100%); }
+  .tc-run .tc-stage :is(.tc-box,.tc-spots,.rn-hint:not(.is-leaving)):not(:focus-within){ opacity:var(--reveal,1); }
+  .tc-run .tc-stage.in-transit :is(.tc-box,.tc-spots,.rn-hint):not(:focus-within){ visibility:hidden; }
+  .tc-stage canvas{ display:block; position:absolute; inset:0; width:100%; height:100%; cursor:grab; touch-action:pan-y; outline:none; }
+  .tc-stage canvas:active{ cursor:grabbing; }
+  .tc-spots{ position:absolute; inset:0; pointer-events:none; z-index:2; }
+  .tc-spot{ position:absolute; left:0; top:0; width:32px; height:32px; margin:-16px 0 0 -16px; padding:0;
+    border-radius:50%; border:2px solid #fff; background:var(--black); color:#fff;
+    font:700 14px/28px 'Chivo', system-ui, sans-serif; text-align:center; font-variant-numeric:tabular-nums;
+    box-shadow:0 2px 8px rgba(20,20,20,.35); cursor:pointer; pointer-events:auto;
+    transition:opacity .25s ease, background-color .15s ease, color .15s ease; will-change:transform; }
+  .tc-spot::after{ content:""; position:absolute; inset:-7px; border-radius:50%; border:2px solid rgba(20,20,20,.45); animation:tc-pulse 2.2s ease-out infinite; pointer-events:none; }
+  .tc-spot:hover{ background:#3f3e3a; }
+  .tc-spot:focus-visible{ outline:3px solid #8f8c82; outline-offset:3px; }
+  .tc-spot.is-active{ background:#fff; color:var(--black); border-color:var(--black); }
+  .tc-spot.is-active::after{ animation:none; border-color:var(--black); inset:-5px; }
+  .tc-spot.is-hidden{ opacity:0; pointer-events:none; }
+  .tc-spot.is-dim{ opacity:.55; }
+  .tc-spot.is-dim::after{ animation:none; border-color:transparent; }
+  @keyframes tc-pulse{ 0%{ transform:scale(.75); opacity:.9; } 100%{ transform:scale(1.35); opacity:0; } }
+  .tc-tip{ position:absolute; z-index:4; left:0; top:0; padding:3px 8px 4px; border-radius:3px; background:var(--black); color:#fff;
+    font-size:12.5px; font-weight:600; white-space:nowrap; pointer-events:none; opacity:0; transition:opacity .12s ease; }
+  .tc-tip.is-open{ opacity:1; }
+  .tc-reset{ position:absolute; z-index:4; left:18px; bottom:16px; display:inline-flex; align-items:center; gap:6px;
+    padding:7px 12px 7px 10px; border:1px solid var(--border); border-radius:999px; background:rgba(255,255,255,.94);
+    font:600 12.5px/1 'Chivo', system-ui, sans-serif; color:var(--text); cursor:pointer; }
+  .tc-reset:hover{ background:#eeeeec; }
+  .tc-reset svg{ width:14px; height:14px; }
+  .tc-drag{ position:absolute; left:50%; bottom:14px; transform:translateX(-50%); z-index:2; font-size:12px; color:var(--muted);
+    background:rgba(255,255,255,.88); padding:4px 10px; border-radius:999px; pointer-events:none; white-space:nowrap; transition:opacity .4s ease; }
+  .tc-drag.is-gone{ opacity:0; }
+  .tc-loading{ position:absolute; inset:0; z-index:5; display:flex; align-items:center; justify-content:center; flex-direction:column; gap:10px;
+    font-size:13px; color:var(--muted); transition:opacity .4s ease; }
+  .tc-loading.is-done{ opacity:0; pointer-events:none; }
+  /* tarjeta de cada punto: misma caja que en Tren del Valle */
+  .tc-box{ -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; position:absolute; z-index:3; right:6%; top:50%; transform:translateY(-50%); width:400px; max-width:calc(100% - 24px);
+    background:#fff; border-radius:3px; padding:16px 18px 14px; border-top:3px solid #000;
+    box-shadow:0 14px 36px rgba(20,20,20,.13), 0 1px 3px rgba(20,20,20,.08); }
+  .tc-box h3{ font-family:var(--num); font-size:23px; line-height:1.15; font-weight:700; color:var(--black); }
+  .tc-box .fig{ margin-top:8px; font-family:var(--fig); font-size:38px; line-height:1; font-weight:900; color:var(--black); font-variant-numeric:tabular-nums; }
+  .tc-box .fig small{ font-size:16px; font-weight:700; margin-left:4px; }
+  .tc-box p.tx{ margin-top:8px; font-size:15.5px; line-height:1.45; text-wrap:pretty; }
+  .tc-box p.nt{ margin-top:6px; font-size:12px; line-height:1.4; color:var(--muted); }
+  .tc-body{ transition:opacity .18s ease; }
+  .tc-body.is-swapping{ opacity:0; }
+  .tc-nav{ display:flex; align-items:center; justify-content:space-between; gap:10px; margin-top:12px; padding-top:10px; border-top:1px solid #ebe8df; }
+  .tc-count{ font-size:12px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; color:var(--muted); font-variant-numeric:tabular-nums; }
+  .tc-arrows{ display:flex; gap:6px; }
+  .tc-arrow{ width:34px; height:34px; border-radius:50%; border:1.5px solid var(--black); background:#fff; color:var(--black);
+    display:inline-flex; align-items:center; justify-content:center; cursor:pointer; padding:0; transition:background .2s ease, color .2s ease; }
+  .tc-arrow:hover:not(:disabled){ background:var(--black); color:#fff; }
+  .tc-arrow:focus-visible{ outline:3px solid #8f8c82; outline-offset:2px; }
+  .tc-arrow:disabled{ opacity:.25; cursor:default; }
+  .tc-arrow svg{ width:15px; height:15px; }
+  .tc-fallback{ padding:16px; font-size:14px; color:var(--muted); text-align:center; }
+
+  /* indicador de interactividad (mano), igual que en los mapas */
+  .rn-hint{ position:absolute; z-index:6; width:52px; height:52px; margin:-26px 0 0 -26px; pointer-events:none; opacity:1; transition:opacity .35s ease; }
+  .rn-hint.is-leaving{ opacity:0; }
+  .rn-hint-ping{ position:absolute; inset:0; border-radius:50%; background:rgba(90,90,90,.6); animation:rn-hint-pulse 1.6s ease-in-out infinite; }
+  .rn-hint .rn-hint-icon{ position:absolute; left:17.53px; top:13.91px; width:45px; height:auto; z-index:1; }
+  @keyframes rn-hint-pulse{ 0%, 100%{ transform:scale(.8); opacity:.55; } 50%{ transform:scale(1.25); opacity:.85; } }
+
+  /* ---------- scrollytelling (motor del Tren del Valle) ---------- */
+  .sc{ position:relative; width:100%; }
+  .sc-stage{ position:sticky; top:0; height:var(--vh); overflow:hidden; z-index:0; }
+  .rn-tv.is-embed .sc-stage{ position:absolute; left:0; right:0; top:0; will-change:transform; }
+  .sc-steps{ position:relative; z-index:2; margin-top:calc(-1 * var(--vh)); pointer-events:none; }
+  .sc-step{ height:calc(var(--vh) * 1.2); display:flex; align-items:flex-start; padding:calc(var(--vh) * .34) 6% 0; }
+  .sc-step:first-child{ padding-top:calc(var(--vh) * .55); }
+  .sc-step.vacio{ height:var(--vh); }
+  .sc-step:last-child{ height:calc(var(--vh) * 1.5); }
+  .box{ -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; pointer-events:auto; width:430px; max-width:100%; background:#fff; border-radius:3px;
+        padding:16px 18px 18px; box-shadow:0 14px 36px rgba(20,20,20,.13), 0 1px 3px rgba(20,20,20,.08); will-change:transform; border-top:3px solid #000000; }
+  .box h3{ margin-top:0; font-family:var(--num); font-size:23px; line-height:1.15; font-weight:700; color:var(--black); }
+  .box p b{ font-weight:700; color:var(--black); }
+  .box p{ margin-top:6px; font-size:15.5px; line-height:1.45; text-wrap:pretty; }
+  .box > *{ transform:scaleX(.95); transform-origin:0 0; width:105.264%; }
+  .dato{ display:flex; justify-content:flex-start; gap:34px; margin-top:12px; padding:6px 0 0; }
+  .dato div{ display:flex; flex-direction:column-reverse; }
+  .dato dd{ margin:0; font-size:26px; line-height:1; font-weight:800; color:var(--black); white-space:nowrap; }
+  .dato dd small{ font-size:15px; font-weight:600; margin-left:2px; }
+  .dato dt{ margin-top:4px; font-size:12px; font-weight:600; text-transform:uppercase; color:var(--muted); }
+  .prog{ position:absolute; left:50%; transform:translateX(-50%); bottom:16px; z-index:3; display:flex; gap:6px; transition:opacity .35s ease; }
+  .prog .arrow{ display:block; animation:tvBob 1.6s ease-in-out infinite; filter:drop-shadow(0 0 3px rgba(255,255,255,.8)); }
+  .prog.fin, .rn-tv.hint-on .prog{ opacity:0; }
+
+  /* ---------- mapa del cerro: foto con las pistas y la nueva línea ---------- */
+  #scMap.map-portrait .sc-step{ align-items:flex-start; padding:calc(var(--vh)*.05) 12px 0; }
+  #scMap.map-portrait .box{width:100%;}
+  #scMap .sc-stage{ background:#2f6fb8; }
+  /* Fundido al blanco de la nota, debajo de los rótulos y la flecha. */
+  #scMap .sc-stage::after{
+    content:""; position:absolute; inset:auto 0 0; height:min(14%,144px);
+    z-index:1; pointer-events:none;
+    background:linear-gradient(to bottom,rgba(255,255,255,0),rgba(255,255,255,.09) 24%,
+      rgba(255,255,255,.42) 53%,rgba(255,255,255,.86) 82%,#fff 100%);
+  }
+  .map-svg{ position:absolute; inset:0; width:100%; height:100%; display:block; }
+  .pista{ fill:none; stroke-linecap:round; stroke-linejoin:round; }
+  .pista-c{ fill:none; stroke:#fff; stroke-linecap:round; stroke-linejoin:round; opacity:.8; }
+  .k-verde{ --c:#3aa335; } .k-azul{ --c:#4fb5e8; } .k-roja{ --c:#c8102e; }
+  .am{ fill:none; stroke:var(--azul); stroke-linecap:round; }
+  .am-c{ fill:none; stroke:#fff; stroke-linecap:round; }
+  .ley{ display:flex; gap:18px; list-style:none; margin:12px 0 0; padding:0; font-size:13px; font-weight:600; color:var(--text); }
+  .ley li{ display:flex; align-items:center; gap:7px; }
+  .ley i{ display:block; width:22px; height:5px; border-radius:3px; background:var(--c); box-shadow:0 0 0 1.5px #fff, 0 0 0 2.5px rgba(0,0,0,.08); }
+  .lbls{ position:absolute; inset:0; z-index:2; pointer-events:none; }
+  .st{ position:absolute; left:0; top:0; will-change:transform; }
+  .lead{ position:absolute; left:0; bottom:calc(var(--r, 6px) + 1px); transform:translateX(-50%); display:flex; flex-direction:column; align-items:center; }
+  .lead b{ display:block; font-size:13.5px; font-weight:800; line-height:1.15; white-space:nowrap; color:#fff; background:var(--ink); padding:5px 8px 5px; border-radius:2px;
+           opacity:0; transition:opacity .3s ease, transform .3s ease; box-shadow:0 2px 8px rgba(0,0,0,.22); }
+  .lead b small{ display:block; font-size:11.5px; font-weight:600; color:#c9c9c9; margin-top:1px; }
+  .lead i{ display:none !important; }
+  .lead i{ display:block; width:1px; height:var(--L, 22px); background:var(--ink); transform:scaleY(0); transform-origin:50% 100%; transition:transform .3s ease; }
+  .st.on .lead i{ transform:scaleY(1); }
+  .st.on .lead b{ opacity:1; transition-delay:.15s; }
+  .st.below .lead{ bottom:auto; top:calc(var(--r, 6px) + 1px); flex-direction:column-reverse; }
+  .st.below .lead i{ transform-origin:50% 0; }
+  .st.izq .lead{ align-items:flex-start; transform:translateX(-1px); }
+  .st.der .lead{ align-items:flex-end; transform:translateX(calc(-100% + 1px)); }
+  /* cumbres: triángulo, nombre y altura */
+  .pico{ position:absolute; left:0; top:0; will-change:transform, opacity; transition:opacity .45s ease; }
+  .pico span{ position:absolute; left:0; bottom:11px; transform:translateX(-50%); text-align:center; white-space:nowrap;
+              font-size:13px; font-weight:800; line-height:1.1; color:var(--ink); text-shadow:0 0 3px #fff,0 0 4px #fff,0 0 8px rgba(255,255,255,.9); }
+  .pico span small{ display:block; font-size:11.5px; font-weight:600; color:#3d3b36; }
+  .pico::after{ content:""; position:absolute; left:-5px; top:-7px; border:5px solid transparent; border-bottom:7px solid var(--ink); border-top:0; }
+  /* reloj de la cabina que hace el viaje */
+  .viaje{ position:absolute; left:0; top:0; will-change:transform, opacity; transition:opacity .35s ease; }
+  .viaje span{ position:absolute; left:14px; top:-13px; padding:3px 7px 3px; border-radius:3px; background:var(--ink); color:#fff;
+               font:800 13px/1.1 var(--fig); font-variant-numeric:tabular-nums; white-space:nowrap; box-shadow:0 2px 8px rgba(0,0,0,.25); }
+  #scMap .viaje span{ left:18px; top:-12px; padding:5px 8px; font-size:14px; color:#fff; background:#000; border:1px solid #fff; border-radius:5px; }
+  #scMap .viaje.left span{ left:auto; right:18px; }
+  #scMap .lead b{ border-radius:4px; border:1px solid rgba(255,255,255,.8); background:#000; }
+  #gAm rect{ stroke:white; stroke-width:2px; vector-effect:non-scaling-stroke; rx:3px; }
+  .mhead{ position:absolute; z-index:4; left:0; right:0; top:0; padding:30px 16px 64px; text-align:center; pointer-events:none; transition:opacity .5s ease;
+           background:linear-gradient(180deg,#fff 0%,#fff 38%,rgba(255,255,255,.82) 62%,rgba(255,255,255,0) 100%); }
+  .mhead.off{ opacity:0; }
+  .mhead h3{ font-family:var(--num); font-size:32px; line-height:1.15; font-weight:700; color:var(--black); text-wrap:balance; }
+  .mhead hr{ width:256px; height:0; border:0; border-top:1px solid var(--black); margin:14px auto 0; }
+
+  /* ---------- créditos y compartir (igual que Tren del Valle) ---------- */
+  .creditos-rn{ background:#fff; margin:40px 0 36px; padding:18px 0 20px; border-top:1px solid var(--black); border-bottom:1px solid var(--black); text-align:center; }
+  .creditos-rn h2{ margin:0 0 14px; font-family:var(--num); font-size:14.5px; line-height:1; font-weight:700; letter-spacing:.02em; text-transform:uppercase; color:var(--black); }
+  .creditos-rn dl{ margin:0; display:grid; grid-template-columns:repeat(3, 1fr); gap:14px 10px; align-items:end; }
+  .creditos-rn dt{ font-size:12px; font-weight:700; letter-spacing:.02em; text-transform:uppercase; color:var(--black); }
+  .creditos-rn dd{ margin:3px 0 0; font-family:'Chivo',sans-serif; font-size:15px; line-height:1.3; color:var(--text); }
+  .compartir{ margin-top:20px; padding-top:16px; border-top:1px solid #d9d5ca; display:flex; align-items:center; justify-content:center; gap:14px; flex-direction:column; }
+  .share{ display:flex; justify-content:center; gap:8px; }
+  .share a{ width:36px; height:36px; display:flex; align-items:center; justify-content:center; border:1.5px solid var(--black); border-radius:50%; color:var(--black);
+            text-decoration:none; transition:background .2s ease, color .2s ease, transform .2s ease; }
+  .share a:hover, .share a:focus-visible{ background:var(--black); color:#fff; transform:translateY(-1px); }
+  .share svg{ display:block; fill:currentColor; transform:scale(.72); }
+
+  /* indicador de scroll */
+  .scroll-hint{ position:fixed; left:50%; bottom:22px; z-index:50; transform:translateX(-50%); pointer-events:none; transition:opacity .45s ease, transform .45s ease; }
+  .scroll-hint svg{ display:block; animation:tvBob 1.6s ease-in-out infinite; filter:drop-shadow(0 0 3px rgba(255,255,255,.8)); }
+  .scroll-hint.off{ opacity:0; transform:translate(-50%, 10px); }
+  .rn-tv.is-embed .scroll-hint{ position:absolute; bottom:auto; }
+
+  /* ---------- celular ---------- */
+  @media (max-width:760px){
+    .cuerpo p{ font-size:18px; line-height:1.5; }
+    .cuerpo > h2{ font-size:24px; margin-top:38px; }
+    .cita p{ font-size:24px; }
+    .destacado p{ font-size:20px; }
+    .tc-head h3, .mhead h3{ font-size:24px; }
+    .rn-tv{ --nav-height:75px; }
+    #scMap .sc-stage::after{ height:min(11%,96px); }
+    /* Mantener el área táctil aunque el punto visible sea más chico. */
+    .tc-spot, .tc-spot:hover, .tc-spot.is-active{
+      display:grid; place-items:center; width:44px; height:44px; margin:-22px 0 0 -22px;
+      background:transparent; box-shadow:none; border:0; font-size:12px; line-height:1;
+      -webkit-tap-highlight-color:transparent; touch-action:manipulation;
+    }
+    .tc-spot::before{
+      content:""; position:absolute; inset:11px; z-index:-1; pointer-events:none;
+      background:var(--black); border-radius:50%; border:1.5px solid #fff;
+      box-shadow:0 1px 4px rgba(0,0,0,.32);
+    }
+    .tc-spot.is-active::before{ background:#fff; border-color:var(--black); }
+    .tc-spot::after{ display:none; }
+    .rn-hint{ transform:scale(.68); }
+    .tc-head{ padding:calc(var(--nav-height) + 14px) 14px 48px; }
+    .tc-head hr, .mhead hr{ width:200px; margin:12px auto 10px; }
+    .tc-head p, .mhead p{ font-size:16px; }
+    .tc-stage{ height:clamp(600px, var(--vh), 860px); }
+    .tc-box{ left:12px; right:12px; top:auto; bottom:12px; transform:none; width:auto; max-width:none; padding:13px 15px 12px; }
+    .tc-box h3{ font-size:20px; }
+    .tc-box .fig{ font-size:32px; }
+    .tc-box p.tx{ font-size:14.5px; }
+    .tc-reset{ left:12px; top:84px; bottom:auto; }
+    .tc-drag{ top:114px; bottom:auto; left:auto; right:12px; transform:none; }
+    .sc-step, .sc-step:first-child{ align-items:flex-end; padding:0 12px calc(var(--vh) * .16); }
+    .box{ width:100%; padding:13px 15px 15px; }
+    .box h3{ font-size:20px; }
+    .box p{ font-size:14.5px; }
+    #scMap.map-portrait .box{padding:10px 13px 12px;}
+    #scMap.map-portrait .box p{font-size:14px;line-height:1.32;}
+    #scMap.map-portrait .ley{margin-top:7px;}
+    .mhead{ padding:calc(var(--nav-height) + 14px) 14px 48px; }
+    #scMap.map-portrait .sc-step{ padding-top:calc(var(--nav-height) + 14px); }
+    #scMap .sc-step:last-child{ height:calc(var(--vh) * .6); }
+    .ley{ gap:14px; font-size:12.5px; }
+    #scMap .sc-step, #scMap .sc-step:first-child{ align-items:flex-start; padding:calc(var(--vh) * .05) 12px 0; }   /* en el celular, las tarjetas del mapa van arriba: la línea queda a la vista */
+    .creditos-rn dl{ grid-template-columns:1fr; gap:12px; }
+    .cbar b{ font-size:17px; }
+  }
+  @media (max-width:760px) and (max-height:710px){
+    .tc-head{ padding-bottom:30px; }
+    .tc-head h3,.mhead h3{font-size:21px;}
+    .tc-box{padding:9px 12px;bottom:8px;}
+    .tc-box p.tx{font-size:14px;line-height:1.33;}
+    .tc-box .tc-nav{margin-top:8px;padding-top:7px;}
+  }
+  @media (prefers-reduced-motion:reduce){
+    .rn-tv *{ transition:none !important; }
+    .rn-hint-ping, .tc-spot::after, .scroll-hint svg, .prog .arrow{ animation:none; }
+  }
