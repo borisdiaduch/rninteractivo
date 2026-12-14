@@ -61,7 +61,7 @@
   .tc3d{ margin:44px 0 40px; position:relative; --stageH:clamp(560px, var(--vh), 920px); }
   @media (max-width:760px){.tc3d{--stageH:clamp(570px, var(--vh), 860px);}}
   @media (prefers-reduced-motion:no-preference){
-    .tc3d.tc-run{height:calc(var(--stageH) + var(--vh)*1);}
+    .tc3d.tc-run{height:calc(var(--stageH) + var(--vh)*1.75);}
     .tc3d.tc-run .tc-stage{position:sticky; top:calc((var(--vh) - var(--stageH))*.5); height:var(--stageH);}
     .rn-tv.is-embed .tc-run .tc-stage{position:absolute; top:0;}
   }
