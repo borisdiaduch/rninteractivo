@@ -374,3 +374,12 @@ html:has(#rnTv .am-visor[open]) {overflow:hidden}
   #rnTv .am-visor button:last-of-type {left:calc(50% + 9px)}
 }
 @media(prefers-reduced-motion:reduce){#rnTv .am-fotos a img {transition:none;transform:none!important}}
+
+#rnTv.rn-tv .cuerpo p a.rn-nota-link {
+  font:inherit;
+  font-weight:700;
+  color:#DE0303;
+  text-decoration:underline;
+  text-underline-offset:.14em;
+}
+#rnTv.rn-tv .cuerpo p a.rn-nota-link:focus-visible {outline:2px solid currentColor;outline-offset:3px}
