@@ -628,10 +628,10 @@ if (renderer){
   const summerURL = 'https://borisdiaduch.github.io/rninteractivo/telecabina/panorama-verano.jpg';   // archivo aparte: se cachea y no frena la carga del HTML
   const north = 259 * DEG, azimuth = 1.55 - north, elevation = .62;
   const SUN_DIR = new THREE.Vector3(Math.cos(azimuth)*Math.cos(elevation), Math.sin(elevation), Math.sin(azimuth)*Math.cos(elevation));
-  // La imagen de verano solo se usa en la vista de bicicletas.
-  const summerPlate = 'https://borisdiaduch.github.io/rninteractivo/telecabina/panorama-verano-placa.webp';   // archivo aparte: se cachea y no frena la carga del HTML
-  const skyUniforms = {summerPlate:{value:null}, platesReady:{value:0},
-    frame:{value:new THREE.Vector4()}, summerMap:{value:null}, season, panorama:{value:null}, north:{value:north}, sunDir:{value:SUN_DIR} };
+  // Las dos estaciones comparten la proyección esférica del relieve y los reflejos.
+  const skyUniforms = {
+    summerMap:{value:null}, season, panorama:{value:null}, north:{value:north}, sunDir:{value:SUN_DIR}
+  };
   const sampleSky = `
     uniform sampler2D panorama, summerMap;
     uniform float season;
@@ -655,9 +655,6 @@ if (renderer){
         vClip = gl_Position.xyw;
       }`,
     fragmentShader:sampleSky + `
-      uniform sampler2D summerPlate;
-      uniform float platesReady;
-      uniform vec4 frame;
       varying vec3 vRay; varying vec3 vClip;
       void main(){
         vec3 ray = normalize(vRay);
@@ -670,8 +667,6 @@ if (renderer){
           // Desenfoque de la distancia y transición al blanco de la nota.
           vec2 vScreen = vClip.xy/vClip.z;
           vec3 forward = -vec3(viewMatrix[0].z,viewMatrix[1].z,viewMatrix[2].z);
-          float plateWeight = season*platesReady;
-          if(plateWeight<1.){
           vec3 d = ray - forward*dot(ray,forward);
           ray = normalize(ray + d*1.05 + vec3(0.,.113,0.));
           // Cuatro muestras alrededor del rayo suavizan el relieve lejano.
@@ -680,25 +675,6 @@ if (renderer){
           c = .25*(mountainLight(normalize(ray+dx),.58)+mountainLight(normalize(ray-dx),.58)
                  + mountainLight(normalize(ray+dy),.58)+mountainLight(normalize(ray-dy),.58));
           c = mix(c,vec3(.82,.905,.98),mix(.325,.135,season));
-          } else { c=vec3(1.); }
-          if(plateWeight>0.){
-            vec2 screen=vScreen*.5+.5;
-            float pan=sin(atan(forward.z,forward.x)-.7156);
-            float f=min(.53,frame.w*.435);
-            float left=.712-f*.5+pan*.055;
-            float height=max(frame.w/(2.*f),frame.y*.67);
-            float v=.50+(screen.y-frame.z)/height+.14*(forward.y+.035);
-            vec2 uv=vec2(clamp(left,0.,1.-f)+screen.x*f,v);
-            float lod=1.65+4.*smoothstep(.37,.52,abs(v-.5));
-            #if __VERSION__ >= 300
-              vec3 photo=textureLod(summerPlate,uv,lod).rgb;
-            #else
-              vec3 photo=texture2D(summerPlate,uv,lod).rgb;
-            #endif
-            photo=mix(photo,vec3(.86,.92,.98),.19);
-            float fade=smoothstep(.345,.515,abs(v-.5));
-            c=mix(c,mix(photo,vec3(1.),fade),plateWeight);
-          }
           float edge = max(smoothstep(.53,.96,vScreen.y),smoothstep(.53,1.,-vScreen.y));
           c = mix(c,vec3(1.),edge);
         #endif
@@ -708,7 +684,6 @@ if (renderer){
         #endif
       }`
   }));
-  scene.userData.photoFrame=skyUniforms.frame.value;
   sky.frustumCulled = false; sky.renderOrder = -100;
   const fill = new THREE.HemisphereLight(0xd8eaff,0xa8bdce,1.65);
   scene.add(fill);
@@ -722,11 +697,6 @@ if (renderer){
   new THREE.TextureLoader().load(panoramaURL, tex => {
     tex.colorSpace = THREE.SRGBColorSpace; tex.wrapS = THREE.RepeatWrapping;
     skyUniforms.panorama.value = skyUniforms.summerMap.value = tex;
-    new THREE.TextureLoader().loadAsync(summerPlate).then(s=>{
-      s.colorSpace=THREE.SRGBColorSpace;
-      skyUniforms.summerPlate.value=s;
-      skyUniforms.platesReady.value=1; needs=true;
-    }).catch(()=>console.warn('Se mantiene el panorama de relieve.'));
     new THREE.TextureLoader().load(summerURL, summer=>{
       summer.colorSpace=THREE.SRGBColorSpace; summer.wrapS=THREE.RepeatWrapping;
       skyUniforms.summerMap.value=summer; needs=true;
@@ -1025,10 +995,6 @@ function resize(){
   const bottom = mob ? card.top - bounds.top : h - 16;
   const width = mob ? w : card.left - bounds.left;
   const height = Math.max(1,bottom - top);
-  if(scene.userData.photoFrame){
-    const fraction = mob ? .745 : Math.min(1,Math.max(.74,w/(height*1.9)));
-    scene.userData.photoFrame.set(fraction, height/h, 1-(top+height*.51)/h, w/h);
-  }
   camera.setViewOffset(w,h,(w-width)*.5,(h-bottom-top)*.5,w,h);
   camera.zoom = Math.min(1.015*height/h, 1.235*width/h);
   camera.updateProjectionMatrix(); needs = true;
