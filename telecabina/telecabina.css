@@ -20,6 +20,7 @@
   #rnTv .nota { max-width:776px; margin:0 auto; padding:0 18px; }
   #rnTv .cuerpo { padding-top:24px; padding-bottom:12px; }
   #rnTv .cuerpo p { margin:0 0 1.1em; font-family:var(--serif); font-size:19px; line-height:1.6; color:#222; }
+  #rnTv .cuerpo p strong {font:inherit;font-weight:700;color:inherit}
   #rnTv .cuerpo > h2 { margin:46px 0 16px; padding-top:14px; border-top:1px solid var(--black); font-family:var(--serif); font-size:26px; line-height:1.2; font-weight:700; color:var(--black); text-wrap:balance; }
   #rnTv .cita { margin:40px auto 40px; max-width:640px; text-align:center; }
   #rnTv .cita p { margin:0; font-family:var(--serif); font-size:28px; line-height:1.3; font-weight:700; color:var(--black); text-wrap:balance; }
@@ -346,7 +347,7 @@
   #rnTv .am-plazas {font-size:13px; max-width:120px; text-wrap:balance}
 }
 
-#rnTv .am-fotos {display:grid;grid-template-columns: .66667fr 1.504fr;gap:6px;padding:10px 8px 6px;margin:40px auto 44px}
+#rnTv .am-fotos {display:grid;grid-template-columns: .840929fr 1.504fr;gap:6px;padding:10px 8px 6px;margin:40px auto 44px}
 #rnTv .am-fotos figure {margin:0;min-width:0}
 #rnTv .am-fotos a {display:block;overflow:hidden;border-radius:5px;cursor:zoom-in}
 #rnTv .am-fotos img {display:block;width:100%;height:auto;object-fit:cover;transition:transform .6s cubic-bezier(.2,.7,.2,1)}

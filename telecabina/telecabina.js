@@ -445,22 +445,22 @@ const DEG = Math.PI / 180;
    ============================================================ */
 const SPOTS = [
   { title:'Velocidad', head:'Velocidad de 6 m/s',
-    txt:'La cabina alcanza una velocidad de hasta 6 metros por segundo, unos 21,6 km/h. El viaje entre la base y la estación superior bajará de 15 minutos a 5 minutos y 35 segundos.',
+    txt:'En el trayecto entre estaciones, la cabina alcanzará los 6 metros por segundo, el equivalente a 21,6 kilómetros por hora.',
     pos:[0, -.435, -.44], n:null, view:[27, 9, 4.65, -.045, -.76, -.20] },
   { title:'Acceso', fig:'', unit:'',
-    txt:'En la estación, la cabina se desengancha del cable y avanza a 0,25 metros por segundo. Las puertas corredizas se abren automáticamente y los pasajeros tienen unos 24 segundos para subir.',
+    txt:'Al entrar en la estación, la cabina se desenganchará del cable y avanzará a 0,25 metros por segundo. Las puertas se abrirán automáticamente.',
     pos:[0, -2.95, -1.08], n:[0,0,-1], view:[180, 5, 5.98, 0, -3.2, -0.6], doors:true },
   { title:'Portaesquís', fig:'', unit:'',
-    txt:'Los esquís viajan por fuera, en dos módulos montados en la parte baja de las puertas, y no le quitan lugar a los pasajeros.',
+    txt:'Los pasajeros podrán colocar los esquís en dos soportes exteriores, en la parte baja de las puertas.',
     pos:[0.245, -3.8, -1.27], n:[0,0,-1], view:[148, 6, 5.78, -.02, -3.2, -.83], skis:true },
   { title:'Capacidad y confort', head:'Capacidad para 10 pasajeros',
-    txt:'La Diamond EVO tiene dos bancos enfrentados de cinco plazas cada uno. POMA amplió el espacio para las piernas respecto de la Diamond original. La amortiguación suaviza el viaje.',
+    txt:'La cabina tendrá dos bancos enfrentados de cinco plazas cada uno. Habrá espacio para ingresar en silla de ruedas y, en una emergencia, para trasladar a una persona en camilla.',
     pos:[0, -2.9, 1.44], n:[0,0,1], view:[34.72, 10.28, 6.95, 0, -3.22, .05], passengers:true },
   { title:'Vista panorámica', head:'Vista panorámica de 360°',
-    txt:'Las superficies vidriadas rodean toda la cabina y permiten una vista panorámica durante el ascenso.',
+    txt:'Los vidrios de los cuatro lados permitirán ver la ladera del Catedral durante el ascenso y, al mirar hacia atrás, el lago Nahuel Huapi.',
     pos:[-0.9, -2.85, 0.15], n:[-1,0,0], view:[-131, 2, 12.18, 0, -2.05, .1], panorama:true },
   { title:'Portabicicletas', head:'Portabicicletas', fig:'', unit:'',
-    txt:'Fuera de la temporada de nieve, la telecabina también podrá subir bicicletas, que viajan colgadas por fuera, a los costados de la cabina.',
+    txt:'En verano, los ciclistas podrán subir con sus bicicletas sujetas a los soportes exteriores, a los costados de la cabina.',
     pos:[1.26, -3.05, -0.78], n:[1,0,0], view:[138, 5, 8.22, 0.14, -3.1, -0.48], bikes:true },
 ];
 const HOME = [-133, 3, 10.31, 0, -2.23, 0.1];
