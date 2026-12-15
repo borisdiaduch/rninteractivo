@@ -14,8 +14,8 @@ function iniciarFotos(galeria) {
   visor.className = 'am-visor';
   visor.setAttribute('aria-label', 'Fotos de la Amancay');
   visor.innerHTML = `<span></span><button type="button" aria-label="Cerrar" autofocus>×</button>
-    <button type="button" aria-label="Foto anterior">‹</button>
-    <button type="button" aria-label="Foto siguiente">›</button>
+    <button type="button" aria-label="Foto anterior"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M16 4 8 12l8 8"/></svg></button>
+    <button type="button" aria-label="Foto siguiente"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M8 4l8 8-8 8"/></svg></button>
     <img alt=""><div aria-live="polite"></div>`;
   galeria.after(visor);
   const [cerrar, anterior, siguiente] = visor.querySelectorAll('button');
