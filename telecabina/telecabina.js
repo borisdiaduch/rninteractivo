@@ -6,6 +6,61 @@ var CHART_ID = "telecabina-amancay";
 /* URL de la nota para compartir: completar con el link de WordPress cuando esté publicada */
 var NOTA_URL = "", NOTA_TITULO = "Así es la nueva telecabina Amancay";
 var root = document.getElementById("rnTv");
+function iniciarFotos(galeria) {
+  if (!galeria || !window.HTMLDialogElement) return;
+  const fotos = Array.from(galeria.querySelectorAll('figure'));
+  if (!fotos.length) return;
+  const visor = document.createElement('dialog');
+  visor.className = 'am-visor';
+  visor.setAttribute('aria-label', 'Fotos de la Amancay');
+  visor.innerHTML = `<span></span><button type="button" aria-label="Cerrar" autofocus>×</button>
+    <button type="button" aria-label="Foto anterior">‹</button>
+    <button type="button" aria-label="Foto siguiente">›</button>
+    <img alt=""><div aria-live="polite"></div>`;
+  galeria.after(visor);
+  const [cerrar, anterior, siguiente] = visor.querySelectorAll('button');
+  const imagen = visor.querySelector('img');
+  let actual = 0, inicio;
+  function mostrar(i) {
+    actual = (i + fotos.length) % fotos.length;
+    const foto = fotos[actual];
+    imagen.src = foto.querySelector('a').href;
+    imagen.alt = foto.querySelector('img').alt;
+    visor.querySelector('span').textContent = (actual + 1) + ' / ' + fotos.length;
+    visor.querySelector('div').replaceChildren(...Array.from(foto.querySelector('figcaption').childNodes, n => n.cloneNode(true)));
+  }
+  fotos.forEach((foto,i) => foto.querySelector('a').addEventListener('click', e => {
+    if (e.ctrlKey || e.metaKey || e.shiftKey) return;
+    e.preventDefault();
+    mostrar(i);
+    visor.showModal();
+  }));
+  cerrar.onclick = () => visor.close();
+  anterior.onclick = () => mostrar(actual - 1);
+  siguiente.onclick = () => mostrar(actual + 1);
+  visor.onclick = e => { if (e.target === visor) visor.close(); };
+  visor.onkeydown = e => {
+    if (e.key === 'ArrowLeft') anterior.click();
+    if (e.key === 'ArrowRight') siguiente.click();
+  };
+  visor.ontouchstart = e => { inicio = e.touches.length === 1 ? e.touches[0] : null; };
+  visor.ontouchend = e => {
+    if (!inicio) return;
+    const dx = e.changedTouches[0].clientX - inicio.clientX;
+    if (Math.abs(dx) > Math.max(46, Math.abs(e.changedTouches[0].clientY - inicio.clientY))) mostrar(actual - Math.sign(dx));
+    inicio = null;
+  };
+  if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const observador = new IntersectionObserver(entradas => entradas.forEach(({target,isIntersecting}) => {
+      if (!isIntersecting) return;
+      target.animate([{opacity:0,transform:'translateY(18px)'},{opacity:1,transform:'none'}],{duration:1400,easing:'cubic-bezier(.2,.7,.2,1)'});
+      observador.unobserve(target);
+    }));
+    fotos.forEach(foto => observador.observe(foto));
+  }
+}
+iniciarFotos(root.querySelector('.am-fotos'));
+
 var MOBILE = function(){ return window.innerWidth <= 760 || (window.innerWidth <= 1024 && window.innerWidth < .93*vh); };
 var REDUCE = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -390,16 +445,16 @@ const DEG = Math.PI / 180;
    ============================================================ */
 const SPOTS = [
   { title:'Velocidad', head:'Velocidad de 6 m/s',
-    txt:'La cabina viaja enganchada al cable a hasta 6 metros por segundo, unos 21,6 km/h. El viaje entre la base y la estación superior bajará de 15 minutos a 5 minutos y 35 segundos.',
+    txt:'La cabina alcanza una velocidad de hasta 6 metros por segundo, unos 21,6 km/h. El viaje entre la base y la estación superior bajará de 15 minutos a 5 minutos y 35 segundos.',
     pos:[0, -.435, -.44], n:null, view:[27, 9, 4.65, -.045, -.76, -.20] },
   { title:'Acceso', fig:'', unit:'',
-    txt:'Las puertas son corredizas y el acceso es amplio. En las estaciones, la cabina se desengancha del cable y avanza a 0,25 metros por segundo: los pasajeros tienen unos 24 segundos para subir.',
+    txt:'En la estación, la cabina se desengancha del cable y avanza a 0,25 metros por segundo. Las puertas corredizas se abren automáticamente y los pasajeros tienen unos 24 segundos para subir.',
     pos:[0, -2.95, -1.08], n:[0,0,-1], view:[180, 5, 5.98, 0, -3.2, -0.6], doors:true },
   { title:'Portaesquís', fig:'', unit:'',
     txt:'Los esquís viajan por fuera, en dos módulos montados en la parte baja de las puertas, y no le quitan lugar a los pasajeros.',
     pos:[0.245, -3.8, -1.27], n:[0,0,-1], view:[148, 6, 5.78, -.02, -3.2, -.83], skis:true },
   { title:'Capacidad y confort', head:'Capacidad para 10 pasajeros',
-    txt:'La capacidad pasa de cuatro a diez pasajeros, con dos bancos enfrentados de cinco plazas. El sistema de amortiguación suaviza el viaje. Con 68 cabinas, la línea podrá trasladar a 2.100 personas por hora.',
+    txt:'La Diamond EVO tiene dos bancos enfrentados de cinco plazas cada uno. POMA amplió el espacio para las piernas respecto de la Diamond original. La amortiguación suaviza el viaje.',
     pos:[0, -2.9, 1.44], n:[0,0,1], view:[34.72, 10.28, 6.95, 0, -3.22, .05], passengers:true },
   { title:'Vista panorámica', head:'Vista panorámica de 360°',
     txt:'Las superficies vidriadas rodean toda la cabina y permiten una vista panorámica durante el ascenso.',
