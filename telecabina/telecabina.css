@@ -325,3 +325,23 @@
 #rnTv.rn-tv[data-amancay="error"] .tc-box, #rnTv.rn-tv[data-amancay="error"] #scMap {display:none;}
 #rnTv.rn-tv .scroll-hint {z-index:5;}
 #rnTv .tc-stage, #rnTv .sc-stage {isolation:isolate;}
+
+/* Comparativa de las dos generaciones */
+#rnTv .am-planos {
+  margin: 26px 0; padding: 22px 0 13px;
+  border-block: 1px solid var(--border);
+  display: grid; grid-template-columns: repeat(2,minmax(0,1fr));
+  text-align: center;
+}
+#rnTv .am-ficha + .am-ficha {border-left: 1px solid var(--border)}
+#rnTv .am-ficha h3 {font: 700 20px/1.2 var(--num);color: var(--black)}
+#rnTv .am-ficha span {display:block; margin:5px auto 12px; font:700 17px/1.2 var(--fig);color:#68645c}
+#rnTv .am-ficha + .am-ficha span {color:var(--azul)}
+#rnTv .am-ficha svg {display:block;width:100%;height:auto;max-width:307px;margin:0 auto}
+#rnTv .am-plazas {font:600 15px/1.3 Chivo,sans-serif; margin:10px auto 0}
+#rnTv .am-planos figcaption {grid-column:1/-1; margin:17px 0 0; padding:0; color:#6b6963; font:400 12px/1.4 Chivo,sans-serif;text-align:center}
+@media(max-width:540px){
+  #rnTv .am-ficha h3 {font-size:clamp(14px,4.2vw,19px)}
+  #rnTv .am-ficha span {font-size:15px}
+  #rnTv .am-plazas {font-size:13px; max-width:120px; text-wrap:balance}
+}
