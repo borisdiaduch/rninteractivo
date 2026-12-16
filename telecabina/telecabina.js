@@ -6,6 +6,14 @@ var CHART_ID = "telecabina-amancay";
 /* URL de la nota para compartir: completar con el link de WordPress cuando esté publicada */
 var NOTA_URL = "", NOTA_TITULO = "Así es la nueva telecabina Amancay";
 var root = document.getElementById("rnTv");
+// Compatibilidad con el bloque de WordPress anterior a la migración a WebP.
+root.querySelectorAll('.am-fotos a, .am-fotos img, .am-galpon img, #mapSvg image').forEach(el => {
+  const attr = el.hasAttribute('src') ? 'src' : 'href';
+  const url = el.getAttribute(attr);
+  if (url && /\/telecabina\/(?:fotos\/amancay-[\w-]+|mapa-catedral)\.jpg(?:\?.*)?$/.test(url)) {
+    el.setAttribute(attr, url.replace(/\.jpg(?:\?.*)?$/, '.webp'));
+  }
+});
 function iniciarFotos(galeria) {
   if (!galeria || !window.HTMLDialogElement) return;
   const fotos = Array.from(galeria.querySelectorAll('figure'));
@@ -24,7 +32,6 @@ function iniciarFotos(galeria) {
   function mostrar(i) {
     actual = (i + fotos.length) % fotos.length;
     const foto = fotos[actual];
-    imagen.classList.toggle('am-recorte', galeria.classList.contains('am-galpon') && actual > 0);
     imagen.src = foto.querySelector('a').href;
     imagen.alt = foto.querySelector('img').alt;
     visor.querySelector('span').textContent = (actual + 1) + ' / ' + fotos.length;
@@ -680,8 +687,8 @@ if (renderer){
      Elevación: Mapzen Terrain Tiles (AWS Open Data), SRTM, NASA/JPL y USGS.
      https://github.com/tilezen/joerd/blob/master/docs/attribution.md
      Nieve, vegetación, atmósfera y luz simuladas. */
-  const panoramaURL = 'https://borisdiaduch.github.io/rninteractivo/telecabina/panorama-invierno.jpg';   // archivo aparte: se cachea y no frena la carga del HTML
-  const summerURL = 'https://borisdiaduch.github.io/rninteractivo/telecabina/panorama-verano.jpg';   // archivo aparte: se cachea y no frena la carga del HTML
+  const panoramaURL = 'https://borisdiaduch.github.io/rninteractivo/telecabina/panorama-invierno.webp';   // archivo aparte: se cachea y no frena la carga del HTML
+  const summerURL = 'https://borisdiaduch.github.io/rninteractivo/telecabina/panorama-verano.webp';   // archivo aparte: se cachea y no frena la carga del HTML
   const north = 259 * DEG, azimuth = 1.55 - north, elevation = .62;
   const SUN_DIR = new THREE.Vector3(Math.cos(azimuth)*Math.cos(elevation), Math.sin(elevation), Math.sin(azimuth)*Math.cos(elevation));
   // Las dos estaciones comparten la proyección esférica del relieve y los reflejos.
