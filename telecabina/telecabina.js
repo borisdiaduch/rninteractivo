@@ -644,7 +644,7 @@ function buildPassengers(){
 }
 
 /* ---------- WebGL ---------- */
-let renderer;
+let renderer, fadeCabin;
 try { renderer = new THREE.WebGLRenderer({ antialias:true, alpha:true }); }
 catch (e) { stage.parentElement.classList.remove('tc-run'); $('tcLoading').innerHTML = '<p class="tc-fallback">Tu navegador no puede mostrar el modelo 3D. Igual podés recorrer las características con las flechas.</p>'; }
 const scene = new THREE.Scene();
@@ -703,7 +703,7 @@ if (renderer){
     }`;
   // La misma esfera ilumina los materiales y queda a distancia infinita al girar.
   const sky = new THREE.Mesh(new THREE.SphereGeometry(16,48,32), new THREE.ShaderMaterial({
-    uniforms:skyUniforms, side:THREE.BackSide, depthWrite:false,
+    uniforms:{ ...skyUniforms, veilAlpha:{value:1} }, side:THREE.BackSide, depthWrite:false,
     vertexShader:`varying vec3 vRay; varying vec3 vClip;
       void main(){
         vRay = position;
@@ -711,6 +711,7 @@ if (renderer){
         vClip = gl_Position.xyw;
       }`,
     fragmentShader:sampleSky + `
+      uniform float veilAlpha;
       varying vec3 vRay; varying vec3 vClip;
       void main(){
         vec3 ray = normalize(vRay);
@@ -734,7 +735,7 @@ if (renderer){
           float edge = max(smoothstep(.53,.96,vScreen.y),smoothstep(.53,1.,-vScreen.y));
           c = mix(c,vec3(1.),edge);
         #endif
-        gl_FragColor = vec4(c,1.);
+        gl_FragColor = vec4(c,veilAlpha);
         #ifndef LIGHT_PROBE
           #include <colorspace_fragment>
         #endif
@@ -762,7 +763,7 @@ if (renderer){
     scene.environment = pmrem.fromScene(probe).texture;
     pmrem.dispose(); fill.intensity = .44;
     delete sky.material.defines.LIGHT_PROBE; sky.material.needsUpdate = true;
-    scene.add(sky); needs = true;
+    scene.add(sky, veil); needs = true;
   });
 
   // Relieve helicoidal del cable de acero, atenuado a distancia para evitar aliasing.
@@ -783,6 +784,25 @@ if (renderer){
   };
   const cable = new THREE.Mesh(new THREE.CylinderGeometry(.027,.027,320,24),rope);
   cable.renderOrder = -1; cable.rotation.z = Math.PI/2 + 16*DEG; cable.position.set(0, 0.03, 0); cable.castShadow = true; scene.add(cable);
+
+  // Componer el mismo paisaje sobre la cabina durante el fundido conserva
+  // los reflejos y evita cambiar la transparencia de cada pieza del modelo.
+  const veil = new THREE.Mesh(sky.geometry, new THREE.ShaderMaterial({
+    uniforms: { ...skyUniforms, veilAlpha:{value:0} },
+    vertexShader:sky.material.vertexShader,
+    fragmentShader:sky.material.fragmentShader,
+    side:THREE.BackSide, transparent:true, depthTest:false, depthWrite:false
+  }));
+  veil.name='Fundido del recorrido';
+  veil.frustumCulled=false;
+  veil.renderOrder=1000;
+  veil.visible=false;
+  fadeCabin = alpha => {
+    model.visible = alpha > 0;
+    veil.visible = alpha > 0 && alpha < 1;
+    veil.material.uniforms.veilAlpha.value = 1-alpha;
+    cable.renderOrder = veil.visible ? 1001 : -1;
+  };
 
   /* se llama una vez con el modelo cargado */
   function lightModel(root){
@@ -1240,6 +1260,10 @@ function scrollTravel(dt){
   glide=slow;
   run=next;
   const reveal=smooth((.52-Math.abs(run))/.41);
+  // Fundido ligado al recorrido, también al invertir el sentido del scroll.
+  const fade = smooth((1 - Math.abs(run)) / .38);
+  fadeCabin(fade);
+  renderer.domElement.style.pointerEvents = fade === 0 ? 'none' : '';
   stage.style.setProperty('--reveal',reveal);
   stage.classList.toggle('in-transit',reveal===0);
   if(!reveal) hideTip();
@@ -1250,7 +1274,7 @@ function frameCabin(){
   // y reflejos. El desplazamiento relativo sigue el eje del cable en 3D.
   orbitPosition.copy(camera.position);
   const distance=camera.position.distanceTo(controls.target);
-  const travel=glide-run*(run > 0 ? .305 : .74);
+  const travel=glide-run*(run > 0 ? .305 : .74)-.2*run**3;
   camera.position.addScaledVector(along,-distance*travel);
   camera.updateMatrixWorld();
 }

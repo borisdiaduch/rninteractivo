@@ -340,17 +340,17 @@
 #rnTv .am-ficha + .am-ficha span {color:var(--azul)}
 #rnTv .am-vistas {grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));min-width:0;position:relative;margin:18px 0 0;padding:0;border:0}
 #rnTv .am-vistas input {position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden;margin:0}
-#rnTv .am-vistas label {display:grid;place-items:center;margin:0;width:min(106px,100%);min-height:40px;border:1px solid var(--border);background:white;color:var(--black);font:700 14px/1 Chivo,sans-serif;cursor:pointer}
+#rnTv .am-vistas label {grid-row:2;display:grid;place-items:center;margin:0;width:min(106px,100%);min-height:40px;border:1px solid var(--border);background:white;color:var(--black);font:700 14px/1 Chivo,sans-serif;cursor:pointer}
 #rnTv .am-vistas label:first-of-type {justify-self:end;border-radius:22px 0 0 22px}
 #rnTv .am-vistas label:last-of-type {border-radius:0 22px 22px 0}
 #rnTv .am-vistas input:checked + label {background:var(--azul);border-color:var(--azul);color:white}
 #rnTv .am-vistas input:focus-visible + label {outline:2px solid var(--black);outline-offset:2px;z-index:1}
-#rnTv .am-par {grid-row:1;grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:18px}
+#rnTv .am-par {grid-row:1;grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:35px}
 #rnTv #am-frontal:checked ~ .am-puertas,#rnTv #am-puertas:checked ~ .am-frente {display:none}
 #rnTv .am-dibujo {display:flex;align-items:flex-end;justify-content:center;width:100%;max-width:242px;aspect-ratio:1;margin:auto;min-height:0}
 #rnTv .am-dibujo img {display:block;width:100%;height:100%;max-width:100%;object-fit:contain;object-position:center bottom}
 #rnTv .am-dibujo:first-child img {height:76.28%}
-#rnTv .am-plazas {font:600 15px/1.3 Chivo,sans-serif; margin:10px auto 0}
+#rnTv .am-plazas {grid-row:2;font:400 15px/1.3 Chivo,sans-serif;margin:12px auto 0}
 @media(max-width:540px){
   #rnTv .am-ficha h3 {font-size:clamp(14px,4.2vw,19px)}
   #rnTv .am-ficha span {font-size:15px}
