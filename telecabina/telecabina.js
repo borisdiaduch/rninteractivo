@@ -1060,12 +1060,14 @@ if (renderer){
     const strap = new THREE.TorusGeometry(.032,.003,6,24);
     // Perfil exterior del marco en coordenadas locales de la puerta.
     const slope = -.2326;
-    const lipY = -3.691;
-    const frameZ = y => -1.0061 + slope * (y - lipY);
+    const tilt = Math.atan(slope);
+    const lipY = -3.691 - .288 * Math.sin(tilt);
+    const anchor = new THREE.Vector3(0,lipY,-1.0061 + slope * (lipY + 3.691));
+    const localLip = new THREE.Vector3(0,-3.566,-1.065);
     const pad = new THREE.BoxGeometry(.39,.255,.009,1,8,1);
     const pos = pad.attributes.position;
     for(let i=0;i<pos.count;i++){
-      const y=pos.getY(i)-3.565;
+      const y=lipY+(pos.getY(i)+.126)*Math.cos(tilt);
       const curve=Math.max(0,y+3.56)*.047 + Math.max(0,y+3.47)*.031;
       pos.setZ(i,pos.getZ(i)+curve);
     }
@@ -1082,10 +1084,9 @@ if (renderer){
       const gear=holder.children.find(c=>c.name.startsWith('Esquis_'));
       if(!gear) continue;
       holder.clear();
-      // Mantener la boca horizontal y alinear el fondo, las ranuras
-      // y el recorrido de entrada del equipo con el paño inclinado.
-      holder.matrixAutoUpdate = false;
-      holder.matrix.set(1,0,0,0, 0,1,0,-.125, 0,slope,1,frameZ(-.125)+1.065, 0,0,0,1);
+      // Girar el conjunto rígido sobre el borde que apoya en la puerta.
+      holder.rotation.x = tilt;
+      holder.position.copy(anchor).sub(localLip.clone().applyQuaternion(holder.quaternion));
       holder.add(gear);
       function profile(inset) {
         const p=new THREE.Shape();
