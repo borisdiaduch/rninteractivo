@@ -312,7 +312,6 @@
   #rnTv.rn-tv.hint-on .prog:not(.fin) {opacity:1;}
 }
 @media (max-width:760px) and (max-height:710px) {
-  #rnTv #scMap .prog {left:28px;}
   #rnTv #scMap .st.below .lead {top:-12px;left:-16px;transform:translateX(-100%);}
   #rnTv #scMap .st:not(.below) .lead {bottom:-11px;left:16px;transform:none;}
   #rnTv #scMap.map-portrait .box {padding:8px 12px;}
