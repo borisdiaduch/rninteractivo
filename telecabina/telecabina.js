@@ -1058,7 +1058,18 @@ if (renderer){
     const grip = new THREE.CylinderGeometry(.017,.014,.112,16);
     const cap = new THREE.CylinderGeometry(.019,.018,.018,16);
     const strap = new THREE.TorusGeometry(.032,.003,6,24);
-    const pad = new THREE.BoxGeometry(.39,.255,.009);
+    // Perfil exterior del marco en coordenadas locales de la puerta.
+    const slope = -.2326;
+    const lipY = -3.691;
+    const frameZ = y => -1.0061 + slope * (y - lipY);
+    const pad = new THREE.BoxGeometry(.39,.255,.009,1,8,1);
+    const pos = pad.attributes.position;
+    for(let i=0;i<pos.count;i++){
+      const y=pos.getY(i)-3.565;
+      const curve=Math.max(0,y+3.56)*.047 + Math.max(0,y+3.47)*.031;
+      pos.setZ(i,pos.getZ(i)+curve);
+    }
+    pad.computeVertexNormals();
     function part(parent,geometry,material,x,y,z) {
       const m=new THREE.Mesh(geometry,material);
       m.position.set(x,y,z);
@@ -1071,13 +1082,16 @@ if (renderer){
       const gear=holder.children.find(c=>c.name.startsWith('Esquis_'));
       if(!gear) continue;
       holder.clear();
-      holder.position.y = -.125;
+      // Mantener la boca horizontal y alinear el fondo, las ranuras
+      // y el recorrido de entrada del equipo con el paño inclinado.
+      holder.matrixAutoUpdate = false;
+      holder.matrix.set(1,0,0,0, 0,1,0,-.125, 0,slope,1,frameZ(-.125)+1.065, 0,0,0,1);
       holder.add(gear);
       function profile(inset) {
         const p=new THREE.Shape();
         const a=.026+inset,b=.686-inset;
-        p.moveTo(a,1.065+inset);
-        p.lineTo(.452,1.065+inset);
+        p.moveTo(a,1.065);
+        p.lineTo(.452,1.065);
         p.lineTo(.474,1.151+inset);
         p.lineTo(b-.027,1.151+inset);
         p.lineTo(b,1.18+inset);
@@ -1108,8 +1122,9 @@ if (renderer){
       layer(floor,-4.023,.018,rubber,0);
       layer(profile(.011),-4.005,.419,shell,0);
       layer(profile(0),-3.586,.02,edge,.002);
-      part(holder,pad,guard,dir*.232,-3.44,-1.084);
-      for(const x of [.08,.40]) part(holder,new THREE.BoxGeometry(.046,.24,.19),rubber,dir*x,-3.753,-.983);
+      part(holder,pad,guard,dir*.232,-3.44,-1.071);
+      // Junta continua sobre el vidrio, entre los montantes.
+      part(holder,new THREE.BoxGeometry(.33,.445,.01),rubber,dir*.239,-3.79,-1.061);
       // Cada par de esquís ocupa una ranura delantera.
       gear.children.forEach(ski=>{
         const i=Math.round((Math.abs(ski.position.x)-.078)/.092);
