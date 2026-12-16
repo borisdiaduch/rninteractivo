@@ -346,7 +346,8 @@
   #rnTv .am-plazas {font-size:13px; max-width:120px; text-wrap:balance}
 }
 
-#rnTv .am-fotos, #rnTv .am-galpon {display:grid;grid-template-columns: .840929fr 1.504fr 1.5fr;gap:6px;padding:10px 8px 6px;margin:40px auto 44px}
+#rnTv .am-fotos, #rnTv .am-galpon {display:grid;grid-template-columns: .840929fr 1.51086fr 1.5fr;gap:6px;padding:10px 8px 0;margin:40px auto 0}
+#rnTv .am-tras-fotos > :first-child {margin-top:0}
 #rnTv .am-fotos figure {margin:0;min-width:0}
 #rnTv .am-fotos a {display:block;overflow:hidden;border-radius:5px;cursor:zoom-in}
 #rnTv .am-fotos img {display:block;width:100%;height:auto;object-fit:cover;transition:transform .6s cubic-bezier(.2,.7,.2,1)}
