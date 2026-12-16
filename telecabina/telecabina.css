@@ -47,7 +47,10 @@
   #rnTv .compara figcaption { margin-top:8px; padding-top:8px; border-top:1px solid var(--border); font-size:12px; color:#6f6c66; }
 
   /* ---------- cabina 3D ---------- */
-  #rnTv .tc3d { margin:44px 0 40px; position:relative; --stageH:clamp(560px, var(--vh), 920px); }
+  /* El espacio reservado para la barra fija se solapa con el final del texto. */
+  #rnTv .cuerpo:has(+ .tc3d) {position:relative;z-index:1;padding-bottom:0}
+  #rnTv .cuerpo:has(+ .tc3d) > p:last-child {margin-bottom:0}
+  #rnTv .tc3d { --tc-inicio:max(30px, calc(var(--nav-height) + 18px - (var(--vh) - var(--stageH)) * .5)); margin:calc(32px - var(--tc-inicio)) 0 40px; position:relative; --stageH:clamp(560px, var(--vh), 920px); }
   @media (max-width:760px){#rnTv .tc3d {--stageH:clamp(570px, var(--vh), 860px);}}
   @media (prefers-reduced-motion:no-preference){
     #rnTv .tc3d.tc-run {height:calc(var(--stageH) + var(--vh)*1.75);}
@@ -55,7 +58,7 @@
     #rnTv.rn-tv.is-embed .tc-run .tc-stage {position:absolute; top:0;}
   }
   /* el título va dentro del escenario 3D, sobre un degradado blanco que se funde con el cielo */
-  #rnTv .tc-head { position:absolute; z-index:3; left:0; right:0; top:0; padding:30px 18px 64px; text-align:center; pointer-events:none;
+  #rnTv .tc-head { position:absolute; z-index:3; left:0; right:0; top:0; padding:var(--tc-inicio) 18px 64px; text-align:center; pointer-events:none;
     background:linear-gradient(180deg,#fff 0%,#fff 38%,rgba(255,255,255,.82) 62%,rgba(255,255,255,0) 100%); }
   #rnTv .tc-head > * { max-width:740px; margin-left:auto; margin-right:auto; }
   #rnTv .tc-head h3 { font-family:var(--num); font-size:32px; line-height:1.15; font-weight:700; color:var(--black); text-wrap:balance; }
@@ -224,7 +227,6 @@
 
   /* ---------- celular ---------- */
   @media (min-width:761px){
-    #rnTv .tc-head { padding-top:max(30px, calc(var(--nav-height) + 18px - (var(--vh) - var(--stageH)) * .5)); }
     #rnTv #scMap.map-portrait .sc-step { padding-top:calc(var(--nav-height) + 14px); }
   }
   @media (max-width:760px){
@@ -249,7 +251,8 @@
     #rnTv .tc-spot.is-active::before { background:#fff; border-color:var(--black); }
     #rnTv .tc-spot::after { display:none; }
     #rnTv .rn-hint { transform:scale(.68); }
-    #rnTv .tc-head { padding:calc(var(--nav-height) + 14px) 14px 48px; }
+    #rnTv .tc3d { --tc-inicio:calc(var(--nav-height) + 14px); }
+    #rnTv .tc-head { padding:var(--tc-inicio) 14px 48px; }
     #rnTv .tc-head hr, #rnTv .mhead hr { width:200px; margin:12px auto 10px; }
     #rnTv .tc-head p, #rnTv .mhead p { font-size:16px; }
     #rnTv .tc-stage { height:clamp(600px, var(--vh), 860px); }
@@ -369,13 +372,13 @@
 #rnTv .am-galpon img {display:block;width:100%;height:auto;object-fit:cover;border-radius:5px}
 #rnTv .am-galpon img:not(:first-child) {aspect-ratio:1.326}
 #rnTv .am-galpon figcaption {grid-column:1/-1;margin:0;text-align:right;font:12px/1.4 'Chivo',sans-serif;color:var(--muted)}
-#rnTv .am-visor img.am-recorte {place-self:center;width:auto;height:auto;max-width:100%;max-height:100%;min-width:0;clip-path:inset(0 5.8%)}
+#rnTv .am-visor img.am-recorte {clip-path:inset(0 5.8%)}
 #rnTv .am-fotos figcaption {display:none}
 html:has(#rnTv .am-visor[open]) {overflow:hidden}
 #rnTv .am-visor {position:fixed;inset:0;background:transparent;color:white;border:0;padding:60px 78px max(26px,env(safe-area-inset-bottom));width:100%;height:100%;max-width:none;max-height:none;margin:0;touch-action:pan-y pinch-zoom}
 #rnTv .am-visor[open] {display:grid;grid-template-rows:minmax(0,1fr) auto;grid-template-columns:minmax(0,1fr);gap:14px;text-align:center}
 #rnTv .am-visor::backdrop {background:rgba(14,14,13,.94)}
-#rnTv .am-visor img {display:block;width:100%;height:100%;min-height:0;object-fit:contain}
+#rnTv .am-visor img {display:block;place-self:center;width:auto;height:auto;max-width:100%;max-height:100%;min-width:0;min-height:0;object-fit:contain}
 #rnTv .am-visor div {margin:auto;max-width:640px;color:#ffffffdb;font:italic 16px/1.4 var(--serif);text-wrap:balance}
 #rnTv .am-visor small {display:block;margin-top:5px;color:#ffffffaa;font:12px/1.4 'Chivo',sans-serif}
 #rnTv .am-visor span {position:absolute;top:22px;left:50%;transform:translateX(-50%);font-size:13px}
