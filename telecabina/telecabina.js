@@ -1007,6 +1007,45 @@ if (renderer){
     });
   }
 
+  // Travesaños solidarios a cada hoja. El perfil sigue la inclinación del vidrio.
+  function addDoorFrames(leaves) {
+    const finish = model.getObjectByName('Carroceria_PuertaIzq').material;
+    const screw = new THREE.CylinderGeometry(.006, .006, .004, 8);
+    const steel = model.getObjectByName('Herrajes').material;
+    function rail(name, y, z, height, slope) {
+      const half = height / 2;
+      const profile = new THREE.Shape();
+      profile.moveTo(-.026, -half);
+      profile.lineTo(.026, -half);
+      profile.lineTo(.026, -half + .018);
+      profile.lineTo(.021, -half + .022);
+      profile.lineTo(.026, -half + .026);
+      profile.lineTo(.026, half);
+      profile.lineTo(-.026, half);
+      profile.closePath();
+      const geometry = new THREE.ExtrudeGeometry(profile, {
+        depth:.451, bevelSize:.0015, bevelThickness:.002, bevelSegments:2
+      });
+      geometry.translate(0, 0, -.451 / 2);
+      geometry.rotateY(Math.PI / 2);
+      for (const {o, dir} of leaves) {
+        const bar = new THREE.Mesh(geometry, finish);
+        bar.name = name;
+        bar.position.set(dir * .233, y, z);
+        bar.rotation.x = slope;
+        o.add(bar);
+        for (const x of [-.193, 0, .193]) {
+          const bolt = new THREE.Mesh(screw, steel);
+          bolt.rotation.x = Math.PI / 2;
+          bolt.position.set(x, half - .022, -.026);
+          bar.add(bolt);
+        }
+      }
+    }
+    rail('MarcoSuperior', -2.242, -.854, .071, .20);
+    rail('MarcoInferior', -4.198, -.864, .167, -.19);
+  }
+
   const loader = new GLTFLoader(); loader.setMeshoptDecoder(MeshoptDecoder);
   const onModel = (g) => {
     model = g.scene; scene.add(model);
@@ -1022,6 +1061,7 @@ if (renderer){
     rack = model.getObjectByName('Portabicis'); if (rack) rack.visible = false;
     skis = ['Esquis_Izq', 'Esquis_Der'].map(n => model.getObjectByName(n)).filter(Boolean); skis.forEach(o => { o.visible = false; });
     skiHolders = ['Portaesquis_Izq','Portaesquis_Der'].map(n=>model.getObjectByName(n)).filter(Boolean);
+    addDoorFrames(doors);
     if(pinza) finishGrip(pinza);
     lightModel(model);
     fadeSkiHolders=equipmentFade(skiHolders,0);
