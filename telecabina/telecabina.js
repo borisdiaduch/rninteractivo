@@ -452,8 +452,8 @@ const SPOTS = [
     txt:'Al entrar en la estación, la cabina se desenganchará del cable y avanzará a 0,25 metros por segundo. Las puertas se abrirán automáticamente.',
     pos:[0, -2.95, -1.08], n:[0,0,-1], view:[180, 5, 5.98, 0, -3.2, -0.6], doors:true },
   { title:'Portaesquís', fig:'', unit:'',
-    txt:'Los pasajeros podrán colocar los esquís en dos soportes exteriores, en la parte baja de las puertas.',
-    pos:[0.245, -3.8, -1.27], n:[0,0,-1], view:[148, 6, 5.78, -.02, -3.2, -.83], skis:true },
+    txt:'Los esquís y los bastones viajarán por fuera de la cabina. Cada puerta tendrá un soporte con cinco ranuras para los esquís y dos compartimentos para los bastones.',
+    pos:[0.32, -3.925, -1.355], n:[0,0,-1], view:[151, 13, 5.78, -.02, -3.2, -.83], skis:true },
   { title:'Capacidad y confort', head:'Capacidad para 10 pasajeros',
     txt:'La cabina tendrá dos bancos enfrentados de cinco plazas cada uno. Habrá espacio para ingresar en silla de ruedas y, en una emergencia, para trasladar a una persona en camilla.',
     pos:[0, -2.9, 1.44], n:[0,0,1], view:[34.72, 10.28, 6.95, 0, -3.22, .05], passengers:true },
@@ -1047,6 +1047,92 @@ if (renderer){
     rail('MarcoInferior', -4.198, -.864, .167, -.19);
   }
 
+  // Los dos módulos se montan en las hojas, en coordenadas locales de la cabina.
+  function fitSkiHolders(holders) {
+    const shell = new THREE.MeshStandardMaterial({color:0x383b40,roughness:.48,metalness:.25});
+    const edge = new THREE.MeshStandardMaterial({color:0x4a4d51,roughness:.4,metalness:.32});
+    const rubber = new THREE.MeshStandardMaterial({color:0x17191c,roughness:.78});
+    const shaft = new THREE.MeshStandardMaterial({color:0xbac5cb,roughness:.3,metalness:.72});
+    const guard = new THREE.MeshStandardMaterial({color:0xc3d1da,transparent:true,opacity:.32,depthWrite:false});
+    const rod = new THREE.CylinderGeometry(.007,.005,1.09,12);
+    const grip = new THREE.CylinderGeometry(.017,.014,.112,16);
+    const cap = new THREE.CylinderGeometry(.019,.018,.018,16);
+    const strap = new THREE.TorusGeometry(.032,.003,6,24);
+    const pad = new THREE.BoxGeometry(.39,.255,.009);
+    function part(parent,geometry,material,x,y,z) {
+      const m=new THREE.Mesh(geometry,material);
+      m.position.set(x,y,z);
+      parent.add(m);
+      return m;
+    }
+    const slot = i => .094 + .131*i;
+    for(const holder of holders) {
+      const dir=holder.name.endsWith('Izq') ? -1 : 1;
+      const gear=holder.children.find(c=>c.name.startsWith('Esquis_'));
+      if(!gear) continue;
+      holder.clear();
+      holder.position.y = -.125;
+      holder.add(gear);
+      function profile(inset) {
+        const p=new THREE.Shape();
+        const a=.026+inset,b=.686-inset;
+        p.moveTo(a,1.065+inset);
+        p.lineTo(.452,1.065+inset);
+        p.lineTo(.474,1.151+inset);
+        p.lineTo(b-.027,1.151+inset);
+        p.lineTo(b,1.18+inset);
+        p.lineTo(b,1.331-inset);
+        p.lineTo(b-.022,1.353-inset);
+        p.lineTo(a+.02,1.353-inset);
+        p.lineTo(a,1.333-inset);
+        p.closePath();
+        function opening(x,z,w,h) {
+          const hole=new THREE.Path(),r=.013;
+          const l=x-w/2,t=z-h/2,u=x+w/2,v=z+h/2;
+          hole.moveTo(l+r,t);hole.lineTo(u-r,t);hole.lineTo(u,t+r);
+          hole.lineTo(u,v-r);hole.lineTo(u-r,v);hole.lineTo(l+r,v);
+          hole.lineTo(l,v-r);hole.lineTo(l,t+r);hole.closePath();
+          p.holes.push(hole);
+        }
+        for(let i=0;i<5;i++) opening(slot(i),1.274,.111,.095);
+        for(const x of [.15,.32]) opening(x,1.145,.153,.078);
+        return p;
+      }
+      function layer(shape,y,depth,material,bevel) {
+        const geo=new THREE.ExtrudeGeometry(shape,{depth,bevelEnabled:!!bevel,bevelSize:bevel,bevelThickness:bevel,bevelSegments:2});
+        geo.rotateX(-Math.PI/2);
+        part(holder,geo,material,0,y,0).scale.x=dir;
+      }
+      const floor=profile(.011);
+      floor.holes.length=0;
+      layer(floor,-4.023,.018,rubber,0);
+      layer(profile(.011),-4.005,.419,shell,0);
+      layer(profile(0),-3.586,.02,edge,.002);
+      part(holder,pad,guard,dir*.232,-3.44,-1.084);
+      for(const x of [.08,.40]) part(holder,new THREE.BoxGeometry(.046,.24,.19),rubber,dir*x,-3.753,-.983);
+      // Cada par de esquís ocupa una ranura delantera.
+      gear.children.forEach(ski=>{
+        const i=Math.round((Math.abs(ski.position.x)-.078)/.092);
+        ski.position.x=dir*slot(i);
+        ski.position.z=-1.274;
+      });
+      const count=gear.children.length;
+      const poles=new THREE.Group();
+      poles.name='Bastones';
+      gear.add(poles);
+      for(let i=0;i<count;i++) {
+        const x=dir*((i%2 ? .32 : .15)+(Math.floor(i/2)-1)*.046);
+        const y=-2.82+(i%3)*.034, z=-1.145;
+        part(poles,rod,shaft,x,y-.545,z);
+        part(poles,grip,rubber,x,y+.046,z);
+        part(poles,cap,rubber,x,y+.108,z);
+        const loop=part(poles,strap,rubber,x,y+.042,z+.028);
+        loop.rotation.y=Math.PI/2;
+        loop.scale.y=1.9;
+      }
+    }
+  }
+
   const loader = new GLTFLoader(); loader.setMeshoptDecoder(MeshoptDecoder);
   const onModel = (g) => {
     model = g.scene; scene.add(model);
@@ -1062,6 +1148,7 @@ if (renderer){
     rack = model.getObjectByName('Portabicis'); if (rack) rack.visible = false;
     skis = ['Esquis_Izq', 'Esquis_Der'].map(n => model.getObjectByName(n)).filter(Boolean); skis.forEach(o => { o.visible = false; });
     skiHolders = ['Portaesquis_Izq','Portaesquis_Der'].map(n=>model.getObjectByName(n)).filter(Boolean);
+    fitSkiHolders(skiHolders);
     addDoorFrames(doors);
     if(pinza) finishGrip(pinza);
     lightModel(model);
