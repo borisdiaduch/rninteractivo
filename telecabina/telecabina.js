@@ -12,7 +12,7 @@ function iniciarFotos(galeria) {
   if (!fotos.length) return;
   const visor = document.createElement('dialog');
   visor.className = 'am-visor';
-  visor.setAttribute('aria-label', 'Fotos de la Amancay');
+  visor.setAttribute('aria-label', galeria.getAttribute('aria-label'));
   visor.innerHTML = `<span></span><button type="button" aria-label="Cerrar" autofocus>×</button>
     <button type="button" aria-label="Foto anterior"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M16 4 8 12l8 8"/></svg></button>
     <button type="button" aria-label="Foto siguiente"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M8 4l8 8-8 8"/></svg></button>
@@ -24,6 +24,7 @@ function iniciarFotos(galeria) {
   function mostrar(i) {
     actual = (i + fotos.length) % fotos.length;
     const foto = fotos[actual];
+    imagen.classList.toggle('am-recorte', galeria.classList.contains('am-galpon') && actual > 0);
     imagen.src = foto.querySelector('a').href;
     imagen.alt = foto.querySelector('img').alt;
     visor.querySelector('span').textContent = (actual + 1) + ' / ' + fotos.length;
@@ -59,7 +60,7 @@ function iniciarFotos(galeria) {
     fotos.forEach(foto => observador.observe(foto));
   }
 }
-iniciarFotos(root.querySelector('.am-fotos'));
+root.querySelectorAll('.am-fotos').forEach(iniciarFotos);
 
 var MOBILE = function(){ return window.innerWidth <= 760 || (window.innerWidth <= 1024 && window.innerWidth < .93*vh); };
 var REDUCE = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;

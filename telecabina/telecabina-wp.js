@@ -1,6 +1,6 @@
 (function () {
   'use strict';
-  var url = 'https://borisdiaduch.github.io/rninteractivo/telecabina/telecabina.js?v=8';
+  var url = 'https://borisdiaduch.github.io/rninteractivo/telecabina/telecabina.js?v=9';
 
   // WordPress puede insertar el JS antes del HTML del bloque.
   function iniciar() {
