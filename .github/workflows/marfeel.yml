@@ -1,12 +1,12 @@
 name: Tablero Marfeel
 
-# Cada 15 minutos (00, 15, 30, 45). GitHub puede demorar unos minutos los horarios programados.
+# Cada 15 minutos (05, 20, 35, 50: fuera de los horarios exactos, que GitHub suele demorar o saltear).
 # Una vez por día, en la primera corrida después de las 4 (hora argentina), también arma el archivo
 # con todas las notas del período para el buscador (tarda más: una consulta por cada 500 notas).
 # Los datos van cifrados a la rama «marfeel-datos» (un solo commit que se reemplaza): no engordan main.
 on:
   schedule:
-    - cron: "0,15,30,45 * * * *"
+    - cron: "5,20,35,50 * * * *"
   workflow_dispatch:
     inputs:
       archivo:

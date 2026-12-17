@@ -6,7 +6,7 @@ https://borisdiaduch.github.io/rninteractivo/rnmarfeel/ y no aparece en buscador
 
 ## Cómo se actualiza
 
-GitHub Actions (`.github/workflows/marfeel.yml`) corre cada 15 minutos (00, 15, 30 y 45; GitHub
+GitHub Actions (`.github/workflows/marfeel.yml`) corre cada 15 minutos (05, 20, 35 y 50; GitHub
 puede demorar unos minutos los horarios programados) y trae los últimos 90 días: totales por día,
 autores, origen del tráfico y las 1000 notas más leídas con su serie diaria (unos 7 minutos, porque
 la API de Marfeel permite 1 consulta por minuto para toda la cuenta).
