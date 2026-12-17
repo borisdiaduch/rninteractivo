@@ -199,7 +199,7 @@
   .login-error { color: var(--bad) !important; min-height: 18px; }
   .btn-primario { font: 600 14px var(--sans); color: #fff; background: var(--c-ink); border: 0; border-radius: 11px; height: 44px; cursor: pointer; }
   .btn-primario:hover { background: #000; } .btn-primario:disabled { opacity: .6; cursor: progress; }
-  .pill.salir { cursor: pointer; font: inherit; font-size: 12.5px; } .pill.salir:hover { background: var(--soft); color: var(--ink); }
+  .pill.salir { cursor: pointer; font: inherit; font-size: 12.5px; font-weight: 500; color: var(--ink); } .pill.salir:hover { background: var(--soft); border-color: var(--ink-4); }
 
   #tip { position: fixed; z-index: 30; pointer-events: none; background: var(--ink); color: #fff; font-size: 12.5px; line-height: 1.5; padding: 9px 12px; border-radius: 10px; box-shadow: 0 8px 28px rgba(18,20,24,.2); max-width: 260px; opacity: 0; transform: translateY(4px); transition: opacity .12s, transform .12s; }
   #tip.on { opacity: 1; transform: none; } #tip .m { color: #c9ced6; }
@@ -752,7 +752,8 @@
     function ok(D) {
       if (listo) return; listo = true; box.hidden = true; page.hidden = false; iniciar(D);
       var m = document.getElementById("meta"), s = document.createElement("button");
-      s.type = "button"; s.className = "pill salir"; s.textContent = "Salir";
+      s.type = "button"; s.className = "pill salir";
+      s.innerHTML = "<svg width='13' height='13' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9'/></svg>Cerrar sesión";
       s.onclick = function () { try { localStorage.removeItem(GUARDADO); sessionStorage.removeItem(GUARDADO); } catch (e) {} location.reload(); };
       m.appendChild(s);
     }
