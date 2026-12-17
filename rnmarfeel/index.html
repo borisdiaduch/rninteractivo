@@ -448,7 +448,8 @@
   // ---------- marco superior: páginas vistas por día ----------
   function renderDias() {
     var box = document.getElementById("ch-dias"); box.innerHTML = "";
-    var dias = fechasRango(0).map(function (f) { return DIAS_MAP[f] || { fecha: f, pv: 0, usuarios: 0, vacio: true }; });
+    // el gráfico muestra los últimos 30 días (o el período, si es más corto)
+    var dias = fechasRango(Math.min(N, 30)).map(function (f) { return DIAS_MAP[f] || { fecha: f, pv: 0, usuarios: 0, vacio: true }; });
     if (!D.dias.length) { box.innerHTML = "<div class='empty'>Todavía no hay datos. Ejecutá «Actualizar».</div>"; document.getElementById("dias-stats").innerHTML = ""; return; }
     var W = Math.max(320, box.clientWidth || 800), H = innerWidth <= 600 ? 170 : 220, L = 44, T = 10, B = 24;
     var max = Math.max.apply(null, dias.map(function (d) { return d.pv; }).concat([1]));
@@ -473,11 +474,11 @@
     var mejor = conDato.reduce(function (a, b) { return b.pv > a.pv ? b : a; }, conDato[0]);
     var prom = completos.length ? completos.reduce(function (s, d) { return s + d.pv; }, 0) / completos.length : null;
     var fm = fdate(mejor.fecha);
-    document.getElementById("dias-hint").textContent = "Últimos " + N + " días. Los fines de semana en celeste; el último día está en curso.";
+    document.getElementById("dias-hint").textContent = "Últimos " + Math.min(N, 30) + " días. Los fines de semana en celeste; el último día está en curso.";
     document.getElementById("dias-stats").innerHTML =
       "<div><dt>Páginas vistas</dt><dd>" + corto(D.pv_periodo != null ? D.pv_periodo : pvDias(fechasRango(0))) + "<small>" + N + " días</small></dd></div>" +
       "<div><dt>Usuarios únicos</dt><dd>" + corto(D.usuarios_periodo) + "<small>" + N + " días</small></dd></div>" +
-      "<div><dt>Promedio por día</dt><dd>" + corto(prom) + "<small>sin hoy</small></dd></div>" +
+      "<div><dt>Promedio por día</dt><dd>" + corto(prom) + "<small>" + Math.min(N, 30) + " días, sin hoy</small></dd></div>" +
       "<div><dt>Día con más</dt><dd>" + corto(mejor.pv) + "<small>" + DSEM[fm.getDay()] + " " + ddmm(fm) + "</small></dd></div>";
   }
 
@@ -516,15 +517,18 @@
   }
   function renderKpis() {
     var fs = fechasRango(rango), prev = fechasRango(rango, 1);
-    var pv = pvDias(fs), pvPrev = pvDias(prev);
+    var completo = rango === 0 || rango >= N, pv = completo && D.pv_periodo != null ? D.pv_periodo : pvDias(fs);
+    var pvPrev = completo ? null : pvDias(prev);
+    if (pvPrev != null && prev.some(function (f) { return !DIAS_MAP[f]; })) pvPrev = null;  // sin datos de todo el período anterior
     var ult14 = fechasRango(0).slice(-14).map(function (f) { return DIAS_MAP[f] ? DIAS_MAP[f].pv : 0; });
     var completos = fs.filter(function (f) { return f !== iso(HASTA); });
-    var prom = rango === 1 ? null : (pvDias(completos) || 0) / Math.max(1, completos.length);
+    var hoyPv = DIAS_MAP[iso(HASTA)] ? DIAS_MAP[iso(HASTA)].pv : 0;
+    var prom = rango === 1 ? null : completo ? (pv - hoyPv) / Math.max(1, N - 1) : (pvDias(completos) || 0) / Math.max(1, completos.length);
     var leidas = notasEnRango().filter(function (x) { return x.pv > 0 && !x.n.portada; });
     var autores = {}; leidas.forEach(function (x) { if (ACTIVOS[x.n.autor]) autores[x.n.autor] = 1; });
     var compar = rango === 1 ? "vs. ayer a la misma altura no disponible" : "vs. " + (rango === 2 ? "anteayer" : "período anterior");
     document.getElementById("kpis").innerHTML =
-      kpi("Páginas vistas", ICO.pv, COL.main, corto(pv), rango === 1 ? "<span>día en curso</span>" : chg(pv, pvPrev) + "<span>" + compar + "</span>", minibars(ult14, COL.main)) +
+      kpi("Páginas vistas", ICO.pv, COL.main, corto(pv), rango === 1 ? "<span>día en curso</span>" : (pvPrev != null ? chg(pv, pvPrev) + "<span>" + compar + "</span>" : "<span>" + nombreRango() + "</span>"), minibars(ult14, COL.main)) +
       kpi("Promedio por día", ICO.prom, COL.ink, rango === 1 ? "—" : corto(prom), "<span>" + (rango === 1 ? "elegí un período más largo" : "sin contar el día en curso") + "</span>") +
       kpi("Notas leídas", ICO.nota, "#00b894", fmt(leidas.length), "<span>sin contar portada y secciones</span>") +
       kpi("Autores", ICO.aut, "#f47230", fmt(Object.keys(autores).length), "<span>con notas leídas en " + nombreRango() + "</span>");

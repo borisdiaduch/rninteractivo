@@ -159,7 +159,9 @@ def descargar(cfg):
     r_act = filas(consultar(token, "autores activos (30 días)",
                             cuerpo([A], [NA], hoy - dt.timedelta(days=29), hoy, NA)), [A])
     nuevas_30 = {f.get(A): f.get(NA, 0) for f in r_act}
-    r_tot = filas(consultar(token, "totales por día", cuerpo([], [PV, UU], desde_prev, hoy, PV)), [])
+    # totales por día: 60 días como máximo (con rangos más largos Marfeel agrupa por semana)
+    desde_dias = hoy - dt.timedelta(days=min(2 * n, 60) - 1)
+    r_tot = filas(consultar(token, "totales por día", cuerpo([], [PV, UU], desde_dias, hoy, PV)), [])
     resp_med = consultar(token, "origen del tráfico", cuerpo([M], [PV, UU], desde, hoy, PV, 50))
     r_med = filas(resp_med, [M])
     # el "total" de cada métrica es el del período entero (usuarios sin duplicar)
