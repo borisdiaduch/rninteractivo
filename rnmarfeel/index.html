@@ -615,7 +615,7 @@
     document.getElementById("notas-hint").textContent = "Páginas vistas en " + nombreRango() + ". Tocá una nota para ver sus estadísticas.";
     document.getElementById("th-uu").textContent = "Usuarios " + N + " d";
     var tb = document.getElementById("tbody");
-    if (!lista.length) { tb.innerHTML = "<tr><td colspan='5' class='empty' style='text-align:center'>No hay notas que coincidan.</td></tr>"; document.getElementById("tfoot").innerHTML = ""; return; }
+    if (!lista.length) { tb.innerHTML = "<tr><td colspan='5' class='empty' style='text-align:center'>" + (t && t.length >= 3 && puedeArchivo() ? "No hay coincidencias entre las " + fmt(D.notas.length) + " notas más leídas." : "No hay notas que coincidan.") + "</td></tr>"; document.getElementById("tfoot").innerHTML = ""; listaActual = []; renderArchivo(t, s); return; }
     tb.innerHTML = lista.slice(0, mostrar).map(function (x, i) {
       var n = x.n, by = [n.autor || "Sin autor", n.seccion].filter(Boolean).map(esc).join(" · ");
       return "<tr class='fila' tabindex='0' data-i='" + i + "' aria-label='Ver estadísticas de " + esc(n.titulo || n.url) + "'><td class='pos l'>" + (i + 1) + "</td><td class='nota l'><div class='t'>" + esc(n.titulo || n.url) + "</div><div class='by'>" + by + "</div></td>" +
