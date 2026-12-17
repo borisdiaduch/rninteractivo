@@ -82,7 +82,7 @@
     <div><dt>Archivo</dt><dd class="mono" id="d-arch"></dd></div>
   </dl>
 
-  <button class="btn dl" id="dl" type="button" disabled>Descargar</button>
+  <button class="btn dl" id="dl" type="button" disabled>Descargar JPEG</button>
   <p class="alt" id="alt" hidden><a href="#" id="dlsvg">o en SVG (vectorial)</a></p>
 </main>
 <footer>RÍO NEGRO · Diagramación</footer>
@@ -92,7 +92,7 @@
 {
   const SITIO = "https://www.rionegro.com.ar";
   const BASE = "https://rionegro.com.ar/?p=";
-  const MOD = 24;        // px por módulo en el PNG (~300 ppp)
+  const MOD = 16;        // px por módulo en el JPEG (200 ppp ≈ 2 mm)
   const MARGEN = 2;      // módulos blancos alrededor
   const $ = id => document.getElementById(id);
   let actual = null;     // {id, mods, n}
@@ -135,7 +135,7 @@
     $("prev").innerHTML = svg(mods, n);
     $("d-tit").textContent = titulo || "—";
     $("d-url").textContent = url.replace("https://", "");
-    $("d-arch").textContent = "QR_" + id + ".png";
+    $("d-arch").textContent = "QR_" + id + ".jpg";
     $("datos").hidden = false;
     $("alt").hidden = false;
     $("dl").disabled = false;
@@ -152,40 +152,40 @@
       '<rect width="' + t + '" height="' + t + '" fill="#fff"/><path d="' + d + '" fill="#000"/></svg>';
   }
 
-  // PNG en escala de grises real (tipo 0, 8 bits) a 300 ppp
-  const crcT = (() => { const t = []; for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
-  function crc(b) { let c = 0xffffffff; for (const v of b) c = crcT[(c ^ v) & 255] ^ (c >>> 8); return (c ^ 0xffffffff) >>> 0; }
-  function chunk(tipo, data) {
-    const out = new Uint8Array(12 + data.length), dv = new DataView(out.buffer);
-    dv.setUint32(0, data.length);
-    for (let i = 0; i < 4; i++) out[4 + i] = tipo.charCodeAt(i);
-    out.set(data, 8);
-    dv.setUint32(8 + data.length, crc(out.subarray(4, 8 + data.length)));
-    return out;
-  }
-  async function zlib(raw) {
-    if (!window.CompressionStream) throw new Error("sin compresión");
-    const s = new Blob([raw]).stream().pipeThrough(new CompressionStream("deflate"));
-    return new Uint8Array(await new Response(s).arrayBuffer());
-  }
-  async function png(mods, n) {
-    const t = n + MARGEN * 2, lado = t * MOD;
-    const raw = new Uint8Array(lado * (lado + 1));
-    for (let py = 0; py < lado; py++) {
-      const fila = py * (lado + 1); raw[fila] = 0;
-      const my = Math.floor(py / MOD) - MARGEN;
-      for (let px = 0; px < lado; px++) {
-        const mx = Math.floor(px / MOD) - MARGEN;
-        const negro = my >= 0 && my < n && mx >= 0 && mx < n && mods[my][mx];
-        raw[fila + 1 + px] = negro ? 0 : 255;
-      }
+  // JPEG en escala de grises real (1 canal, JFIF 200 ppp). Cada módulo mide 16 px,
+  // así cada bloque de 8x8 es de un solo tono y se codifica sin pérdida (solo DC).
+  function jpeg(mods, n) {
+    const t = n + MARGEN * 2, lado = t * MOD, b = MOD / 8;
+    const out = [];
+    const w8 = v => out.push(v & 255), w16 = v => { w8(v >> 8); w8(v); };
+    const seg = (m, d) => { w8(0xFF); w8(m); w16(d.length + 2); d.forEach(w8); };
+    w8(0xFF); w8(0xD8);
+    seg(0xE0, [74, 70, 73, 70, 0, 1, 1, 1, 0, 200, 0, 200, 0, 0]);        // JFIF, 200 ppp
+    seg(0xDB, [0, ...new Array(64).fill(1)]);                             // cuantización 1 = sin pérdida
+    seg(0xC0, [8, lado >> 8, lado & 255, lado >> 8, lado & 255, 1, 1, 0x11, 0]); // 1 componente: gris
+    const dcBits = [0, 1, 5, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0];
+    seg(0xC4, [0x00, ...dcBits, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]);    // DC estándar
+    seg(0xC4, [0x10, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]); // AC: solo fin de bloque
+    seg(0xDA, [1, 1, 0x00, 0, 63, 0]);
+    // códigos de Huffman DC
+    const cod = []; let c = 0, k = 0;
+    for (let l = 1; l <= 16; l++) { for (let i = 0; i < dcBits[l - 1]; i++) cod[k++] = [c++, l]; c <<= 1; }
+    let acc = 0, nb = 0;
+    const bits = (v, l) => { for (let i = l - 1; i >= 0; i--) { acc = (acc << 1) | ((v >> i) & 1); if (++nb === 8) { out.push(acc); if (acc === 255) out.push(0); acc = 0; nb = 0; } } };
+    let prev = 0;
+    const bloques = lado / 8;
+    for (let by = 0; by < bloques; by++) for (let bx = 0; bx < bloques; bx++) {
+      const my = Math.floor(by / b) - MARGEN, mx = Math.floor(bx / b) - MARGEN;
+      const negro = my >= 0 && my < n && mx >= 0 && mx < n && mods[my][mx];
+      const dc = ((negro ? 0 : 255) - 128) * 8, diff = dc - prev; prev = dc;
+      const a = Math.abs(diff), cat = a ? 32 - Math.clz32(a) : 0;
+      bits(cod[cat][0], cod[cat][1]);
+      if (cat) bits(diff >= 0 ? diff : diff + (1 << cat) - 1, cat);
+      bits(0, 1); // fin de bloque
     }
-    const ihdr = new Uint8Array(13), dv = new DataView(ihdr.buffer);
-    dv.setUint32(0, lado); dv.setUint32(4, lado); ihdr[8] = 8; ihdr[9] = 0;
-    const phys = new Uint8Array(9), dp = new DataView(phys.buffer);
-    dp.setUint32(0, 11811); dp.setUint32(4, 11811); phys[8] = 1; // 300 ppp
-    const partes = [new Uint8Array([137, 80, 78, 71, 13, 10, 26, 10]), chunk("IHDR", ihdr), chunk("pHYs", phys), chunk("IDAT", await zlib(raw)), chunk("IEND", new Uint8Array())];
-    return new Blob(partes, { type: "image/png" });
+    if (nb) bits((1 << (8 - nb)) - 1, 8 - nb);
+    w8(0xFF); w8(0xD9);
+    return new Blob([new Uint8Array(out)], { type: "image/jpeg" });
   }
 
   function bajar(blob, nombre) {
@@ -220,10 +220,9 @@
     generar(v, "");
   });
 
-  $("dl").addEventListener("click", async () => {
+  $("dl").addEventListener("click", () => {
     if (!actual) return;
-    try { bajar(await png(actual.mods, actual.n), "QR_" + actual.id + ".png"); }
-    catch (e) { bajar(new Blob([svg(actual.mods, actual.n)], { type: "image/svg+xml" }), "QR_" + actual.id + ".svg"); }
+    bajar(jpeg(actual.mods, actual.n), "QR_" + actual.id + ".jpg");
   });
   $("dlsvg").addEventListener("click", e => {
     e.preventDefault();
