@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>QR de notas · RÍO NEGRO</title>
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #121418; --gris: #6b7280; --line: #e9ebef; --ground: #eef0f3; --soft: #f6f7f9;
+    --frame: #fff; --diag: #257de0; --bad: #c4383a; --bad-soft: #fdeaea; --good: #12873a;
+    --sans: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+  }
+  * { box-sizing: border-box; min-width: 0; }
+  html, body { margin: 0; }
+  body { background: var(--ground); color: var(--ink); font: 15px/1.5 var(--sans); -webkit-font-smoothing: antialiased; padding: 32px max(4vw, 16px); }
+  .frame { max-width: 560px; margin: 0 auto; background: var(--frame); border: 1px solid var(--line); border-radius: 22px; box-shadow: 0 1px 2px rgba(18,20,24,.04), 0 12px 40px rgba(18,20,24,.06); padding: 28px; }
+  h1 { font-size: 22px; line-height: 1.2; margin: 0 0 4px; letter-spacing: -.01em; }
+  .sub { color: var(--gris); margin: 0 0 22px; font-size: 14px; }
+  label { display: block; font-weight: 600; font-size: 13px; margin-bottom: 6px; }
+  .row { display: flex; gap: 8px; }
+  input { flex: 1; font: 16px var(--sans); color: var(--ink); background: var(--soft); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; outline: none; }
+  input:focus { border-color: var(--diag); background: #fff; box-shadow: 0 0 0 3px rgba(37,125,224,.15); }
+  button, .btn { font: 600 15px var(--sans); border: 0; border-radius: 12px; padding: 12px 18px; cursor: pointer; min-height: 46px; }
+  .sec { background: var(--ink); color: #fff; }
+  .sec:hover { background: #2c3038; }
+  button:focus-visible, a:focus-visible { outline: 3px solid rgba(37,125,224,.45); outline-offset: 2px; }
+  .msg { font-size: 13px; margin: 10px 0 0; min-height: 20px; color: var(--gris); }
+  .msg.err { color: var(--bad); }
+  .manual { margin-top: 12px; padding: 14px; background: var(--bad-soft); border-radius: 12px; font-size: 13px; }
+  .manual p { margin: 0 0 8px; }
+  .prev { margin-top: 18px; border: 1px solid var(--line); border-radius: 16px; background: var(--soft); display: grid; place-items: center; padding: 28px; aspect-ratio: 1.3; }
+  .prev svg { width: min(220px, 60vw); height: auto; display: block; background: #fff; }
+  .vacio { color: #a3a8b1; font-size: 14px; text-align: center; }
+  .datos { margin: 14px 0 0; display: grid; gap: 4px; font-size: 13px; }
+  .datos div { display: flex; gap: 10px; }
+  .datos dt { color: var(--gris); width: 62px; flex: none; }
+  .datos dd { margin: 0; overflow-wrap: anywhere; }
+  .datos .mono { font-family: var(--mono); font-size: 12.5px; }
+  .dl { margin-top: 18px; display: block; width: 100%; background: var(--diag); color: #fff; font-size: 16px; }
+  .dl:hover { background: #1d6cc6; }
+  .dl:disabled { background: var(--muted, #dfe2e7); color: #8a909a; cursor: default; }
+  .alt { text-align: center; margin-top: 10px; font-size: 13px; }
+  .alt a { color: var(--gris); }
+  .alt[hidden], [hidden] { display: none !important; }
+  footer { max-width: 560px; margin: 14px auto 0; color: var(--gris); font-size: 12px; text-align: center; }
+  @media (max-width: 480px) { .frame { padding: 20px; } .row { flex-direction: column; } }
+</style>
+</head>
+<body>
+<main class="frame">
+  <h1>QR de notas</h1>
+  <p class="sub">Pegá el link de la nota y bajá el código listo para la página.</p>
+
+  <form id="f" autocomplete="off">
+    <label for="link">Link de la nota</label>
+    <div class="row">
+      <input id="link" type="url" inputmode="url" placeholder="https://www.rionegro.com.ar/…" required>
+      <button class="sec" type="submit" id="go">Generar</button>
+    </div>
+  </form>
+  <p class="msg" id="msg"></p>
+
+  <div class="manual" id="manual" hidden>
+    <p>No pude leer el número de la nota desde el sitio. Si lo tenés (en WordPress figura en la URL de edición, <span class="mono">post=…</span>), pegalo acá:</p>
+    <div class="row">
+      <input id="idm" inputmode="numeric" pattern="[0-9]*" placeholder="Ej.: 4430389">
+      <button class="sec" type="button" id="usar">Usar</button>
+    </div>
+  </div>
+
+  <div class="prev" id="prev"><div class="vacio">Acá aparece el código</div></div>
+
+  <dl class="datos" id="datos" hidden>
+    <div><dt>Nota</dt><dd id="d-tit"></dd></div>
+    <div><dt>Abre</dt><dd class="mono" id="d-url"></dd></div>
+    <div><dt>Archivo</dt><dd class="mono" id="d-arch"></dd></div>
+  </dl>
+
+  <button class="btn dl" id="dl" type="button" disabled>Descargar</button>
+  <p class="alt" id="alt" hidden><a href="#" id="dlsvg">o en SVG (vectorial)</a></p>
+</main>
+<footer>RÍO NEGRO · Diagramación</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+<script>
+{
+  const SITIO = "https://www.rionegro.com.ar";
+  const BASE = "https://rionegro.com.ar/?p=";
+  const MOD = 24;        // px por módulo en el PNG (~300 ppp)
+  const MARGEN = 2;      // módulos blancos alrededor
+  const $ = id => document.getElementById(id);
+  let actual = null;     // {id, mods, n}
+
+  function msg(t, err) { $("msg").textContent = t; $("msg").className = "msg" + (err ? " err" : ""); }
+
+  // Saca ID directo (?p=123) o el slug del link
+  function leer(link) {
+    let u;
+    try { u = new URL(link.trim()); } catch (e) { return null; }
+    if (!/rionegro\.com\.ar$/i.test(u.hostname)) return { otro: true };
+    const p = u.searchParams.get("p") || u.searchParams.get("post");
+    if (p && /^\d+$/.test(p)) return { id: p };
+    const partes = u.pathname.split("/").filter(Boolean);
+    if (!partes.length) return null;
+    let slug = partes[partes.length - 1].replace(/\.html?$/, "");
+    slug = slug.replace(/-\d{7}$/, "");
+    return { slug };
+  }
+
+  async function buscarId(slug) {
+    const r = await fetch(SITIO + "/wp-json/wp/v2/posts?_fields=id,title&slug=" + encodeURIComponent(slug));
+    if (!r.ok) throw new Error("http " + r.status);
+    const j = await r.json();
+    if (!Array.isArray(j) || !j.length) return null;
+    const t = document.createElement("textarea");
+    t.innerHTML = (j[0].title && j[0].title.rendered) || "";
+    return { id: String(j[0].id), titulo: t.value };
+  }
+
+  function generar(id, titulo) {
+    const url = BASE + id;
+    const qr = qrcode(0, "M");
+    qr.addData(url, "Byte");
+    qr.make();
+    const n = qr.getModuleCount();
+    const mods = [];
+    for (let y = 0; y < n; y++) { const f = []; for (let x = 0; x < n; x++) f.push(qr.isDark(y, x)); mods.push(f); }
+    actual = { id, mods, n };
+    $("prev").innerHTML = svg(mods, n);
+    $("d-tit").textContent = titulo || "—";
+    $("d-url").textContent = url.replace("https://", "");
+    $("d-arch").textContent = "QR_" + id + ".png";
+    $("datos").hidden = false;
+    $("alt").hidden = false;
+    $("dl").disabled = false;
+    $("manual").hidden = true;
+    msg("Listo. " + n + " × " + n + " módulos.");
+  }
+
+  function svg(mods, n) {
+    const t = n + MARGEN * 2;
+    let d = "";
+    for (let y = 0; y < n; y++) for (let x = 0; x < n; x++)
+      if (mods[y][x]) d += "M" + (x + MARGEN) + " " + (y + MARGEN) + "h1v1h-1z";
+    return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + t + " " + t + '" shape-rendering="crispEdges">' +
+      '<rect width="' + t + '" height="' + t + '" fill="#fff"/><path d="' + d + '" fill="#000"/></svg>';
+  }
+
+  // PNG en escala de grises real (tipo 0, 8 bits) a 300 ppp
+  const crcT = (() => { const t = []; for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+  function crc(b) { let c = 0xffffffff; for (const v of b) c = crcT[(c ^ v) & 255] ^ (c >>> 8); return (c ^ 0xffffffff) >>> 0; }
+  function chunk(tipo, data) {
+    const out = new Uint8Array(12 + data.length), dv = new DataView(out.buffer);
+    dv.setUint32(0, data.length);
+    for (let i = 0; i < 4; i++) out[4 + i] = tipo.charCodeAt(i);
+    out.set(data, 8);
+    dv.setUint32(8 + data.length, crc(out.subarray(4, 8 + data.length)));
+    return out;
+  }
+  async function zlib(raw) {
+    if (!window.CompressionStream) throw new Error("sin compresión");
+    const s = new Blob([raw]).stream().pipeThrough(new CompressionStream("deflate"));
+    return new Uint8Array(await new Response(s).arrayBuffer());
+  }
+  async function png(mods, n) {
+    const t = n + MARGEN * 2, lado = t * MOD;
+    const raw = new Uint8Array(lado * (lado + 1));
+    for (let py = 0; py < lado; py++) {
+      const fila = py * (lado + 1); raw[fila] = 0;
+      const my = Math.floor(py / MOD) - MARGEN;
+      for (let px = 0; px < lado; px++) {
+        const mx = Math.floor(px / MOD) - MARGEN;
+        const negro = my >= 0 && my < n && mx >= 0 && mx < n && mods[my][mx];
+        raw[fila + 1 + px] = negro ? 0 : 255;
+      }
+    }
+    const ihdr = new Uint8Array(13), dv = new DataView(ihdr.buffer);
+    dv.setUint32(0, lado); dv.setUint32(4, lado); ihdr[8] = 8; ihdr[9] = 0;
+    const phys = new Uint8Array(9), dp = new DataView(phys.buffer);
+    dp.setUint32(0, 11811); dp.setUint32(4, 11811); phys[8] = 1; // 300 ppp
+    const partes = [new Uint8Array([137, 80, 78, 71, 13, 10, 26, 10]), chunk("IHDR", ihdr), chunk("pHYs", phys), chunk("IDAT", await zlib(raw)), chunk("IEND", new Uint8Array())];
+    return new Blob(partes, { type: "image/png" });
+  }
+
+  function bajar(blob, nombre) {
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob); a.download = nombre;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  }
+
+  $("f").addEventListener("submit", async e => {
+    e.preventDefault();
+    const d = leer($("link").value);
+    $("manual").hidden = true;
+    if (!d) return msg("Ese link no parece válido.", true);
+    if (d.otro) return msg("El link tiene que ser de rionegro.com.ar.", true);
+    if (d.id) return generar(d.id, "");
+    msg("Buscando la nota…");
+    $("go").disabled = true;
+    try {
+      const r = await buscarId(d.slug);
+      if (!r) { msg("No encontré esa nota en el sitio. Revisá el link.", true); $("manual").hidden = false; }
+      else generar(r.id, r.titulo);
+    } catch (err) {
+      msg("No pude consultar el sitio.", true);
+      $("manual").hidden = false;
+    } finally { $("go").disabled = false; }
+  });
+
+  $("usar").addEventListener("click", () => {
+    const v = $("idm").value.trim();
+    if (!/^\d{3,9}$/.test(v)) return msg("El número de la nota tiene que tener solo dígitos.", true);
+    generar(v, "");
+  });
+
+  $("dl").addEventListener("click", async () => {
+    if (!actual) return;
+    try { bajar(await png(actual.mods, actual.n), "QR_" + actual.id + ".png"); }
+    catch (e) { bajar(new Blob([svg(actual.mods, actual.n)], { type: "image/svg+xml" }), "QR_" + actual.id + ".svg"); }
+  });
+  $("dlsvg").addEventListener("click", e => {
+    e.preventDefault();
+    if (actual) bajar(new Blob([svg(actual.mods, actual.n)], { type: "image/svg+xml" }), "QR_" + actual.id + ".svg");
+  });
+}
+</script>
+</body>
+</html>
