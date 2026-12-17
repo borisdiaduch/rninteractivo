@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Rendimiento de notas — Diario RÍO NEGRO</title>
 <meta name="robots" content="noindex">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -91,15 +93,17 @@
 
   /* autores */
   .rank { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 4px; }
-  .rank button { all: unset; box-sizing: border-box; width: 100%; display: grid; grid-template-columns: 20px minmax(0, 1fr) auto; gap: 4px 10px; align-items: center; padding: 7px 8px; border-radius: 9px; cursor: pointer; }
+  .rank button { all: unset; box-sizing: border-box; width: 100%; display: grid; grid-template-columns: 20px minmax(0, 1fr) auto auto; gap: 4px 10px; align-items: center; padding: 7px 8px; border-radius: 9px; cursor: pointer; }
   .rank button:hover { background: var(--soft); }
   .rank button[aria-pressed="true"] { background: #eef5fd; box-shadow: inset 0 0 0 1px var(--c-main-soft); }
   .rank button:focus-visible { outline: 2px solid var(--c-main); }
   .rank .n { font: 500 11px var(--mono); color: var(--ink-4); }
   .rank .nom { font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .rank .v { font-variant-numeric: tabular-nums; font-weight: 600; text-align: right; }
-  .rank .v small { font-weight: 400; color: var(--ink-3); margin-left: 6px; }
-  .rank .trk { grid-column: 2 / 4; height: 6px; border-radius: 4px; background: var(--line-2); overflow: hidden; }
+  .rank .v small { font-weight: 400; color: var(--ink-3); margin-left: 4px; }
+  .rank .cnt { font-size: 11.5px; color: var(--ink-2); background: var(--soft); border: 1px solid var(--line); border-radius: 999px; padding: 1px 8px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .rank .v { min-width: 84px; }
+  .rank .trk { grid-column: 2 / 5; height: 6px; border-radius: 4px; background: var(--line-2); overflow: hidden; }
   .rank .trk i { display: block; height: 100%; border-radius: 4px; background: var(--c-main); transform-origin: 0 50%; }
 
   .rank-foot { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line-2); font-size: 12.5px; color: var(--ink-3); }
@@ -111,6 +115,11 @@
   .orig { list-style: none; margin: 16px 0 0; padding: 0; display: grid; gap: 0; }
   .orig li { display: flex; align-items: center; gap: 10px; padding: 9px 0; border-bottom: 1px solid var(--line-2); font-size: 13px; }
   .orig li:last-child { border-bottom: 0; }
+  .orig li[tabindex] { cursor: default; border-radius: 6px; }
+  .orig li[tabindex]:hover { background: var(--soft); }
+  .orig li[tabindex]:focus-visible { outline: 2px solid var(--c-main); }
+  .stack i { cursor: default; }
+  .orig .otros .nom { color: var(--ink-3); }
   .orig i { width: 8px; height: 8px; border-radius: 50%; flex: none; }
   .orig .nom { flex: 1; color: var(--ink-2); }
   .orig b { font-variant-numeric: tabular-nums; font-weight: 600; }
@@ -146,7 +155,7 @@
   td.num2 { color: var(--ink-2); white-space: nowrap; }
   td.spark { width: 110px; }
   .table-foot { display: flex; justify-content: center; align-items: center; gap: 12px; margin-top: 12px; font-size: 12.5px; color: var(--ink-3); }
-  .btn { font: 500 13px var(--sans); color: var(--ink); background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 8px 14px; cursor: pointer; box-shadow: 0 1px 2px rgba(18,20,24,.05); }
+  .btn { font: 500 13px var(--sans); color: var(--ink); background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 8px 14px; cursor: pointer; box-shadow: 0 1px 2px rgba(18,20,24,.05); white-space: nowrap; }
   .btn:hover { background: var(--soft); }
 
   /* ficha de una nota */
@@ -175,6 +184,22 @@
   @keyframes fadeIn { from { opacity: 0; } }
   @keyframes slideIn { from { transform: translateX(40px); opacity: 0; } }
   @media (max-width: 600px) { .det { width: 100%; padding: 16px; padding-top: max(16px, env(safe-area-inset-top, 0px)); } .det h3 { font-size: 19px; } .det-kpis dd small { display: block; margin: 2px 0 0; } .det-kpis div { padding: 10px 12px; } }
+
+  /* acceso con usuario y contraseña */
+  .login { min-height: 100vh; min-height: 100svh; display: grid; place-items: center; padding: 24px max(16px, env(safe-area-inset-left, 0px)); }
+  .login-card { width: min(380px, 100%); background: var(--frame); border: 1px solid var(--line); border-radius: var(--r-frame); box-shadow: 0 1px 2px rgba(18,20,24,.04), 0 12px 40px rgba(18,20,24,.06); padding: 28px 26px 26px; display: grid; gap: 14px; }
+  .login-card .ico { width: 40px; height: 40px; border-radius: 12px; background: var(--c-ink); }
+  .login-card .ico svg { width: 20px; height: 20px; }
+  .login-card h1 { font-size: 22px; letter-spacing: -0.02em; font-weight: 600; margin: 4px 0 0; }
+  .login-card p { margin: 0; color: var(--ink-3); font-size: 13.5px; }
+  .login-card label.campo { display: grid; gap: 6px; font-size: 13px; font-weight: 500; color: var(--ink-2); }
+  .login-card input[type=text], .login-card input[type=password] { font: 400 16px var(--sans); color: var(--ink); height: 44px; padding: 0 12px; border: 1px solid var(--line); border-radius: 11px; background: var(--soft); }
+  .login-card input:focus { outline: 2px solid var(--c-main); outline-offset: 0; background: var(--panel); }
+  .login-card .rec { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--ink-2); cursor: pointer; }
+  .login-error { color: var(--bad) !important; min-height: 18px; }
+  .btn-primario { font: 600 14px var(--sans); color: #fff; background: var(--c-ink); border: 0; border-radius: 11px; height: 44px; cursor: pointer; }
+  .btn-primario:hover { background: #000; } .btn-primario:disabled { opacity: .6; cursor: progress; }
+  .pill.salir { cursor: pointer; font: inherit; font-size: 12.5px; } .pill.salir:hover { background: var(--soft); color: var(--ink); }
 
   #tip { position: fixed; z-index: 30; pointer-events: none; background: var(--ink); color: #fff; font-size: 12.5px; line-height: 1.5; padding: 9px 12px; border-radius: 10px; box-shadow: 0 8px 28px rgba(18,20,24,.2); max-width: 260px; opacity: 0; transform: translateY(4px); transition: opacity .12s, transform .12s; }
   #tip.on { opacity: 1; transform: none; } #tip .m { color: #c9ced6; }
@@ -207,6 +232,8 @@
     td.pos { display: none; } th:first-child { display: none; }
     th:nth-child(2), td.nota { padding-left: 16px; }
     .rank .v small { display: none; }
+    .rank .v { min-width: 0; }
+    .rank .cnt { font-size: 11px; padding: 0 6px; }
     .th-largo { display: none; }
   }
   @keyframes growY { from { transform: scaleY(0); } }
@@ -217,6 +244,18 @@
 </style>
 </head>
 <body>
+<div class="login" id="login" hidden>
+  <form class="login-card" id="login-form">
+    <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><path d="M4 19V9M10 19V5M16 19v-7M22 19H2"/></svg></span>
+    <h1>Rendimiento de notas</h1>
+    <p>Ingresá con tu usuario para ver los datos.</p>
+    <label class="campo">Usuario<input type="text" name="usuario" id="login-usuario" autocomplete="username" autocapitalize="none" spellcheck="false" required></label>
+    <label class="campo">Contraseña<input type="password" name="clave" id="login-clave" autocomplete="current-password" required></label>
+    <label class="rec"><input type="checkbox" name="recordar" id="login-recordar"> Recordarme en este dispositivo</label>
+    <p class="login-error" id="login-error" role="alert"></p>
+    <button class="btn-primario" type="submit">Entrar</button>
+  </form>
+</div>
 <div class="page">
   <div class="demo" id="demo" hidden>Datos de ejemplo para ver el diseño. Ejecutá «Actualizar» para traer los datos reales de Marfeel.</div>
 
@@ -254,7 +293,7 @@
           <div class="card-head">
             <div>
               <h2 id="t-aut">Autores con más lecturas</h2>
-              <p class="hint">Tocá un nombre para ver solo sus notas.</p>
+              <p class="hint">Páginas vistas en el período elegido; al lado, las notas que publicó en los últimos 30 días. Tocá un nombre para ver solo sus notas.</p>
             </div>
           </div>
           <ol class="rank" id="rank"></ol>
@@ -266,6 +305,7 @@
           <p class="hint" id="orig-hint"></p>
           <div class="stack" id="stack"></div>
           <ul class="orig" id="orig"></ul>
+          <div class="rank-foot" id="orig-foot"></div>
         </section>
       </div>
 
@@ -280,7 +320,7 @@
           <label class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
             <input id="q" type="search" placeholder="Buscar por título, autor o enlace" aria-label="Buscar notas"></label>
           <select id="sec" aria-label="Sección"></select>
-          <label class="chk"><input type="checkbox" id="solo" checked> Solo notas con autor</label>
+          <label class="chk"><input type="checkbox" id="solo" checked> Ocultar portada y secciones</label>
           <span id="chip"></span>
         </div>
         <div class="tscroll">
@@ -312,13 +352,39 @@
 <script>
 (function () {
   "use strict";
-  var D = JSON.parse(document.getElementById("datos").textContent);
+  var CRUDO = JSON.parse(document.getElementById("datos").textContent);
+  var enc = new TextEncoder(), GUARDADO = "rnmarfeel-acceso";  // antes del return: pedirClave los usa
+  if (CRUDO.cifrado) { pedirClave(CRUDO); return; }
+  iniciar(CRUDO);
+
+  function iniciar(D) {
   var NS = "http://www.w3.org/2000/svg";
   var DSEM = ["dom", "lun", "mar", "mié", "jue", "vie", "sáb"];
   var DSEM_L = ["domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado"];
   var COL = { main: "#257de0", ink: "#22262d", muted: "#dfe2e7", ink3: "#868c97" };
   var MEDIOS = { search: ["Buscadores", "#257de0"], social: ["Redes sociales", "#f47230"], direct: ["Directo", "#22262d"],
-    internal: ["Navegación interna", "#00b894"], referral: ["Otros sitios", "#8b5cf6"], newsletter: ["Newsletter", "#e5a50a"] };
+    internal: ["Navegación interna", "#00b894"], referral: ["Otros sitios", "#8b5cf6"], newsletter: ["Newsletter", "#e5a50a"],
+    email: ["Email", "#e5a50a"], ai: ["Asistentes de IA", "#db2777"], push: ["Notificaciones push", "#c4383a"],
+    paid: ["Publicidad paga", "#6b7280"], gnews: ["Google News", "#12873a"], discover: ["Google Discover", "#0ea5e9"] };
+  // Canales: los 6 principales con nombre; el resto (códigos de campañas, valores sueltos) va a «Otros canales».
+  function itemsOrigen(o, tot, max) {
+    var out = [], otros = 0; max = max || 6;
+    o.forEach(function (x) {
+      var m = MEDIOS[x.medio];
+      if (m && out.length < max && x.pv / tot >= .002) out.push({ nom: m[0], col: m[1], pv: x.pv }); else otros += x.pv;
+    });
+    if (otros) out.push({ nom: "Otros canales", col: "#b4b9c2", pv: otros, otros: true });
+    return out;
+  }
+  // Marfeel marca con «Unknown» la portada, las portadas de sección y el recomendador: van como autor y sección «Portada».
+  function sinDato(v) { return v == null || /^(unknown|\(not set\)|)$/i.test(String(v).trim()); }
+  D.notas.forEach(function (n) { if (sinDato(n.autor)) { n.autor = "Portada"; n.portada = true; } if (sinDato(n.seccion)) n.seccion = "Portada"; });
+  // En el ranking solo van los autores que publicaron algo en el período (los que ya no escriben quedan afuera).
+  var hayNuevas = D.autores.some(function (a) { return a.notas_nuevas > 0; });
+  D.autores = D.autores.filter(function (a) { return !sinDato(a.autor) && (!hayNuevas || a.notas_nuevas > 0); });
+  var ACTIVOS = {}; D.autores.forEach(function (a) { ACTIVOS[a.autor] = a; });
+  function pctTxt(p) { p *= 100; return p < .1 ? "<0,1%" : p.toLocaleString("es-AR", { maximumFractionDigits: p < 10 ? 1 : 0 }) + "%"; }
+  function nombreCanal(m) { if (MEDIOS[m]) return MEDIOS[m][0]; if (sinDato(m)) return "Sin dato"; var t = String(m); try { t = decodeURIComponent(t); } catch (er) {} return t.replace(/[+_]/g, " "); }
   var EXTRA = ["#6b7280", "#b4b9c2", "#c4383a", "#12873a"];
   var N = D.dias_periodo || 30;
   var rango = 7, autorSel = null, orden = { k: "pv", dir: -1 }, mostrar = 25;
@@ -438,13 +504,13 @@
     var ult14 = fechasRango(0).slice(-14).map(function (f) { return DIAS_MAP[f] ? DIAS_MAP[f].pv : 0; });
     var completos = fs.filter(function (f) { return f !== iso(HASTA); });
     var prom = rango === 1 ? null : (pvDias(completos) || 0) / Math.max(1, completos.length);
-    var leidas = notasEnRango().filter(function (x) { return x.pv > 0 && x.n.autor; });
-    var autores = {}; leidas.forEach(function (x) { autores[x.n.autor] = 1; });
+    var leidas = notasEnRango().filter(function (x) { return x.pv > 0 && !x.n.portada; });
+    var autores = {}; leidas.forEach(function (x) { if (ACTIVOS[x.n.autor]) autores[x.n.autor] = 1; });
     var compar = rango === 1 ? "vs. ayer a la misma altura no disponible" : "vs. " + (rango === 2 ? "anteayer" : "período anterior");
     document.getElementById("kpis").innerHTML =
       kpi("Páginas vistas", ICO.pv, COL.main, corto(pv), rango === 1 ? "<span>día en curso</span>" : chg(pv, pvPrev) + "<span>" + compar + "</span>", minibars(ult14, COL.main)) +
       kpi("Promedio por día", ICO.prom, COL.ink, rango === 1 ? "—" : corto(prom), "<span>" + (rango === 1 ? "elegí un período más largo" : "sin contar el día en curso") + "</span>") +
-      kpi("Notas leídas", ICO.nota, "#00b894", fmt(leidas.length), "<span>con autor y al menos una vista</span>") +
+      kpi("Notas leídas", ICO.nota, "#00b894", fmt(leidas.length), "<span>sin contar portada y secciones</span>") +
       kpi("Autores", ICO.aut, "#f47230", fmt(Object.keys(autores).length), "<span>con notas leídas en " + nombreRango() + "</span>");
   }
 
@@ -467,7 +533,8 @@
     ol.innerHTML = visibles.map(function (x, i) {
       return "<li><button type='button' data-autor='" + esc(x.a.autor) + "' aria-pressed='" + (autorSel === x.a.autor) + "'>" +
         "<span class='n'>" + String(i + 1).padStart(2, "0") + "</span><span class='nom'>" + esc(x.a.autor) + "</span>" +
-        "<span class='v'>" + corto(x.pv) + "<small>" + fmt(x.a.notas_nuevas) + " notas nuevas</small></span>" +
+        "<span class='cnt' title='Notas publicadas en los últimos " + N + " días'>" + fmt(x.a.notas_nuevas) + (x.a.notas_nuevas === 1 ? " nota" : " notas") + "</span>" +
+        "<span class='v'>" + corto(x.pv) + "<small>vistas</small></span>" +
         "<span class='trk'><i style='width:" + (x.pv / max * 100) + "%'></i></span></button></li>";
     }).join("");
     ol.querySelectorAll("button").forEach(function (b) {
@@ -476,16 +543,27 @@
   }
 
   // ---------- origen ----------
+  var origenTodos = false;
   function renderOrigen() {
     var o = D.origen.filter(function (x) { return x.pv > 0; }).sort(function (a, b) { return b.pv - a.pv; });
     var tot = o.reduce(function (s, x) { return s + x.pv; }, 0), k = 0;
     document.getElementById("orig-hint").textContent = "Páginas vistas de los últimos " + N + " días según el canal de llegada.";
     if (!tot) { document.getElementById("orig").innerHTML = "<li class='empty'>Sin datos.</li>"; document.getElementById("stack").innerHTML = ""; return; }
-    var items = o.map(function (x) { var m = MEDIOS[x.medio] || [x.medio || "Sin dato", EXTRA[k++ % EXTRA.length]]; return { nom: m[0], col: m[1], pv: x.pv }; });
-    document.getElementById("stack").innerHTML = items.map(function (x) { return "<i style='width:" + (x.pv / tot * 100) + "%;background:" + x.col + "' title='" + esc(x.nom) + "'></i>"; }).join("");
-    document.getElementById("orig").innerHTML = items.map(function (x) {
-      return "<li><i style='background:" + x.col + "'></i><span class='nom'>" + esc(x.nom) + "</span><b>" + corto(x.pv) + "</b><span class='p'>" + Math.round(x.pv / tot * 100) + "%</span></li>";
+    var items = itemsOrigen(o, tot, 5), k2 = 0;
+    var todos = o.map(function (x) { var m = MEDIOS[x.medio]; return { nom: nombreCanal(x.medio), col: m ? m[1] : "#b4b9c2", pv: x.pv }; });
+    var lista = origenTodos ? todos : items;
+    var stack = document.getElementById("stack"), ul = document.getElementById("orig"), pie = document.getElementById("orig-foot");
+    stack.innerHTML = items.map(function (x) { return "<i style='width:" + (x.pv / tot * 100) + "%;background:" + x.col + "'></i>"; }).join("");
+    ul.innerHTML = lista.map(function (x) {
+      return "<li tabindex='0'" + (x.otros ? " class='otros'" : "") + "><i style='background:" + x.col + "'></i><span class='nom'>" + esc(x.nom) + "</span><b>" + corto(x.pv) + "</b><span class='p'>" + pctTxt(x.pv / tot) + "</span></li>";
     }).join("");
+    function tipCanal(x) { return "<b>" + esc(x.nom) + "</b><br>" + fmt(x.pv) + " páginas vistas<br><span class='m'>" + pctTxt(x.pv / tot) + " del total · " + N + " días</span>"; }
+    [].forEach.call(stack.children, function (nodo, i) { bindTip(nodo, tipCanal(items[i])); });
+    [].forEach.call(ul.children, function (nodo, i) { bindTip(nodo, tipCanal(lista[i])); });
+    var resto = todos.length - (items.length - (items[items.length - 1].otros ? 1 : 0));
+    pie.innerHTML = resto > 0 ? "<span>" + (origenTodos ? fmt(todos.length) + " canales" : "5 principales + " + fmt(resto) + " en «Otros»") + "</span><button class='btn' type='button' aria-expanded='" + origenTodos + "'>" + (origenTodos ? "Ver menos" : "Ver todos") + "</button>" : "";
+    var bo = pie.querySelector("button");
+    if (bo) bo.onclick = function () { origenTodos = !origenTodos; renderOrigen(); };
   }
 
   // ---------- notas ----------
@@ -509,7 +587,7 @@
     var t = sinAcentos(q.value.trim()), s = secSel.value;
     var lista = notasEnRango().filter(function (x) {
       var n = x.n;
-      if (solo.checked && !n.autor) return false;
+      if (solo.checked && n.portada && s !== "Portada") return false;
       if (autorSel && n.autor !== autorSel) return false;
       if (s && n.seccion !== s) return false;
       if (t && sinAcentos(n.titulo + " " + n.autor + " " + n.url).indexOf(t) < 0) return false;
@@ -549,7 +627,7 @@
   // ---------- ficha de una nota ----------
   var fondo = document.getElementById("det-fondo"), det = document.getElementById("det"), volverA = null, notaAbierta = null;
   function puesto(n) {
-    var fs = fechasRango(rango), orden = notasEnRango().filter(function (x) { return x.n.autor && x.pv > 0; }).sort(function (a, b) { return b.pv - a.pv; });
+    var fs = fechasRango(rango), orden = notasEnRango().filter(function (x) { return !x.n.portada && x.pv > 0; }).sort(function (a, b) { return b.pv - a.pv; });
     for (var i = 0; i < orden.length; i++) if (orden[i].n === n) return { i: i + 1, de: orden.length };
     return null;
   }
@@ -599,9 +677,9 @@
     var box = document.getElementById("det-orig");
     if (!tot) box.innerHTML = "<p class='vacio'>Sin datos de origen para esta nota (Marfeel solo informa los canales de las notas más leídas).</p>";
     else {
-      var items = o.map(function (x) { var m = MEDIOS[x.medio] || [x.medio || "Sin dato", EXTRA[k++ % EXTRA.length]]; return { nom: m[0], col: m[1], pv: x.pv }; });
+      var items = itemsOrigen(o, tot);
       box.innerHTML = "<div class='stack'>" + items.map(function (x) { return "<i style='width:" + (x.pv / tot * 100) + "%;background:" + x.col + "'></i>"; }).join("") + "</div>" +
-        "<ul class='orig'>" + items.map(function (x) { return "<li><i style='background:" + x.col + "'></i><span class='nom'>" + esc(x.nom) + "</span><b>" + fmt(x.pv) + "</b><span class='p'>" + Math.round(x.pv / tot * 100) + "%</span></li>"; }).join("") + "</ul>";
+        "<ul class='orig'>" + items.map(function (x) { return "<li><i style='background:" + x.col + "'></i><span class='nom'>" + esc(x.nom) + "</span><b>" + fmt(x.pv) + "</b><span class='p'>" + pctTxt(x.pv / tot) + "</span></li>"; }).join("") + "</ul>";
     }
     det.querySelector(".cerrar").onclick = cerrarNota;
     var va = det.querySelector(".ver-autor");
@@ -641,6 +719,61 @@
   document.body.classList.add("anim-on");
   renderMeta(); renderDias(); renderOrigen(); renderPeriodo();
   var tmr; addEventListener("resize", function () { clearTimeout(tmr); tmr = setTimeout(function () { document.body.classList.remove("anim-on"); renderDias(); }, 150); });
+  }
+
+  // ---------- acceso: los datos llegan cifrados (AES-GCM); cada usuario abre la clave con PBKDF2 de su contraseña ----------
+  function deB64(t) { var b = atob(t), u = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; }
+  function aB64(u) { var t = ""; for (var i = 0; i < u.length; i++) t += String.fromCharCode(u[i]); return btoa(t); }
+  function hex(buf) { return Array.prototype.map.call(new Uint8Array(buf), function (x) { return x.toString(16).padStart(2, "0"); }).join(""); }
+  function derivar(C, usuario, clave) {
+    var uid;
+    return crypto.subtle.digest("SHA-256", enc.encode("rnmarfeel:" + usuario.trim().toLowerCase()))
+      .then(function (h) { uid = hex(h); return crypto.subtle.digest("SHA-256", enc.encode("rnmarfeel-sal:" + uid)); })
+      .then(function (sal) {
+        return crypto.subtle.importKey("raw", enc.encode(clave), "PBKDF2", false, ["deriveBits"]).then(function (base) {
+          return crypto.subtle.deriveBits({ name: "PBKDF2", salt: new Uint8Array(sal).slice(0, 16), iterations: C.iter, hash: "SHA-256" }, base, 256);
+        });
+      })
+      .then(function (bits) { return { uid: uid, kek: new Uint8Array(bits) }; });
+  }
+  function abrir(C, uid, kekBytes) {
+    var u = C.usuarios.filter(function (x) { return x.id === uid; })[0];
+    if (!u) return Promise.reject(new Error("usuario"));
+    return crypto.subtle.importKey("raw", kekBytes, "AES-GCM", false, ["decrypt"])
+      .then(function (kek) { return crypto.subtle.decrypt({ name: "AES-GCM", iv: deB64(u.iv), additionalData: enc.encode(uid) }, kek, deB64(u.k)); })
+      .then(function (k) { return crypto.subtle.importKey("raw", k, "AES-GCM", false, ["decrypt"]); })
+      .then(function (k) { return crypto.subtle.decrypt({ name: "AES-GCM", iv: deB64(C.iv) }, k, deB64(C.ct)); })
+      .then(function (txt) { return JSON.parse(new TextDecoder().decode(txt)); });
+  }
+  function pedirClave(C) {
+    var page = document.querySelector(".page"), box = document.getElementById("login"), form = document.getElementById("login-form");
+    var err = document.getElementById("login-error"), btn = form.querySelector("button"), listo = false;
+    page.hidden = true; box.hidden = false;
+    function ok(D) {
+      if (listo) return; listo = true; box.hidden = true; page.hidden = false; iniciar(D);
+      var m = document.getElementById("meta"), s = document.createElement("button");
+      s.type = "button"; s.className = "pill salir"; s.textContent = "Salir";
+      s.onclick = function () { try { localStorage.removeItem(GUARDADO); sessionStorage.removeItem(GUARDADO); } catch (e) {} location.reload(); };
+      m.appendChild(s);
+    }
+    var g = null;
+    try { g = JSON.parse(localStorage.getItem(GUARDADO) || sessionStorage.getItem(GUARDADO) || "null"); } catch (e) {}
+    if (g) abrir(C, g.uid, deB64(g.kek)).then(ok, function () { try { localStorage.removeItem(GUARDADO); sessionStorage.removeItem(GUARDADO); } catch (e) {} });
+    if (!crypto || !crypto.subtle) { err.textContent = "Este navegador no permite abrir los datos. Probá con otro."; btn.disabled = true; return; }
+    document.getElementById("login-usuario").focus();
+    form.addEventListener("submit", function (ev) {
+      ev.preventDefault(); if (btn.disabled) return;
+      err.textContent = ""; btn.disabled = true; btn.textContent = "Verificando…";
+      var rec = document.getElementById("login-recordar").checked, acc;
+      derivar(C, document.getElementById("login-usuario").value, document.getElementById("login-clave").value)
+        .then(function (a) { acc = a; return abrir(C, a.uid, a.kek); })
+        .then(function (D) {
+          try { (rec ? localStorage : sessionStorage).setItem(GUARDADO, JSON.stringify({ uid: acc.uid, kek: aB64(acc.kek) })); } catch (e) {}
+          ok(D);
+        })
+        .catch(function () { err.textContent = "Usuario o contraseña incorrectos."; btn.disabled = false; btn.textContent = "Entrar"; document.getElementById("login-clave").select(); });
+    });
+  }
 })();
 </script>
 </body>

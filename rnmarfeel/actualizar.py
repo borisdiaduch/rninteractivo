@@ -243,12 +243,62 @@ def inyectar(datos):
     HTML.write_text(html, encoding="utf-8")
 
 
+ITERACIONES = 600_000
+VACIO = {"demo": False, "actualizado": None, "desde": None, "hasta": None, "dias_periodo": 30,
+         "dias": [], "notas": [], "autores": [], "origen": []}
+
+
+def leer_usuarios():
+    """Usuarios del tablero, una línea «usuario:contraseña» cada uno.
+    En GitHub Actions vienen del secreto MARFEEL_USUARIOS; en una computadora, de "usuarios" en config.json."""
+    texto = os.environ.get("MARFEEL_USUARIOS")
+    if texto is None and CONFIG.exists():
+        texto = "\n".join(json.loads(CONFIG.read_text(encoding="utf-8")).get("usuarios", []))
+    out = []
+    for linea in (texto or "").splitlines():
+        if ":" in linea and linea.split(":", 1)[0].strip():
+            u, c = linea.split(":", 1)
+            out.append((u.strip(), c.strip()))
+    return out
+
+
+def cifrar(datos, usuarios):
+    """AES-GCM con una clave al azar; esa clave se guarda una vez por usuario, cifrada con PBKDF2 de su contraseña.
+    En la página no queda ni la clave ni las contraseñas: solo texto cifrado."""
+    import base64
+    import hashlib
+    import secrets
+    from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+    b64 = lambda b: base64.b64encode(b).decode()
+    clave, iv = AESGCM.generate_key(bit_length=256), secrets.token_bytes(12)
+    texto = json.dumps(datos, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+    entradas = []
+    for u, c in usuarios:
+        uid = hashlib.sha256(("rnmarfeel:" + u.lower()).encode("utf-8")).hexdigest()
+        sal = hashlib.sha256(("rnmarfeel-sal:" + uid).encode("utf-8")).digest()[:16]
+        kek = hashlib.pbkdf2_hmac("sha256", c.encode("utf-8"), sal, ITERACIONES, 32)
+        ivu = secrets.token_bytes(12)
+        entradas.append({"id": uid, "iv": b64(ivu), "k": b64(AESGCM(kek).encrypt(ivu, clave, uid.encode("utf-8")))})
+    return {"cifrado": True, "iter": ITERACIONES, "usuarios": entradas,
+            "iv": b64(iv), "ct": b64(AESGCM(clave).encrypt(iv, texto, None))}
+
+
 def main():
     args = set(sys.argv[1:])
+    usuarios = leer_usuarios()
+    if os.environ.get("GITHUB_ACTIONS") and not usuarios:
+        # en la web pública nunca se publican datos sin cifrar
+        inyectar(VACIO)
+        log("::warning::Falta el secreto MARFEEL_USUARIOS: el tablero queda sin datos hasta cargarlo.")
+        return
     datos = demo() if "--demo" in args else descargar(cargar_config())
+    resumen = (f"Listo: {len(datos['notas'])} notas, {len(datos['autores'])} autores, "
+               f"del {datos['desde']} al {datos['hasta']}.")
+    if usuarios:
+        datos = cifrar(datos, usuarios)
+        resumen += f" Cifrado para {len(usuarios)} usuarios."
     inyectar(datos)
-    log(f"Listo: {len(datos['notas'])} notas, {len(datos['autores'])} autores, "
-        f"del {datos['desde']} al {datos['hasta']}.")
+    log(resumen)
     if "--sin-abrir" not in args:
         webbrowser.open(HTML.as_uri())
 

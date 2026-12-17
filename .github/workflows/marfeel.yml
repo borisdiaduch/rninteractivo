@@ -21,6 +21,7 @@ jobs:
       TZ: America/Argentina/Buenos_Aires
       MARFEEL_EMAIL: ${{ secrets.MARFEEL_EMAIL }}
       MARFEEL_PASSWORD: ${{ secrets.MARFEEL_PASSWORD }}
+      MARFEEL_USUARIOS: ${{ secrets.MARFEEL_USUARIOS }}
     steps:
       - name: Faltan los secretos
         if: env.MARFEEL_EMAIL == '' || env.MARFEEL_PASSWORD == ''
@@ -31,6 +32,9 @@ jobs:
         if: env.MARFEEL_EMAIL != '' && env.MARFEEL_PASSWORD != ''
         with:
           python-version: "3.12"
+      - name: Instalar cifrado
+        if: env.MARFEEL_EMAIL != '' && env.MARFEEL_PASSWORD != ''
+        run: pip install --quiet cryptography
       - name: Bajar datos de Marfeel
         if: env.MARFEEL_EMAIL != '' && env.MARFEEL_PASSWORD != ''
         run: python rnmarfeel/actualizar.py --sin-abrir

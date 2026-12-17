@@ -18,6 +18,12 @@ En el repo: Settings → Secrets and variables → Actions → New repository se
 - `MARFEEL_EMAIL`: el email del usuario de API de Marfeel
 - `MARFEEL_PASSWORD`: su contraseña
 
+- `MARFEEL_USUARIOS`: quiénes pueden ver el tablero, una línea `usuario:contraseña` por persona
+
+Los datos se publican cifrados: la página pide usuario y contraseña y los descifra en el navegador.
+Sin `MARFEEL_USUARIOS` no se publica ningún dato. Para sumar o quitar a alguien, editar ese secreto
+y correr la acción a mano; las contraseñas conviene que sean largas (12 caracteres o más) y no obvias.
+
 Hasta que estén cargados, la acción no hace nada y el tablero dice «Sin datos todavía».
 
 ## Qué pedirle a quien administra Marfeel en el diario
