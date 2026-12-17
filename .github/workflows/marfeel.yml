@@ -1,10 +1,18 @@
 name: Tablero Marfeel
 
+# Cada 15 minutos (00, 15, 30, 45). GitHub puede demorar unos minutos los horarios programados.
+# Una vez por día, en la primera corrida después de las 4 (hora argentina), también arma el archivo
+# con todas las notas del período para el buscador (tarda más: una consulta por cada 500 notas).
+# Los datos van cifrados a la rama «marfeel-datos» (un solo commit que se reemplaza): no engordan main.
 on:
   schedule:
-    # Cada hora entre las 7 y las 23 de Argentina (10 a 02 UTC).
-    - cron: "17 10-23,0-2 * * *"
-  workflow_dispatch: {}
+    - cron: "0,15,30,45 * * * *"
+  workflow_dispatch:
+    inputs:
+      archivo:
+        description: "Rearmar también el archivo de notas"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -16,35 +24,36 @@ concurrency:
 jobs:
   actualizar:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 75
     env:
       TZ: America/Argentina/Buenos_Aires
       MARFEEL_EMAIL: ${{ secrets.MARFEEL_EMAIL }}
       MARFEEL_PASSWORD: ${{ secrets.MARFEEL_PASSWORD }}
       MARFEEL_USUARIOS: ${{ secrets.MARFEEL_USUARIOS }}
     steps:
-      - name: Faltan los secretos
-        if: env.MARFEEL_EMAIL == '' || env.MARFEEL_PASSWORD == ''
-        run: echo "::notice::Cargá MARFEEL_EMAIL y MARFEEL_PASSWORD en Settings > Secrets and variables > Actions. No se actualiza."
       - uses: actions/checkout@v4
-        if: env.MARFEEL_EMAIL != '' && env.MARFEEL_PASSWORD != ''
       - uses: actions/setup-python@v5
-        if: env.MARFEEL_EMAIL != '' && env.MARFEEL_PASSWORD != ''
         with:
           python-version: "3.12"
-      - name: Instalar cifrado
-        if: env.MARFEEL_EMAIL != '' && env.MARFEEL_PASSWORD != ''
-        run: pip install --quiet cryptography
+      - run: pip install --quiet cryptography
       - name: Bajar datos de Marfeel
-        if: env.MARFEEL_EMAIL != '' && env.MARFEEL_PASSWORD != ''
-        run: python rnmarfeel/actualizar.py --sin-abrir
-      - name: Publicar
-        if: env.MARFEEL_EMAIL != '' && env.MARFEEL_PASSWORD != ''
+        run: python rnmarfeel/actualizar.py --modo rapido --salida salida
+      - name: Publicar en la rama de datos
+        env:
+          TOKEN: ${{ github.token }}
+        run: bash rnmarfeel/publicar-datos.sh salida
+      - name: Archivo de notas (una vez por día)
+        continue-on-error: true
         run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898699+github-actions[bot]@users.noreply.github.com"
-          git add rnmarfeel/index.html
-          git diff --cached --quiet && exit 0
-          git commit -m "Marfeel: datos actualizados $(date '+%d/%m %H:%M')"
-          for i in 1 2 3; do git pull --rebase origin main && git push origin HEAD:main && exit 0; sleep 10; done
-          exit 1
+          hoy=$(date +%F)
+          ultima=$(git fetch -q --depth=1 origin marfeel-datos 2>/dev/null && git show FETCH_HEAD:archivo.fecha 2>/dev/null || echo ninguna)
+          if [ "${{ inputs.archivo }}" = "true" ] || [ "$ultima" = "ninguna" ] || { [ "$ultima" != "$hoy" ] && [ "$(date +%H)" -ge 4 ]; }; then
+            python rnmarfeel/actualizar.py --modo archivo --salida salida-archivo && echo "$hoy" > salida-archivo/archivo.fecha
+          else
+            echo "Archivo ya armado hoy ($ultima)."
+          fi
+      - name: Publicar el archivo
+        if: hashFiles('salida-archivo/archivo.json') != ''
+        env:
+          TOKEN: ${{ github.token }}
+        run: bash rnmarfeel/publicar-datos.sh salida-archivo

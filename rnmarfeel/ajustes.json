@@ -1,7 +1,8 @@
 {
-  "dias": 30,
+  "dias": 90,
   "dimension_autor": "author",
   "dimension_seccion": "section",
   "dimension_medio": "mediumInternal",
-  "max_notas": 3000
+  "max_notas": 1000,
+  "max_archivo": 20000
 }

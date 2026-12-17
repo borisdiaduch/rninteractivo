@@ -6,10 +6,18 @@ https://borisdiaduch.github.io/rninteractivo/rnmarfeel/ y no aparece en buscador
 
 ## Cómo se actualiza
 
-GitHub Actions (`.github/workflows/marfeel.yml`) corre cada hora entre las 7 y las 23,
-baja los datos de Marfeel (unos 5 minutos: la API permite 1 consulta por minuto para toda
-la cuenta) y sube `rnmarfeel/index.html` a main. También se puede correr a mano desde la pestaña
-Actions → «Tablero Marfeel» → «Run workflow».
+GitHub Actions (`.github/workflows/marfeel.yml`) corre cada 15 minutos (00, 15, 30 y 45; GitHub
+puede demorar unos minutos los horarios programados) y trae los últimos 90 días: totales por día,
+autores, origen del tráfico y las 1000 notas más leídas con su serie diaria (unos 7 minutos, porque
+la API de Marfeel permite 1 consulta por minuto para toda la cuenta).
+
+Una vez por día, en la primera corrida después de las 4, también arma el **archivo**: todas las notas
+con lecturas en el período, solo con totales, para el buscador (una consulta por cada 500 notas).
+
+Los datos se publican **cifrados** en la rama `marfeel-datos` (un único commit que se reemplaza en
+cada corrida, para no engordar el repo) y la página los baja de ahí. En main no hay datos.
+Se puede correr a mano desde Actions → «Tablero Marfeel» → «Run workflow» (con la opción de
+rearmar el archivo).
 
 ## Puesta en marcha (una sola vez)
 

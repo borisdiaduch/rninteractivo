@@ -87,7 +87,7 @@ _ultima = [0.0]
 
 def consultar(token, nombre, body):
     """Una consulta a la API, respetando el límite de 1 por minuto y reintentando ante 429."""
-    for intento in range(4):
+    for intento in range(8):
         falta = ESPERA - (time.time() - _ultima[0])
         if falta > 0:
             log(f"  esperando {int(falta)} s por el límite de Marfeel…")
@@ -155,6 +155,10 @@ def descargar(cfg):
         if len(f_pag) < 500:
             break
     r_aut = filas(consultar(token, "autores", cuerpo([A], [PV, UU, NA], desde, hoy, PV)), [A])
+    # notas publicadas por cada autor en los últimos 30 días: quien no publicó nada en un mes no va al ranking
+    r_act = filas(consultar(token, "autores activos (30 días)",
+                            cuerpo([A], [NA], hoy - dt.timedelta(days=29), hoy, NA)), [A])
+    nuevas_30 = {f.get(A): f.get(NA, 0) for f in r_act}
     r_tot = filas(consultar(token, "totales por día", cuerpo([], [PV, UU], desde_prev, hoy, PV)), [])
     resp_med = consultar(token, "origen del tráfico", cuerpo([M], [PV, UU], desde, hoy, PV, 50))
     r_med = filas(resp_med, [M])
@@ -182,9 +186,29 @@ def descargar(cfg):
                    "serie": [f.get("serie_" + PV, {}).get(d) or 0 for d in fechas],
                    "origen": origen_nota.get(f.get("url"))} for f in r_notas],
         "autores": [{"autor": f.get(A), "pv": f.get(PV, 0), "usuarios": f.get(UU, 0),
-                     "notas_nuevas": f.get(NA, 0), "serie": f.get("serie_" + PV, {})} for f in r_aut],
+                     "notas_nuevas": nuevas_30.get(f.get(A), 0), "serie": f.get("serie_" + PV, {})} for f in r_aut],
         "origen": [{"medio": f.get(M), "pv": f.get(PV, 0), "usuarios": f.get(UU, 0)} for f in r_med],
     }
+
+
+def descargar_archivo(cfg):
+    """Todas las notas con lecturas en el período, solo con totales (sin series): para el buscador.
+    Es pesado (una consulta por cada 500 notas), por eso corre una vez por día."""
+    token = login(cfg)
+    n, hoy = int(cfg["dias"]), dt.date.today()
+    desde = hoy - dt.timedelta(days=n - 1)
+    A, S = cfg["dimension_autor"], cfg["dimension_seccion"]
+    PV, UU = "pageViewsTotal", "uniqueUsers"
+    dims, notas = ["url", "title", A, S], []
+    for pagina in range(max(1, int(cfg.get("max_archivo", 20000)) // 500)):
+        f_pag = filas(consultar(token, f"archivo (página {pagina + 1})",
+                                cuerpo(dims, [PV, UU], desde, hoy, PV, 500, pagina * 500)), dims)
+        notas += [[f.get("url"), f.get("title"), f.get(A), f.get(S), f.get(PV, 0), f.get(UU, 0)] for f in f_pag]
+        if len(f_pag) < 500:
+            break
+    return {"actualizado": dt.datetime.now().strftime("%Y-%m-%d %H:%M"), "desde": desde.isoformat(),
+            "hasta": hoy.isoformat(), "columnas": ["url", "titulo", "autor", "seccion", "pv", "usuarios"],
+            "notas": notas}
 
 
 def demo(n=30):
@@ -293,20 +317,32 @@ def cifrar(datos, usuarios):
 
 
 def main():
-    args = set(sys.argv[1:])
+    argv = sys.argv[1:]
+    args = set(argv)
+    modo = argv[argv.index("--modo") + 1] if "--modo" in argv else "rapido"
+    salida = pathlib.Path(argv[argv.index("--salida") + 1]) if "--salida" in argv else None
     usuarios = leer_usuarios()
-    if os.environ.get("GITHUB_ACTIONS") and not usuarios:
+    if (os.environ.get("GITHUB_ACTIONS") or salida) and not usuarios:
         # en la web pública nunca se publican datos sin cifrar
-        inyectar(VACIO)
-        log("::warning::Falta el secreto MARFEEL_USUARIOS: el tablero queda sin datos hasta cargarlo.")
+        log("::warning::Falta el secreto MARFEEL_USUARIOS: no se publican datos hasta cargarlo.")
         return
-    datos = demo() if "--demo" in args else descargar(cargar_config())
-    resumen = (f"Listo: {len(datos['notas'])} notas, {len(datos['autores'])} autores, "
-               f"del {datos['desde']} al {datos['hasta']}.")
+    if modo == "archivo":
+        datos = descargar_archivo(cargar_config())
+        resumen = f"Listo: archivo con {len(datos['notas'])} notas, del {datos['desde']} al {datos['hasta']}."
+    else:
+        datos = demo() if "--demo" in args else descargar(cargar_config())
+        resumen = (f"Listo: {len(datos['notas'])} notas, {len(datos['autores'])} autores, "
+                   f"del {datos['desde']} al {datos['hasta']}.")
     if usuarios:
         datos = cifrar(datos, usuarios)
         resumen += f" Cifrado para {len(usuarios)} usuarios."
-    inyectar(datos)
+    if salida:
+        # versión web: los datos (cifrados) van a un archivo aparte, no dentro de la página
+        salida.mkdir(parents=True, exist_ok=True)
+        (salida / ("archivo.json" if modo == "archivo" else "ultimo.json")).write_text(
+            json.dumps(datos, separators=(",", ":")), encoding="utf-8")
+    elif modo != "archivo":
+        inyectar(datos)
     log(resumen)
     if "--sin-abrir" not in args:
         webbrowser.open(HTML.as_uri())
