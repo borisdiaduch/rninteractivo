@@ -378,6 +378,8 @@
   }
   // Marfeel marca con «Unknown» la portada, las portadas de sección y el recomendador: van como autor y sección «Portada».
   function sinDato(v) { return v == null || /^(unknown|\(not set\)|)$/i.test(String(v).trim()); }
+  // las series diarias de cada nota llegan como lista alineada con D.fechas (más liviano): se pasan a {fecha: vistas}
+  if (D.fechas) D.notas.forEach(function (n) { if (Array.isArray(n.serie)) { var o = {}; n.serie.forEach(function (v, i) { if (v) o[D.fechas[i]] = v; }); n.serie = o; } });
   D.notas.forEach(function (n) { if (sinDato(n.autor)) { n.autor = "Portada"; n.portada = true; } if (sinDato(n.seccion)) n.seccion = "Portada"; });
   // En el ranking solo van los autores que publicaron algo en el período (los que ya no escriben quedan afuera).
   var hayNuevas = D.autores.some(function (a) { return a.notas_nuevas > 0; });

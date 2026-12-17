@@ -2,5 +2,6 @@
   "dias": 30,
   "dimension_autor": "author",
   "dimension_seccion": "section",
-  "dimension_medio": "mediumInternal"
+  "dimension_medio": "mediumInternal",
+  "max_notas": 3000
 }

@@ -107,11 +107,11 @@ def consultar(token, nombre, body):
     raise SystemExit(f"Marfeel siguió rechazando '{nombre}' por límite de consultas. Probá más tarde.")
 
 
-def cuerpo(dims, metricas, desde, hasta, orden, limite=500):
+def cuerpo(dims, metricas, desde, hasta, orden, limite=500, inicio=0):
     return {"dates": {"range": {"start": desde.isoformat(), "end": hasta.isoformat()}},
             "filters": [], "groupBy": dims, "metrics": metricas,
             "order": {"metric": orden, "sort": "DESC"},
-            "granularity": "daily", "limit": limite, "from": 0}
+            "granularity": "daily", "limit": limite, "from": inicio}
 
 
 def filas(resp, dims):
@@ -145,7 +145,15 @@ def descargar(cfg):
     PV, UU, NA = "pageViewsTotal", "uniqueUsers", "newArticles"
 
     d_notas = ["url", "title", A, S]
-    r_notas = filas(consultar(token, "notas", cuerpo(d_notas, [PV, UU], desde, hoy, PV)), d_notas)
+    # Marfeel devuelve hasta 500 filas por consulta: se piden páginas hasta cubrir todas las notas
+    # con lecturas en el período (o hasta "max_notas" de ajustes.json). Cada página es un minuto más.
+    r_notas, tope = [], int(cfg.get("max_notas", 3000))
+    for pagina in range(max(1, tope // 500)):
+        f_pag = filas(consultar(token, f"notas (página {pagina + 1})",
+                                cuerpo(d_notas, [PV, UU], desde, hoy, PV, 500, pagina * 500)), d_notas)
+        r_notas += f_pag
+        if len(f_pag) < 500:
+            break
     r_aut = filas(consultar(token, "autores", cuerpo([A], [PV, UU, NA], desde, hoy, PV)), [A])
     r_tot = filas(consultar(token, "totales por día", cuerpo([], [PV, UU], desde_prev, hoy, PV)), [])
     resp_med = consultar(token, "origen del tráfico", cuerpo([M], [PV, UU], desde, hoy, PV, 50))
@@ -159,18 +167,19 @@ def descargar(cfg):
         if f.get("url"):
             origen_nota.setdefault(f["url"], []).append({"medio": f.get(M), "pv": f.get(PV, 0)})
 
+    fechas = [(desde + dt.timedelta(days=i)).isoformat() for i in range(n)]
     serie_pv = r_tot[0].get("serie_" + PV, {}) if r_tot else {}
     serie_uu = r_tot[0].get("serie_" + UU, {}) if r_tot else {}
     return {
         "demo": False,
         "actualizado": dt.datetime.now().strftime("%Y-%m-%d %H:%M"),
-        "desde": desde.isoformat(), "hasta": hoy.isoformat(), "dias_periodo": n,
+        "desde": desde.isoformat(), "hasta": hoy.isoformat(), "dias_periodo": n, "fechas": fechas,
         "pv_periodo": totales.get(PV), "usuarios_periodo": totales.get(UU),
         "dias": [{"fecha": f, "pv": serie_pv.get(f, 0), "usuarios": serie_uu.get(f, 0)}
                  for f in sorted(serie_pv)],
         "notas": [{"url": f.get("url"), "titulo": f.get("title"), "autor": f.get(A),
                    "seccion": f.get(S), "pv": f.get(PV, 0), "usuarios": f.get(UU, 0),
-                   "serie": f.get("serie_" + PV, {}),
+                   "serie": [f.get("serie_" + PV, {}).get(d) or 0 for d in fechas],
                    "origen": origen_nota.get(f.get("url"))} for f in r_notas],
         "autores": [{"autor": f.get(A), "pv": f.get(PV, 0), "usuarios": f.get(UU, 0),
                      "notas_nuevas": f.get(NA, 0), "serie": f.get("serie_" + PV, {})} for f in r_aut],
