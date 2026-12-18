@@ -36,6 +36,8 @@
 
   .demo { max-width: 1180px; margin: 0 auto 14px; padding: 10px 14px; border-radius: 12px; background: var(--warn-soft); color: var(--warn); font-size: 13px; font-weight: 500; text-align: center; }
 
+  .cabecera { max-width: 1180px; margin: 0 auto 14px; }
+  .cabecera .meta { justify-content: space-between; width: 100%; }
   .topbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 20px; padding: 14px 22px; border-bottom: 1px solid var(--line); }
   .seg { display: inline-flex; padding: 3px; gap: 2px; background: var(--soft); border: 1px solid var(--line); border-radius: 11px; }
   .seg button { font: 500 13px var(--sans); color: var(--ink-2); background: transparent; border: 0; border-radius: 8px; padding: 7px 14px; cursor: pointer; transition: background .15s, color .15s, box-shadow .15s; }
@@ -246,6 +248,7 @@
     .topbar { padding: 12px 16px; gap: 10px; }
     .seg { display: flex; width: 100%; } .seg button { flex: 1; padding: 8px 0; }
     .meta { width: 100%; justify-content: space-between; }
+    .cabecera { margin: 0; padding: 12px 16px; padding-top: max(12px, env(safe-area-inset-top, 0px)); background: var(--frame); border-bottom: 1px solid var(--line); }
     .card { padding: 16px; border-radius: 16px; }
     .stats4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .stats4 > div { padding: 12px 0 0 14px; }
@@ -286,6 +289,7 @@
 </div>
 <div class="page">
   <div class="demo" id="demo" hidden>Datos de ejemplo para ver el diseño. Ejecutá «Actualizar» para traer los datos reales de Marfeel.</div>
+  <div class="cabecera"><div class="meta" id="meta"></div></div>
 
   <div class="frame">
     <div class="anual">
@@ -311,7 +315,6 @@
         <button type="button" data-rango="30" id="r-30">30 días</button>
         <button type="button" data-rango="0" id="r-todo">30 días</button>
       </div>
-      <div class="meta" id="meta"></div>
     </div>
 
     <div class="content">
