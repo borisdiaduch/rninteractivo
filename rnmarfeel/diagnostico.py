@@ -51,33 +51,62 @@ def hay_datos(resp):
     return "con datos" if resp and any((b.get("total") or 0) > 0 for b in resp) else "sin datos"
 
 
-print("== 1. Granularidad según el largo del período (pedida: daily)")
-for dias in (30, 90, 120):
-    r = q(f"granularidad {dias} días", [], ["pageViewsTotal"], hoy - dt.timedelta(days=dias - 1), hoy)
-    print(f"  {dias} días: {intervalos(r)}")
-r = q("granularidad horaria 2 días", [], ["pageViewsTotal"], ayer, hoy, gran="hourly")
-print(f"  2 días, hourly: {intervalos(r)}")
+import collections
 
-print("== 2. Antigüedad de los datos (un día suelto)")
-for dias_atras in (365, 730):
-    d = hoy - dt.timedelta(days=dias_atras)
-    r = q(f"antigüedad {dias_atras} días", [], ["pageViewsTotal"], d, d)
-    print(f"  hace {dias_atras} días ({d}): {hay_datos(r)}")
+# Respuestas no-JSON (filtro mal armado) se cuentan como rechazo, sin cortar el diagnóstico
+_post = a.post
+def post_seguro(path, body, token=None):
+    try:
+        return _post(path, body, token)
+    except ValueError:
+        raise SystemExit("HTTP 0 (respuesta vacía o no JSON)")
+a.post = post_seguro
 
-print("== 3. Fecha de publicación")
-r = q("publishDate como agrupación", ["publishDate"], ["newArticles"], ayer, ayer)
-if r:
-    vals = (r[0].get("actualData") or {}).get("values", [])
-    ej = vals[0]["items"][0]["value"] if vals and vals[0].get("items") else ""
-    print(f"  groupBy publishDate: {len(vals)} filas, formato del valor: «{re.sub(r'[0-9]', '9', str(ej))}»")
-r = q("autores con filtro publishDate", [A], ["newArticles"], ayer, ayer,
-      filtros=[{"filter": "publishDate", "op": "eq", "value": ayer.isoformat()}])
-if r:
-    vals = (r[0].get("actualData") or {}).get("values", [])
-    print(f"  autores filtrando publishDate = ayer: {len(vals)} filas, newArticles > 0: {any((v.get('total') or 0) > 0 for v in vals)}")
-r = q("notas con filtro publishDate", ["url"], ["pageViewsTotal"], ayer, hoy,
-      filtros=[{"filter": "publishDate", "op": "eq", "value": ayer.isoformat()}], limite=500)
-if r:
-    vals = (r[0].get("actualData") or {}).get("values", [])
-    print(f"  notas publicadas ayer (filtro publishDate): {len(vals)} filas")
+def filas_de(resp):
+    return (resp[0].get("actualData") or {}).get("values", []) if resp else []
+
+print("== A. Fecha de publicación por nota (groupBy url + publishDate, últimos 3 días)")
+r = q("url + publishDate", ["url", "publishDate"], ["pageViewsTotal"], hoy - dt.timedelta(days=2), hoy, limite=500)
+v = filas_de(r)
+urls = collections.Counter(x["items"][0]["value"] for x in v if x.get("items"))
+fechas = [x["items"][1]["value"] for x in v if len(x.get("items", [])) > 1]
+vacias = sum(1 for f in fechas if not f or str(f).lower() in ("unknown", "(not set)", "none"))
+print(f"  {len(v)} filas, urls repetidas: {sum(1 for c in urls.values() if c > 1)}, sin fecha: {vacias}, "
+      f"formatos: {sorted({re.sub(r'[0-9]', '9', str(f)) for f in fechas})[:4]}")
+
+print("== B. Filtro por fecha de publicación (distintos formatos)")
+for op, valor in (("gt", (hoy - dt.timedelta(days=3)).isoformat() + "T00:00:00"),
+                  ("gt", (hoy - dt.timedelta(days=3)).isoformat()),
+                  ("like", ayer.isoformat())):
+    r = q(f"filtro publishDate {op}", ["url"], ["pageViewsTotal"], hoy - dt.timedelta(days=2), hoy,
+          filtros=[{"filter": "publishDate", "op": op, "value": valor}], limite=500)
+    if r is not None:
+        print(f"  {op} «{re.sub(r'[0-9]', '9', valor)}»: {len(filas_de(r))} filas")
+
+print("== C. ¿newArticles por autor y día coincide con contar notas por fecha de publicación?")
+r1 = q("newArticles por autor (7 días)", [A], ["newArticles"], hoy - dt.timedelta(days=6), hoy, limite=500)
+serie = collections.Counter()
+for b in (r1 or []):
+    for p in (b.get("actualData") or {}).get("data", []):
+        for k, val in p.items():
+            if k != "label" and val:
+                serie[(k, str(p["label"])[:10])] += val
+claves = {x["key"]: x["items"][0]["value"] for x in filas_de(r1) if x.get("items")}
+conteo = collections.Counter()
+for pagina in range(6):
+    r2 = q(f"notas autor+fecha (pág. {pagina + 1})", ["url", A, "publishDate"], ["pageViewsTotal"],
+           hoy - dt.timedelta(days=6), hoy, limite=500)
+    if r2 is None:
+        break
+    body = filas_de(r2)
+    for x in body:
+        it = x.get("items", [])
+        if len(it) > 2 and str(it[2]["value"])[:10] >= (hoy - dt.timedelta(days=6)).isoformat():
+            conteo[(it[1]["value"], str(it[2]["value"])[:10])] += 1
+    break  # sin paginación en esta prueba: alcanza para comparar
+nuevas = collections.Counter({(claves.get(k, k), d): v for (k, d), v in serie.items()})
+pares = set(nuevas) | set(conteo)
+iguales = sum(1 for p in pares if nuevas.get(p, 0) == conteo.get(p, 0))
+print(f"  pares autor-día: {len(pares)}, coinciden: {iguales}, "
+      f"newArticles total vs notas contadas: {'mayor' if sum(nuevas.values()) > sum(conteo.values()) else 'menor o igual'}")
 print("Fin del diagnóstico.")
