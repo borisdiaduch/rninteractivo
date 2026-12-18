@@ -1,0 +1,27 @@
+name: Tablero Marfeel (diagnóstico de la API)
+
+# Solo a mano. Escribe en el registro datos de estructura, nunca cifras ni contenidos.
+on:
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+concurrency:
+  group: marfeel
+  cancel-in-progress: false
+
+jobs:
+  diagnostico:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      TZ: America/Argentina/Buenos_Aires
+      MARFEEL_EMAIL: ${{ secrets.MARFEEL_EMAIL }}
+      MARFEEL_PASSWORD: ${{ secrets.MARFEEL_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python rnmarfeel/diagnostico.py
