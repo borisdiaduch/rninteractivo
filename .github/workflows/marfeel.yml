@@ -13,6 +13,10 @@ on:
         description: "Rearmar también el archivo de notas"
         type: boolean
         default: false
+      dias_publicaciones:
+        description: "Días de notas publicadas a completar en esta corrida (además de hoy y ayer)"
+        type: number
+        default: 3
 
 permissions:
   contents: write
@@ -42,6 +46,17 @@ jobs:
         env:
           TOKEN: ${{ github.token }}
         run: bash rnmarfeel/publicar-datos.sh salida
+      - name: Notas publicadas por día
+        continue-on-error: true
+        run: |
+          mkdir -p previo
+          if git fetch -q --depth=1 origin marfeel-datos 2>/dev/null; then git show FETCH_HEAD:publicaciones.json > previo/publicaciones.json 2>/dev/null || rm -f previo/publicaciones.json; fi
+          python rnmarfeel/actualizar.py --modo publicaciones --salida salida-pub --previo previo/publicaciones.json --nuevos "${{ inputs.dias_publicaciones || 3 }}"
+      - name: Publicar las notas por día
+        if: hashFiles('salida-pub/publicaciones.json') != ''
+        env:
+          TOKEN: ${{ github.token }}
+        run: bash rnmarfeel/publicar-datos.sh salida-pub
       - name: Archivo de notas (una vez por día)
         continue-on-error: true
         run: |

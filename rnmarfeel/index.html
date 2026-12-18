@@ -93,10 +93,28 @@
 
   /* autores */
   .rank { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 4px; }
-  .rank button { all: unset; box-sizing: border-box; width: 100%; display: grid; grid-template-columns: 20px minmax(0, 1fr) auto auto; gap: 4px 10px; align-items: center; padding: 7px 8px; border-radius: 9px; cursor: pointer; }
-  .rank button:hover { background: var(--soft); }
-  .rank button[aria-pressed="true"] { background: #eef5fd; box-shadow: inset 0 0 0 1px var(--c-main-soft); }
-  .rank button:focus-visible { outline: 2px solid var(--c-main); }
+  .rank li { display: flex; align-items: center; gap: 4px; }
+  .rank .fila-aut { flex: 1 1 auto; min-width: 0; all: unset; box-sizing: border-box; width: 100%; display: grid; grid-template-columns: 20px minmax(0, 1fr) auto auto; gap: 4px 10px; align-items: center; padding: 7px 8px; border-radius: 9px; cursor: pointer; }
+  .rank .fila-aut:hover { background: var(--soft); }
+  .rank .fila-aut[aria-pressed="true"] { background: #eef5fd; box-shadow: inset 0 0 0 1px var(--c-main-soft); }
+  .rank .fila-aut:focus-visible { outline: 2px solid var(--c-main); }
+  .rank .fila-aut { flex: 1 1 auto; min-width: 0; }
+  .rank .perfil { flex: none; font: 500 12px var(--sans); color: var(--c-main); background: none; border: 1px solid transparent; border-radius: 8px; padding: 6px 8px; cursor: pointer; white-space: nowrap; }
+  .rank .perfil:hover { background: #eef5fd; border-color: var(--c-main-soft); }
+  .rank .perfil:focus-visible { outline: 2px solid var(--c-main); }
+  .pf-lista { list-style: none; margin: 10px 0 0; padding: 0; }
+  .pf-dia { font: 500 11px var(--mono); letter-spacing: .04em; text-transform: uppercase; color: var(--ink-3); padding: 12px 0 4px; border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; }
+  .pf-nota { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; gap: 2px 10px; align-items: baseline; padding: 8px 0; border-bottom: 1px solid var(--line-2); font-size: 13px; }
+  .pf-nota .h { font: 500 11.5px var(--mono); color: var(--ink-3); }
+  .pf-nota .t { font-weight: 500; overflow-wrap: anywhere; }
+  .pf-nota button.t { all: unset; font-weight: 500; cursor: pointer; overflow-wrap: anywhere; } .pf-nota button.t:hover { color: var(--ink-2); }
+  .pf-nota button.t:focus-visible { outline: 2px solid var(--c-main); }
+  .pf-nota a.t { text-decoration: none; } .pf-nota a.t:hover { color: var(--ink-2); }
+  .pf-nota .s { grid-column: 2; color: var(--ink-3); font-size: 12px; }
+  .pf-nota .pv { font-variant-numeric: tabular-nums; font-weight: 600; white-space: nowrap; }
+  .pf-filtro { display: inline-flex; align-items: center; gap: 6px; margin-top: 10px; font-size: 12.5px; color: var(--c-main); background: #eef5fd; border-radius: 999px; padding: 4px 6px 4px 10px; }
+  .pf-filtro button { all: unset; cursor: pointer; width: 18px; height: 18px; display: grid; place-items: center; border-radius: 50%; } .pf-filtro button:hover { background: var(--c-main-soft); }
+  .pf-temas { color: var(--ink-3); font-size: 13px; margin-top: 6px; }
   .rank .n { font: 500 11px var(--mono); color: var(--ink-4); }
   .rank .nom { font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .rank .v { font-variant-numeric: tabular-nums; font-weight: 600; text-align: right; }
@@ -304,7 +322,7 @@
           <div class="card-head">
             <div>
               <h2 id="t-aut">Autores con más lecturas</h2>
-              <p class="hint">Páginas vistas en el período elegido; al lado, las notas que publicó en los últimos 30 días. Tocá un nombre para ver solo sus notas.</p>
+              <p class="hint">Páginas vistas y notas publicadas en el período elegido. Tocá un nombre para filtrar la lista de notas, o «Ver perfil» para sus estadísticas.</p>
             </div>
           </div>
           <ol class="rank" id="rank"></ol>
@@ -551,13 +569,16 @@
       if (!autoresTodos) { var c = document.getElementById("t-aut").closest(".card"), r = c.getBoundingClientRect(); if (r.top < 0) c.scrollIntoView({ behavior: "smooth", block: "start" }); }
     };
     ol.innerHTML = visibles.map(function (x, i) {
-      return "<li><button type='button' data-autor='" + esc(x.a.autor) + "' aria-pressed='" + (autorSel === x.a.autor) + "'>" +
+      var np = notasPublicadas(x.a.autor, fs), cnt = np == null ? x.a.notas_nuevas : np;
+      return "<li><button class='fila-aut' type='button' data-autor='" + esc(x.a.autor) + "' aria-pressed='" + (autorSel === x.a.autor) + "'>" +
         "<span class='n'>" + String(i + 1).padStart(2, "0") + "</span><span class='nom'>" + esc(x.a.autor) + "</span>" +
-        "<span class='cnt' title='Notas publicadas en los últimos 30 días'>" + fmt(x.a.notas_nuevas) + (x.a.notas_nuevas === 1 ? " nota" : " notas") + "</span>" +
+        "<span class='cnt' title='" + (np == null ? "Notas publicadas en los últimos 30 días" : "Notas publicadas en " + nombreRango()) + "'>" + fmt(cnt) + (cnt === 1 ? " nota" : " notas") + "</span>" +
         "<span class='v'>" + corto(x.pv) + "<small>vistas</small></span>" +
-        "<span class='trk'><i style='width:" + (x.pv / max * 100) + "%'></i></span></button></li>";
+        "<span class='trk'><i style='width:" + (x.pv / max * 100) + "%'></i></span></button>" +
+        "<button class='perfil' type='button' data-autor='" + esc(x.a.autor) + "' aria-label='Ver perfil de " + esc(x.a.autor) + "'>Ver perfil</button></li>";
     }).join("");
-    ol.querySelectorAll("button").forEach(function (b) {
+    ol.querySelectorAll(".perfil").forEach(function (b) { b.addEventListener("click", function () { abrirPerfil(b.dataset.autor, b); }); });
+    ol.querySelectorAll(".fila-aut").forEach(function (b) {
       b.addEventListener("click", function () { autorSel = autorSel === b.dataset.autor ? null : b.dataset.autor; mostrar = 25; renderRank(); renderNotas(); if (autorSel) document.getElementById("notas-card").scrollIntoView({ behavior: "smooth", block: "start" }); });
     });
   }
@@ -696,7 +717,8 @@
     });
   }
   function abrirNota(n, desde) {
-    notaAbierta = n; volverA = desde || null;
+    if (!n) return;
+    notaAbierta = n; perfilAbierto = null; perfilDia = null; volverA = desde || null;
     var fs = fechasRango(rango), pv = sumSerie(n.serie, fs), pvTodo = sumSerie(n.serie, fechasRango(0));
     var dias = Object.keys(n.serie || {}).filter(function (f) { return n.serie[f] > 0; }).sort();
     var mejor = dias.reduce(function (a, f) { return !a || n.serie[f] > n.serie[a] ? f : a; }, null);
@@ -734,8 +756,101 @@
     if (va) va.onclick = function () { autorSel = n.autor; mostrar = 25; cerrarNota(); renderRank(); renderNotas(); document.getElementById("notas-card").scrollIntoView({ behavior: "smooth", block: "start" }); };
     det.scrollTop = 0; det.focus();
   }
+  // ---------- notas publicadas por día (fecha de publicación de Marfeel) y perfil del autor ----------
+  var PUBIDX = null, perfilAbierto = null, perfilDia = null;
+  function indexarPub(P) {
+    PUBIDX = {};
+    Object.keys(P.dias || {}).forEach(function (dia) {
+      P.dias[dia].forEach(function (r) {
+        var au = sinDato(r[2]) ? "Portada" : r[2];
+        var x = PUBIDX[au] || (PUBIDX[au] = {});
+        (x[dia] || (x[dia] = [])).push({ url: r[0], titulo: r[1], seccion: sinDato(r[3]) ? "Portada" : r[3], hora: r[4], dia: dia });
+      });
+    });
+  }
+  function notasPublicadas(autor, fechas) {
+    if (!PUBIDX) return null;
+    var x = PUBIDX[autor] || {}, t = 0;
+    fechas.forEach(function (f) { t += (x[f] || []).length; });
+    return t;
+  }
+  if (puedeArchivo()) cargarPublicaciones().then(function (P) {
+    if (!P) return; indexarPub(P); renderRank(); if (perfilAbierto) abrirPerfil(perfilAbierto, volverA);
+  });
+  function abrirPerfil(autor, desde) {
+    perfilAbierto = autor; notaAbierta = null; volverA = desde || volverA;
+    var a = ACTIVOS[autor] || D.autores.filter(function (x) { return x.autor === autor; })[0] || { serie: {} };
+    var fs = fechasRango(rango), ventana = fechasRango(rango === 0 || rango >= 30 ? rango : 30);
+    var pv = sumSerie(a.serie, fs), pubs = PUBIDX ? (PUBIDX[autor] || {}) : null;
+    var enRango = pubs ? fs.reduce(function (t, f) { return t + (pubs[f] || []).length; }, 0) : null;
+    var diasCon = pubs ? fs.filter(function (f) { return (pubs[f] || []).length; }).length : null;
+    var secs = {}; if (pubs) fs.forEach(function (f) { (pubs[f] || []).forEach(function (n) { secs[n.seccion] = (secs[n.seccion] || 0) + 1; }); });
+    var temas = Object.keys(secs).sort(function (x, y) { return secs[y] - secs[x]; }).slice(0, 3);
+    var porUrl = {}; D.notas.forEach(function (n) { porUrl[n.url] = n; });
+    var top = D.notas.filter(function (n) { return n.autor === autor; }).map(function (n) { return { n: n, pv: sumSerie(n.serie, fs) }; })
+      .filter(function (x) { return x.pv > 0; }).sort(function (x, y) { return y.pv - x.pv; })[0];
+    var h = "<div class='det-top'><span class='pos'>Perfil · " + nombreRango() + "</span>" +
+      "<button class='cerrar' type='button' aria-label='Cerrar'><svg width='14' height='14' viewBox='0 0 14 14' aria-hidden='true'><path d='M2 2l10 10M12 2 2 12' stroke='currentColor' stroke-width='1.8' stroke-linecap='round'/></svg></button></div>" +
+      "<div><h3 id='det-titulo'>" + esc(autor) + "</h3>" + (temas.length ? "<div class='pf-temas'>Publica sobre todo en " + temas.map(esc).join(", ") + "</div>" : "") + "</div>" +
+      "<dl class='det-kpis'>" +
+      "<div><dt>Notas publicadas</dt><dd>" + (enRango == null ? "…" : fmt(enRango)) + "<small>" + nombreRango() + "</small></dd></div>" +
+      "<div><dt>Días con notas</dt><dd>" + (diasCon == null ? "…" : fmt(diasCon)) + "<small>de " + fs.length + "</small></dd></div>" +
+      "<div><dt>Páginas vistas</dt><dd>" + corto(pv) + "<small>todas sus notas</small></dd></div>" +
+      "<div><dt>Promedio por nota publicada</dt><dd>" + (enRango ? corto(pv / enRango) : "—") + "<small>vistas</small></dd></div>" +
+      "</dl>" +
+      (top ? "<section class='card'><h2>Su nota más leída</h2><p class='hint'>" + fmt(top.pv) + " páginas vistas en " + nombreRango() + "</p><div class='pf-lista'><div class='pf-nota' style='grid-template-columns:minmax(0,1fr)'><button class='t' type='button' data-url='" + esc(top.n.url) + "'>" + esc(top.n.titulo || top.n.url) + "</button></div></div></section>" : "") +
+      "<section class='card'><h2>Notas publicadas por día</h2><p class='hint'>" + (pubs ? "Según la fecha de publicación de cada nota. Tocá un día para ver solo esas notas." : "Cargando las fechas de publicación…") + "</p><div class='chart chart-box' id='pf-chart'></div></section>" +
+      "<section class='card'><h2>Sus notas</h2><div id='pf-notas'></div></section>";
+    det.innerHTML = h;
+    fondo.hidden = false; document.body.style.overflow = "hidden";
+    det.querySelector(".cerrar").onclick = cerrarNota;
+    var bt = det.querySelector("button.t[data-url]"); if (bt) bt.onclick = function () { abrirNota(porUrl[bt.dataset.url], volverA); };
+    if (pubs) { graficoPub(document.getElementById("pf-chart"), pubs, ventana, fs); listaPub(document.getElementById("pf-notas"), pubs, fs, porUrl); }
+    else document.getElementById("pf-notas").innerHTML = "<p class='vacio'>" + (puedeArchivo() ? "Cargando…" : "Las fechas de publicación están solo en la versión publicada.") + "</p>";
+    det.scrollTop = 0; det.focus();
+  }
+  function graficoPub(box, pubs, ventana, fs) {
+    var W = Math.max(260, box.clientWidth || 480), H = 150, L = 26, T = 10, B = 22;
+    var vals = ventana.map(function (f) { return (pubs[f] || []).length; }), max = Math.max.apply(null, vals.concat([1]));
+    var tope = Math.max(2, Math.ceil(max / 2) * 2), paso = tope <= 6 ? 1 : tope <= 12 ? 2 : 5;
+    box.innerHTML = "";
+    var svg = el("svg", { viewBox: "0 0 " + W + " " + H, width: "100%", height: H, role: "img", "aria-label": "Notas publicadas por día" }, box);
+    for (var v = 0; v <= tope; v += paso) { var y = T + (H - T - B) * (1 - v / tope); el("line", { x1: L, x2: W, y1: y, y2: y, "class": v ? "grid-line" : "base-line" }, svg); el("text", { x: L - 6, y: y + 3.5, "text-anchor": "end" }, svg).textContent = v; }
+    var slot = (W - L) / ventana.length, bw = Math.max(2, Math.min(16, slot * .72)), g = el("g", { "class": "bars" }, svg), cada = slot < 14 ? 7 : slot < 26 ? 3 : 1;
+    ventana.forEach(function (f, i) {
+      var n = vals[i], hh = (H - T - B) * n / tope, x = L + i * slot + (slot - bw) / 2, fd = fdate(f), dentro = fs.indexOf(f) >= 0, sel = perfilDia === f;
+      var r = el("rect", { x: x, y: H - B - hh, width: bw, height: Math.max(hh, n ? 1 : 0), rx: Math.min(3, bw / 3), fill: sel ? COL.ink : dentro ? COL.main : "#b9d5f5", "class": "bar", tabindex: 0, style: "cursor:pointer" }, g);
+      var hit = el("rect", { x: L + i * slot, y: T, width: slot, height: H - T - B, fill: "transparent", style: "cursor:pointer" }, g);
+      [r, hit].forEach(function (nodo) {
+        bindTip(nodo, "<b>" + DSEM_L[fd.getDay()] + " " + ddmm(fd) + "</b><br>" + (n ? fmt(n) + (n === 1 ? " nota publicada" : " notas publicadas") : "Sin notas publicadas"));
+        nodo.addEventListener("click", function () { perfilDia = perfilDia === f ? null : f; abrirPerfil(perfilAbierto, volverA); });
+      });
+      r.addEventListener("keydown", function (ev) { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); perfilDia = perfilDia === f ? null : f; abrirPerfil(perfilAbierto, volverA); } });
+      if ((ventana.length - 1 - i) % cada === 0) el("text", { x: x + bw / 2, y: H - 6, "text-anchor": "middle" }, svg).textContent = ddmm(fd);
+    });
+  }
+  function listaPub(box, pubs, fs, porUrl) {
+    var dias = (perfilDia ? [perfilDia] : fs.slice()).filter(function (f) { return (pubs[f] || []).length; }).sort().reverse();
+    var h = perfilDia ? "<span class='pf-filtro'>Solo el " + ddmm(fdate(perfilDia)) + "<button type='button' aria-label='Ver todo el período'>✕</button></span>" : "";
+    if (!dias.length) { box.innerHTML = h + "<p class='vacio'>No publicó notas en " + (perfilDia ? "ese día" : nombreRango()) + ".</p>"; }
+    else {
+      h += "<ul class='pf-lista'>" + dias.map(function (f) {
+        var ns = pubs[f].slice().sort(function (x, y) { return String(y.hora).localeCompare(String(x.hora)); }), fd = fdate(f);
+        return "<li class='pf-dia'><span>" + DSEM_L[fd.getDay()] + " " + ddmm(fd) + "</span><span>" + ns.length + (ns.length === 1 ? " nota" : " notas") + "</span></li>" +
+          ns.map(function (n) {
+            var en = porUrl[n.url], pvn = en ? sumSerie(en.serie, fs) : null;
+            var tit = en ? "<button class='t' type='button' data-url='" + esc(n.url) + "'>" + esc(n.titulo || n.url) + "</button>" : "<a class='t' href='" + esc(n.url) + "' target='_blank' rel='noopener'>" + esc(n.titulo || n.url) + "</a>";
+            return "<li class='pf-nota'><span class='h'>" + esc(n.hora || "") + "</span>" + tit + "<span class='pv'>" + (pvn != null ? fmt(pvn) : "") + "</span><span class='s'>" + esc(n.seccion) + "</span></li>";
+          }).join("");
+      }).join("") + "</ul>";
+      box.innerHTML = h;
+    }
+    var bx = box.querySelector(".pf-filtro button"); if (bx) bx.onclick = function () { perfilDia = null; abrirPerfil(perfilAbierto, volverA); };
+    box.querySelectorAll("button.t[data-url]").forEach(function (b) { b.onclick = function () { abrirNota(porUrl[b.dataset.url], volverA); }; });
+  }
   function cerrarNota() {
     if (fondo.hidden) return;
+    perfilAbierto = null; perfilDia = null;
     fondo.hidden = true; document.body.style.overflow = ""; hideTip(); notaAbierta = null;
     if (volverA && document.body.contains(volverA)) volverA.focus();
   }
@@ -761,7 +876,7 @@
       renderPeriodo();
     });
   });
-  function renderPeriodo() { renderKpis(); renderRank(); renderNotas(); if (notaAbierta) abrirNota(notaAbierta, volverA); }
+  function renderPeriodo() { renderKpis(); renderRank(); renderNotas(); if (notaAbierta) abrirNota(notaAbierta, volverA); else if (perfilAbierto) { perfilDia = null; abrirPerfil(perfilAbierto, volverA); } }
 
   document.getElementById("demo").hidden = !D.demo;
   document.getElementById("pie").textContent = "Datos de Marfeel. Las páginas vistas de cada período se suman día por día; los usuarios únicos solo se informan para el período completo porque no se pueden sumar por día." + (D.desde ? " Período consultado: " + ddmm(fdate(D.desde)) + " al " + ddmm(fdate(D.hasta)) + "." : "");
@@ -804,6 +919,13 @@
   }
   function puedeArchivo() { return !!(CRUDO.remoto && ACCESO); }
   function estadoArchivo() { return ARCHIVO; }
+  var pubPromesa = null;
+  function cargarPublicaciones() {
+    if (!pubPromesa) pubPromesa = bajar("publicaciones.json")
+      .then(function (C3) { return abrir(C3, ACCESO.uid, ACCESO.kek); })
+      .then(null, function () { return null; });
+    return pubPromesa;
+  }
   function cargarArchivo() {
     if (!archivoPromesa) archivoPromesa = bajar("archivo.json")
       .then(function (C2) { return abrir(C2, ACCESO.uid, ACCESO.kek); })

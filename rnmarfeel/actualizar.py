@@ -213,6 +213,66 @@ def descargar_archivo(cfg):
             "notas": notas}
 
 
+def descargar_publicaciones(cfg, previo, nuevos):
+    """Notas publicadas por día (fecha de publicación que Marfeel toma del JSON-LD de cada nota).
+    Los días viejos no cambian: se conservan del archivo anterior y solo se piden hoy, ayer
+    y hasta «nuevos» días que falten. Una consulta por día (más páginas si hay más de 500 notas)."""
+    import collections
+    token = login(cfg)
+    n, hoy = int(cfg["dias"]), dt.date.today()
+    desde = hoy - dt.timedelta(days=n - 1)
+    A, S, PV = cfg["dimension_autor"], cfg["dimension_seccion"], "pageViewsTotal"
+    dims = ["url", "title", A, S, "publishDate"]
+    dias = {k: v for k, v in ((previo or {}).get("dias") or {}).items() if k >= desde.isoformat()}
+    faltan = [hoy - dt.timedelta(days=i) for i in range(2, n) if (hoy - dt.timedelta(days=i)).isoformat() not in dias]
+    pedir = [hoy, hoy - dt.timedelta(days=1)] + faltan[:max(0, nuevos)]
+    horas = collections.Counter()
+    for d in pedir:
+        notas, vistas = [], set()
+        for pagina in range(20):
+            body = cuerpo(dims, [PV], d, hoy, PV, 500, pagina * 500)
+            body["filters"] = [{"filter": "publishDate", "op": "like", "value": d.isoformat()}]
+            nombre = f"publicadas el {d:%d/%m}" + (f" (página {pagina + 1})" if pagina else "")
+            f_pag = filas(consultar(token, nombre, body), dims)
+            for f in f_pag:
+                pub = str(f.get("publishDate") or "")
+                if not pub.startswith(d.isoformat()) or f.get("url") in vistas:
+                    continue
+                vistas.add(f.get("url"))
+                horas[pub[11:13]] += 1
+                notas.append([f.get("url"), f.get("title"), f.get(A), f.get(S), pub[11:16]])
+            if len(f_pag) < 500:
+                break
+        dias[d.isoformat()] = notas
+    # solo cantidades por hora (sin contenidos): sirve para ver en qué huso horario viene la fecha
+    log("Notas por hora de publicación: " + " ".join(f"{h}h:{horas[h]}" for h in sorted(horas)))
+    return {"actualizado": dt.datetime.now().strftime("%Y-%m-%d %H:%M"), "desde": desde.isoformat(),
+            "hasta": hoy.isoformat(), "columnas": ["url", "titulo", "autor", "seccion", "hora"],
+            "dias": dict(sorted(dias.items())), "faltan": max(0, len(faltan) - max(0, nuevos))}
+
+
+def descifrar(C, usuarios):
+    """Abre un archivo publicado antes (con la contraseña de cualquiera de los usuarios)."""
+    import base64
+    import hashlib
+    from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+    d = base64.b64decode
+    por_id = {u["id"]: u for u in C.get("usuarios", [])}
+    for u, c in usuarios:
+        uid = hashlib.sha256(("rnmarfeel:" + u.lower()).encode("utf-8")).hexdigest()
+        e = por_id.get(uid)
+        if not e:
+            continue
+        sal = hashlib.sha256(("rnmarfeel-sal:" + uid).encode("utf-8")).digest()[:16]
+        kek = hashlib.pbkdf2_hmac("sha256", c.encode("utf-8"), sal, C["iter"], 32)
+        try:
+            clave = AESGCM(kek).decrypt(d(e["iv"]), d(e["k"]), uid.encode("utf-8"))
+            return json.loads(AESGCM(clave).decrypt(d(C["iv"]), d(C["ct"]), None))
+        except Exception:
+            continue
+    return None
+
+
 def demo(n=30):
     """Datos de EJEMPLO, claramente rotulados, para ver el diseño sin conectar Marfeel."""
     rnd = random.Random(7)
@@ -328,7 +388,16 @@ def main():
         # en la web pública nunca se publican datos sin cifrar
         log("::warning::Falta el secreto MARFEEL_USUARIOS: no se publican datos hasta cargarlo.")
         return
-    if modo == "archivo":
+    if modo == "publicaciones":
+        ruta_previa = pathlib.Path(argv[argv.index("--previo") + 1]) if "--previo" in argv else None
+        nuevos = int(argv[argv.index("--nuevos") + 1]) if "--nuevos" in argv else 3
+        previo = None
+        if ruta_previa and ruta_previa.exists() and ruta_previa.stat().st_size:
+            previo = descifrar(json.loads(ruta_previa.read_text(encoding="utf-8")), usuarios)
+        datos = descargar_publicaciones(cargar_config(), previo, nuevos)
+        total = sum(len(v) for v in datos["dias"].values())
+        resumen = f"Listo: notas publicadas de {len(datos['dias'])} días ({total} notas); faltan {datos['faltan']} días."
+    elif modo == "archivo":
         datos = descargar_archivo(cargar_config())
         resumen = f"Listo: archivo con {len(datos['notas'])} notas, del {datos['desde']} al {datos['hasta']}."
     else:
@@ -341,9 +410,10 @@ def main():
     if salida:
         # versión web: los datos (cifrados) van a un archivo aparte, no dentro de la página
         salida.mkdir(parents=True, exist_ok=True)
-        (salida / ("archivo.json" if modo == "archivo" else "ultimo.json")).write_text(
+        nombre = {"archivo": "archivo.json", "publicaciones": "publicaciones.json"}.get(modo, "ultimo.json")
+        (salida / nombre).write_text(
             json.dumps(datos, separators=(",", ":")), encoding="utf-8")
-    elif modo != "archivo":
+    elif modo == "rapido":
         inyectar(datos)
     log(resumen)
     if "--sin-abrir" not in args:
