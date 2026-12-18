@@ -4,5 +4,6 @@
   "dimension_seccion": "section",
   "dimension_medio": "mediumInternal",
   "max_notas": 1000,
-  "max_archivo": 20000
+  "max_archivo": 20000,
+  "dias_publicaciones": 30
 }

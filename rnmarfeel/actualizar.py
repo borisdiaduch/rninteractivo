@@ -219,7 +219,7 @@ def descargar_publicaciones(cfg, previo, nuevos):
     y hasta «nuevos» días que falten. Una consulta por día (más páginas si hay más de 500 notas)."""
     import collections
     token = login(cfg)
-    n, hoy = int(cfg["dias"]), dt.date.today()
+    n, hoy = int(cfg.get("dias_publicaciones", 30)), dt.date.today()
     desde = hoy - dt.timedelta(days=n - 1)
     A, S, PV = cfg["dimension_autor"], cfg["dimension_seccion"], "pageViewsTotal"
     dims = ["url", "title", A, S, "publishDate"]

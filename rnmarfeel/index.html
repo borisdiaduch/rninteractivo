@@ -572,7 +572,7 @@
       var np = notasPublicadas(x.a.autor, fs), cnt = np == null ? x.a.notas_nuevas : np;
       return "<li><button class='fila-aut' type='button' data-autor='" + esc(x.a.autor) + "' aria-pressed='" + (autorSel === x.a.autor) + "'>" +
         "<span class='n'>" + String(i + 1).padStart(2, "0") + "</span><span class='nom'>" + esc(x.a.autor) + "</span>" +
-        "<span class='cnt' title='" + (np == null ? "Notas publicadas en los últimos 30 días" : "Notas publicadas en " + nombreRango()) + "'>" + fmt(cnt) + (cnt === 1 ? " nota" : " notas") + "</span>" +
+        "<span class='cnt' title='" + (np == null ? "Notas publicadas en los últimos 30 días" : "Notas publicadas en " + nombrePub(fs)) + "'>" + fmt(cnt) + (cnt === 1 ? " nota" : " notas") + "</span>" +
         "<span class='v'>" + corto(x.pv) + "<small>vistas</small></span>" +
         "<span class='trk'><i style='width:" + (x.pv / max * 100) + "%'></i></span></button>" +
         "<button class='perfil' type='button' data-autor='" + esc(x.a.autor) + "' aria-label='Ver perfil de " + esc(x.a.autor) + "'>Ver perfil</button></li>";
@@ -757,9 +757,11 @@
     det.scrollTop = 0; det.focus();
   }
   // ---------- notas publicadas por día (fecha de publicación de Marfeel) y perfil del autor ----------
-  var PUBIDX = null, perfilAbierto = null, perfilDia = null;
+  var PUBIDX = null, PUBDESDE = "", perfilAbierto = null, perfilDia = null;
+  function enPub(fechas) { return fechas.filter(function (f) { return f >= PUBDESDE; }); }  // las fechas de publicación cubren los últimos 30 días
+  function nombrePub(fechas) { var n = enPub(fechas).length; return n < fechas.length ? "los últimos " + n + " días" : nombreRango(); }
   function indexarPub(P) {
-    PUBIDX = {};
+    PUBIDX = {}; PUBDESDE = P.desde || "";
     Object.keys(P.dias || {}).forEach(function (dia) {
       P.dias[dia].forEach(function (r) {
         var au = sinDato(r[2]) ? "Portada" : r[2];
@@ -771,7 +773,7 @@
   function notasPublicadas(autor, fechas) {
     if (!PUBIDX) return null;
     var x = PUBIDX[autor] || {}, t = 0;
-    fechas.forEach(function (f) { t += (x[f] || []).length; });
+    enPub(fechas).forEach(function (f) { t += (x[f] || []).length; });
     return t;
   }
   if (puedeArchivo()) cargarPublicaciones().then(function (P) {
@@ -780,11 +782,11 @@
   function abrirPerfil(autor, desde) {
     perfilAbierto = autor; notaAbierta = null; volverA = desde || volverA;
     var a = ACTIVOS[autor] || D.autores.filter(function (x) { return x.autor === autor; })[0] || { serie: {} };
-    var fs = fechasRango(rango), ventana = fechasRango(rango === 0 || rango >= 30 ? rango : 30);
+    var fs = fechasRango(rango), ventana = fechasRango(30), fp = enPub(fs);
     var pv = sumSerie(a.serie, fs), pubs = PUBIDX ? (PUBIDX[autor] || {}) : null;
-    var enRango = pubs ? fs.reduce(function (t, f) { return t + (pubs[f] || []).length; }, 0) : null;
-    var diasCon = pubs ? fs.filter(function (f) { return (pubs[f] || []).length; }).length : null;
-    var secs = {}; if (pubs) fs.forEach(function (f) { (pubs[f] || []).forEach(function (n) { secs[n.seccion] = (secs[n.seccion] || 0) + 1; }); });
+    var enRango = pubs ? fp.reduce(function (t, f) { return t + (pubs[f] || []).length; }, 0) : null;
+    var diasCon = pubs ? fp.filter(function (f) { return (pubs[f] || []).length; }).length : null;
+    var secs = {}; if (pubs) fp.forEach(function (f) { (pubs[f] || []).forEach(function (n) { secs[n.seccion] = (secs[n.seccion] || 0) + 1; }); });
     var temas = Object.keys(secs).sort(function (x, y) { return secs[y] - secs[x]; }).slice(0, 3);
     var porUrl = {}; D.notas.forEach(function (n) { porUrl[n.url] = n; });
     var top = D.notas.filter(function (n) { return n.autor === autor; }).map(function (n) { return { n: n, pv: sumSerie(n.serie, fs) }; })
@@ -793,19 +795,19 @@
       "<button class='cerrar' type='button' aria-label='Cerrar'><svg width='14' height='14' viewBox='0 0 14 14' aria-hidden='true'><path d='M2 2l10 10M12 2 2 12' stroke='currentColor' stroke-width='1.8' stroke-linecap='round'/></svg></button></div>" +
       "<div><h3 id='det-titulo'>" + esc(autor) + "</h3>" + (temas.length ? "<div class='pf-temas'>Publica sobre todo en " + temas.map(esc).join(", ") + "</div>" : "") + "</div>" +
       "<dl class='det-kpis'>" +
-      "<div><dt>Notas publicadas</dt><dd>" + (enRango == null ? "…" : fmt(enRango)) + "<small>" + nombreRango() + "</small></dd></div>" +
-      "<div><dt>Días con notas</dt><dd>" + (diasCon == null ? "…" : fmt(diasCon)) + "<small>de " + fs.length + "</small></dd></div>" +
+      "<div><dt>Notas publicadas</dt><dd>" + (enRango == null ? "…" : fmt(enRango)) + "<small>" + nombrePub(fs) + "</small></dd></div>" +
+      "<div><dt>Días con notas</dt><dd>" + (diasCon == null ? "…" : fmt(diasCon)) + "<small>de " + fp.length + "</small></dd></div>" +
       "<div><dt>Páginas vistas</dt><dd>" + corto(pv) + "<small>todas sus notas</small></dd></div>" +
-      "<div><dt>Promedio por nota publicada</dt><dd>" + (enRango ? corto(pv / enRango) : "—") + "<small>vistas</small></dd></div>" +
+      "<div><dt>Promedio por día con notas</dt><dd>" + (diasCon ? (enRango / diasCon).toLocaleString("es-AR", { maximumFractionDigits: 1 }) : "—") + "<small>notas</small></dd></div>" +
       "</dl>" +
       (top ? "<section class='card'><h2>Su nota más leída</h2><p class='hint'>" + fmt(top.pv) + " páginas vistas en " + nombreRango() + "</p><div class='pf-lista'><div class='pf-nota' style='grid-template-columns:minmax(0,1fr)'><button class='t' type='button' data-url='" + esc(top.n.url) + "'>" + esc(top.n.titulo || top.n.url) + "</button></div></div></section>" : "") +
-      "<section class='card'><h2>Notas publicadas por día</h2><p class='hint'>" + (pubs ? "Según la fecha de publicación de cada nota. Tocá un día para ver solo esas notas." : "Cargando las fechas de publicación…") + "</p><div class='chart chart-box' id='pf-chart'></div></section>" +
+      "<section class='card'><h2>Notas publicadas por día</h2><p class='hint'>" + (pubs ? "Últimos 30 días, según la fecha de publicación de cada nota. Tocá un día para ver solo esas notas." : "Cargando las fechas de publicación…") + "</p><div class='chart chart-box' id='pf-chart'></div></section>" +
       "<section class='card'><h2>Sus notas</h2><div id='pf-notas'></div></section>";
     det.innerHTML = h;
     fondo.hidden = false; document.body.style.overflow = "hidden";
     det.querySelector(".cerrar").onclick = cerrarNota;
     var bt = det.querySelector("button.t[data-url]"); if (bt) bt.onclick = function () { abrirNota(porUrl[bt.dataset.url], volverA); };
-    if (pubs) { graficoPub(document.getElementById("pf-chart"), pubs, ventana, fs); listaPub(document.getElementById("pf-notas"), pubs, fs, porUrl); }
+    if (pubs) { graficoPub(document.getElementById("pf-chart"), pubs, ventana, fp); listaPub(document.getElementById("pf-notas"), pubs, fp, porUrl); }
     else document.getElementById("pf-notas").innerHTML = "<p class='vacio'>" + (puedeArchivo() ? "Cargando…" : "Las fechas de publicación están solo en la versión publicada.") + "</p>";
     det.scrollTop = 0; det.focus();
   }
@@ -832,7 +834,7 @@
   function listaPub(box, pubs, fs, porUrl) {
     var dias = (perfilDia ? [perfilDia] : fs.slice()).filter(function (f) { return (pubs[f] || []).length; }).sort().reverse();
     var h = perfilDia ? "<span class='pf-filtro'>Solo el " + ddmm(fdate(perfilDia)) + "<button type='button' aria-label='Ver todo el período'>✕</button></span>" : "";
-    if (!dias.length) { box.innerHTML = h + "<p class='vacio'>No publicó notas en " + (perfilDia ? "ese día" : nombreRango()) + ".</p>"; }
+    if (!dias.length) { box.innerHTML = h + "<p class='vacio'>No publicó notas en " + (perfilDia ? "ese día" : nombrePub(fs)) + ".</p>"; }
     else {
       h += "<ul class='pf-lista'>" + dias.map(function (f) {
         var ns = pubs[f].slice().sort(function (x, y) { return String(y.hora).localeCompare(String(x.hora)); }), fd = fdate(f);
