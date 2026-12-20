@@ -4,7 +4,7 @@
 (function(){
 var CHART_ID = "telecabina-amancay";
 /* URL de la nota para compartir: completar con el link de WordPress cuando esté publicada */
-var NOTA_URL = "", NOTA_TITULO = "Así es la nueva telecabina Amancay";
+var NOTA_URL = "", NOTA_TITULO = "De cuatro a diez pasajeros por cabina, así será la nueva Amancay del cerro Catedral";
 var root = document.getElementById("rnTv");
 // Compatibilidad con el bloque de WordPress anterior a la migración a WebP.
 root.querySelectorAll('.am-fotos a, .am-fotos img, .am-galpon img, #mapSvg image').forEach(el => {
