@@ -64,12 +64,12 @@
   .rn-scroll-wrap::after{ bottom:0; background:linear-gradient(to top, var(--panel), rgba(255,255,255,0)); }
   .rn-scroll-wrap.can-up::before, .rn-scroll-wrap.can-down::after{ opacity:1; }
   /* Barra de desplazamiento propia: fina, gris y redondeada; se ve igual en todos los navegadores */
-  .rn-sbar{ position:absolute; z-index:2; top:6px; bottom:6px; right:3px; width:4px; border-radius:999px; background:#efede7; opacity:0; visibility:hidden;
-    transition:opacity .2s ease, width .15s ease, right .15s ease; cursor:pointer; }
-  .rn-sbar::before{ content:""; position:absolute; top:0; bottom:0; left:-6px; right:-3px; }   /* zona de toque más ancha */
+  .rn-sbar{ position:absolute; z-index:2; top:6px; bottom:6px; right:0; width:5px; border-radius:999px; background:#efede7; opacity:0; visibility:hidden;
+    transition:opacity .2s ease; cursor:pointer; }
+  .rn-sbar::before{ content:""; position:absolute; top:0; bottom:0; left:-6px; right:0; }   /* zona de toque más ancha */
   .rn-scroll-wrap.has-bar .rn-sbar{ opacity:1; visibility:visible; }
+  .rn-scroll-wrap.has-bar .rn-scroll{ padding-right:15px; }   /* carril propio: la barra no pisa las tarjetas */
   .rn-sbar-thumb{ position:absolute; left:0; right:0; top:0; min-height:28px; border-radius:999px; background:#bdb9b0; cursor:grab; touch-action:none; transition:background .15s ease; }
-  .rn-sbar:hover, .rn-sbar.is-drag{ width:6px; right:2px; }
   .rn-sbar:hover .rn-sbar-thumb, .rn-sbar.is-drag .rn-sbar-thumb{ background:#9a968c; }
   .rn-sbar.is-drag .rn-sbar-thumb{ cursor:grabbing; }
   /* En blanco y nulos: al final de la lista, con su ícono en lugar de la foto (como "Otros", blancos y nulos en Brasil) */
