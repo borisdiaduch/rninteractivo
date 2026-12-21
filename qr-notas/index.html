@@ -82,8 +82,8 @@
     <div><dt>Archivo</dt><dd class="mono" id="d-arch"></dd></div>
   </dl>
 
-  <button class="btn dl" id="dl" type="button" disabled>Descargar JPEG</button>
-  <p class="alt" id="alt" hidden><a href="#" id="dlsvg">o en SVG (vectorial)</a></p>
+  <button class="btn dl" id="dl" type="button" disabled>Descargar JPEG CMYK</button>
+  <p class="alt" id="alt" hidden><a href="#" id="dlpdf">PDF vectorial CMYK</a> · <a href="#" id="dlsvg">SVG (RGB)</a></p>
 </main>
 <footer>RÍO NEGRO · Diagramación</footer>
 
@@ -152,40 +152,70 @@
       '<rect width="' + t + '" height="' + t + '" fill="#fff"/><path d="' + d + '" fill="#000"/></svg>';
   }
 
-  // JPEG en escala de grises real (1 canal, JFIF 200 ppp). Cada módulo mide 16 px,
-  // así cada bloque de 8x8 es de un solo tono y se codifica sin pérdida (solo DC).
+  // JPEG CMYK de cuatro componentes, Adobe APP14 (transformación 0).
+  // Muestras invertidas al guardar: C/M/Y siempre 255; K vale 0 dentro de la tinta.
   function jpeg(mods, n) {
     const t = n + MARGEN * 2, lado = t * MOD, b = MOD / 8;
     const out = [];
     const w8 = v => out.push(v & 255), w16 = v => { w8(v >> 8); w8(v); };
     const seg = (m, d) => { w8(0xFF); w8(m); w16(d.length + 2); d.forEach(w8); };
     w8(0xFF); w8(0xD8);
-    seg(0xE0, [74, 70, 73, 70, 0, 1, 1, 1, 0, 200, 0, 200, 0, 0]);        // JFIF, 200 ppp
+    // Exif TIFF little endian: resolución X/Y 200 y unidad pulgadas.
+    seg(0xE1, [69,120,105,102,0,0, 73,73,42,0,8,0,0,0, 3,0,
+      26,1,5,0,1,0,0,0,50,0,0,0, 27,1,5,0,1,0,0,0,58,0,0,0,
+      40,1,3,0,1,0,0,0,2,0,0,0, 0,0,0,0, 200,0,0,0,1,0,0,0,200,0,0,0,1,0,0,0]);
+    seg(0xEE, [65,100,111,98,101,0,100,0,0,0,0,0]); // Adobe, CMYK (sin YCCK)
     seg(0xDB, [0, ...new Array(64).fill(1)]);                             // cuantización 1 = sin pérdida
-    seg(0xC0, [8, lado >> 8, lado & 255, lado >> 8, lado & 255, 1, 1, 0x11, 0]); // 1 componente: gris
+    seg(0xC0, [8, lado >> 8, lado & 255, lado >> 8, lado & 255, 4, 67,0x11,0, 77,0x11,0, 89,0x11,0, 75,0x11,0]);
     const dcBits = [0, 1, 5, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0];
     seg(0xC4, [0x00, ...dcBits, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]);    // DC estándar
     seg(0xC4, [0x10, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]); // AC: solo fin de bloque
-    seg(0xDA, [1, 1, 0x00, 0, 63, 0]);
+    seg(0xDA, [4, 67,0, 77,0, 89,0, 75,0, 0,63,0]);
     // códigos de Huffman DC
     const cod = []; let c = 0, k = 0;
     for (let l = 1; l <= 16; l++) { for (let i = 0; i < dcBits[l - 1]; i++) cod[k++] = [c++, l]; c <<= 1; }
     let acc = 0, nb = 0;
     const bits = (v, l) => { for (let i = l - 1; i >= 0; i--) { acc = (acc << 1) | ((v >> i) & 1); if (++nb === 8) { out.push(acc); if (acc === 255) out.push(0); acc = 0; nb = 0; } } };
-    let prev = 0;
+    const prev = [0,0,0,0];
     const bloques = lado / 8;
     for (let by = 0; by < bloques; by++) for (let bx = 0; bx < bloques; bx++) {
       const my = Math.floor(by / b) - MARGEN, mx = Math.floor(bx / b) - MARGEN;
       const negro = my >= 0 && my < n && mx >= 0 && mx < n && mods[my][mx];
-      const dc = ((negro ? 0 : 255) - 128) * 8, diff = dc - prev; prev = dc;
-      const a = Math.abs(diff), cat = a ? 32 - Math.clz32(a) : 0;
-      bits(cod[cat][0], cod[cat][1]);
-      if (cat) bits(diff >= 0 ? diff : diff + (1 << cat) - 1, cat);
-      bits(0, 1); // fin de bloque
+      for (let canal = 0; canal < 4; canal++) {
+        const dc = ((negro && canal === 3 ? 0 : 255) - 128) * 8;
+        const diff = dc - prev[canal]; prev[canal] = dc;
+        const a = Math.abs(diff), cat = a ? 32 - Math.clz32(a) : 0;
+        bits(cod[cat][0], cod[cat][1]);
+        if (cat) bits(diff >= 0 ? diff : diff + (1 << cat) - 1, cat);
+        bits(0, 1); // fin de bloque
+      }
     }
     if (nb) bits((1 << (8 - nb)) - 1, 8 - nb);
     w8(0xFF); w8(0xD9);
     return new Blob([new Uint8Array(out)], { type: "image/jpeg" });
+  }
+
+  // PDF vectorial en DeviceCMYK. Fondo sin tinta; módulos en K:100.
+  function pdf(mods, n) {
+    const t = n + 2 * MARGEN, m = (MOD * 72 / 200).toFixed(2);
+    const lado = (t * Number(m)).toFixed(2);
+    let dibujo = "q\n" + m + " 0 0 " + m + " 0 0 cm\n0 0 0 0 k\n0 0 " + t + " " + t + " re f\n0 0 0 1 k\n";
+    for (let y = 0; y < n; y++) for (let x = 0; x < n; x++)
+      if (mods[y][x]) dibujo += (x + MARGEN) + " " + (t - 1 - y - MARGEN) + " 1 1 re\n";
+    dibujo += "f\nQ\n";
+    const objetos = [
+      "<< /Type /Catalog /Pages 2 0 R >>",
+      "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
+      "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 " + lado + " " + lado + "] /Resources << >> /Contents 4 0 R >>",
+      "<< /Length " + dibujo.length + " >>\nstream\n" + dibujo + "endstream"
+    ];
+    let archivo = "%PDF-1.4\n";
+    const offsets = [];
+    objetos.forEach((obj, i) => { offsets.push(archivo.length); archivo += (i + 1) + " 0 obj\n" + obj + "\nendobj\n"; });
+    const xref = archivo.length;
+    archivo += "xref\n0 5\n0000000000 65535 f \n" + offsets.map(o => String(o).padStart(10, "0") + " 00000 n \n").join("");
+    archivo += "trailer\n<< /Size 5 /Root 1 0 R >>\nstartxref\n" + xref + "\n%%EOF\n";
+    return new Blob([archivo], { type: "application/pdf" });
   }
 
   function bajar(blob, nombre) {
@@ -223,6 +253,10 @@
   $("dl").addEventListener("click", () => {
     if (!actual) return;
     bajar(jpeg(actual.mods, actual.n), "QR_" + actual.id + ".jpg");
+  });
+  $("dlpdf").addEventListener("click", e => {
+    e.preventDefault();
+    if (actual) bajar(pdf(actual.mods, actual.n), "QR_" + actual.id + ".pdf");
   });
   $("dlsvg").addEventListener("click", e => {
     e.preventDefault();
