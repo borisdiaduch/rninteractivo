@@ -406,3 +406,29 @@ html:has(#rnTv .am-visor[open]) {overflow:hidden}
   text-underline-offset:.14em;
 }
 #rnTv.rn-tv .cuerpo p a.rn-nota-link:focus-visible {outline:2px solid currentColor;outline-offset:3px}
+
+  /* ---------- encabezado de la nota (mismo que Tren del Valle): sección, título, bajada y doble firma con foto ---------- */
+  #rnTv .enc { width:100%; padding:0 24px; background:#fff; }
+  #rnTv .enc-in { --enc-w:1200px; max-width:var(--enc-w); margin:0 auto; padding:20px 0 40px; text-align:center; border-bottom:1px solid var(--black); display:flex; flex-direction:column; align-items:center; }
+  #rnTv .enc-sec { display:inline-block; padding:4px 6px 4px; border:2px solid #000; border-radius:7px; color:#000; font-size:12px; line-height:1.2; font-weight:700; letter-spacing:.09em; text-transform:uppercase; }
+  #rnTv .enc h1 { margin:22px 0 0; font-family:var(--serif); font-size:50px; line-height:1.08; font-weight:700; color:var(--black); letter-spacing:-.005em; text-wrap:balance; max-width:740px; }
+  #rnTv .enc .enc-baj { margin:16px 0 28px; max-width:740px; font-family:var(--serif); font-size:clamp(18px, 1.7vw, 21px); line-height:1.4; font-weight:400; color:#3d3b35; text-wrap:balance; }
+  #rnTv .enc + .nota { padding-top:48px; }
+  #rnTv .enc-firmas { display:flex; align-items:center; justify-content:center; gap:14px; flex-wrap:wrap; }
+  #rnTv .enc-fotos { display:flex; flex:none; }
+  #rnTv .enc-fotos img { width:48px; height:48px; border-radius:50%; border:2px solid #fff; background:#e3e1da; object-fit:cover; display:block; box-shadow:0 0 0 1px var(--muted); }
+  #rnTv .enc-fotos > :nth-child(2) { margin-left:-12px; }
+  #rnTv .enc-fotos a { display:block; border-radius:50%; }
+  #rnTv .enc-quien a { text-decoration:none; }
+  #rnTv .enc-quien a:hover b { text-decoration:underline; text-underline-offset:2px; }
+  #rnTv .enc-quien { text-align:left; font-size:15px; line-height:1.35; color:var(--black); }
+  #rnTv .enc-quien b { font-weight:700; color:var(--black); }
+  #rnTv .enc-fecha { display:block; margin-top:2px; font-size:14px; color:var(--muted); }
+  @media (max-width:760px){
+    #rnTv .enc { padding:0 18px; }
+    #rnTv .enc-in { padding:12px 0 28px; }
+    #rnTv .enc h1 { font-size:32px; }
+    #rnTv .enc + .nota { padding-top:34px; }
+    #rnTv .enc-fotos img { width:42px; height:42px; }
+    #rnTv .enc-quien { font-size:14px; }
+  }
