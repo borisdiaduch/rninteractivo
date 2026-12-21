@@ -83,7 +83,7 @@
   </dl>
 
   <button class="btn dl" id="dl" type="button" disabled>Descargar JPEG CMYK</button>
-  <p class="alt" id="alt" hidden><a href="#" id="dlpdf">PDF vectorial CMYK</a> · <a href="#" id="dlsvg">SVG (RGB)</a></p>
+  <p class="alt" id="alt" hidden><a href="#" id="dlpdf">PDF vectorial CMYK</a></p>
 </main>
 <footer>RÍO NEGRO · Diagramación</footer>
 
@@ -257,10 +257,6 @@
   $("dlpdf").addEventListener("click", e => {
     e.preventDefault();
     if (actual) bajar(pdf(actual.mods, actual.n), "QR_" + actual.id + ".pdf");
-  });
-  $("dlsvg").addEventListener("click", e => {
-    e.preventDefault();
-    if (actual) bajar(new Blob([svg(actual.mods, actual.n)], { type: "image/svg+xml" }), "QR_" + actual.id + ".svg");
   });
 }
 </script>
