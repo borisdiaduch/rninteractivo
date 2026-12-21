@@ -277,9 +277,9 @@
   /* ---------- encabezado de la nota: ancho completo, doble firma con foto ---------- */
   .enc{ width:100%; padding:0 24px; background:#fff; }
   /* mismo ancho que el cabezal de rionegro.com.ar; la línea negra va abajo, sobre ese ancho */
-  .enc-in{ --enc-w:1200px; max-width:var(--enc-w); margin:0 auto; padding:64px 0 44px; text-align:center; border-bottom:1px solid var(--black); display:flex; flex-direction:column; align-items:center; }
-  .rn-tv .enc-sec{ display:inline-block; padding:6px 8px 5px; background:var(--black); border-radius:3px; color:#fff; font-size:12px; line-height:1.2; font-weight:700; letter-spacing:.09em; text-transform:uppercase; }
-  .rn-tv .enc h1{ margin:22px 0 0; font-family:var(--serif); font-size:clamp(32px, 4.4vw, 48px); line-height:1.08; font-weight:700; color:var(--black); letter-spacing:-.005em; text-wrap:balance; max-width:740px; }
+  .enc-in{ --enc-w:1200px; max-width:var(--enc-w); margin:0 auto; padding:20px 0 40px; text-align:center; border-bottom:1px solid var(--black); display:flex; flex-direction:column; align-items:center; }
+  .rn-tv .enc-sec{ display:inline-block; padding:4px 6px 4px; border:2px solid #000; border-radius:7px; color:#000; font-size:12px; line-height:1.2; font-weight:700; letter-spacing:.09em; text-transform:uppercase; }
+  .rn-tv .enc h1{ margin:22px 0 0; font-family:var(--serif); font-size:50px; line-height:1.08; font-weight:700; color:var(--black); letter-spacing:-.005em; text-wrap:balance; max-width:740px; }
   .rn-tv .enc .enc-baj{ margin:16px 0 28px; max-width:740px; font-family:var(--serif); font-size:clamp(18px, 1.7vw, 21px); line-height:1.4; font-weight:400; color:#3d3b35; text-wrap:balance; }
   .enc + .nota{ padding-top:48px; }
   .enc-firmas{ display:flex; align-items:center; justify-content:center; gap:14px; flex-wrap:wrap; }
@@ -294,7 +294,8 @@
   .rn-tv .enc-fecha{ display:block; margin-top:2px; font-size:14px; color:var(--muted); }
   @media (max-width:760px){
     .enc{ padding:0 18px; }
-    .enc-in{ padding:40px 0 32px; }
+    .enc-in{ padding:12px 0 28px; }
+    .rn-tv .enc h1{ font-size:32px; }
     .enc + .nota{ padding-top:34px; }
     .enc-fotos span, .enc-fotos img{ width:42px; height:42px; }
     .rn-tv .enc-quien{ font-size:14px; }
