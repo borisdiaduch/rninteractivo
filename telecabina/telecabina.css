@@ -427,6 +427,10 @@ html:has(#rnTv .am-visor[open]) {overflow:hidden}
   @media (max-width:760px){
     #rnTv .enc { padding:0 18px; }
     #rnTv .enc-in { padding:12px 0 28px; }
+    /* en celular, el cabezal va alineado a la izquierda */
+    #rnTv .enc-in { align-items:flex-start; text-align:left; }
+    #rnTv .enc .enc-baj { text-wrap:pretty; }
+    #rnTv .enc-firmas { justify-content:flex-start; }
     #rnTv .enc h1 { font-size:32px; }
     #rnTv .enc + .nota { padding-top:34px; }
     #rnTv .enc-fotos img { width:42px; height:42px; }
