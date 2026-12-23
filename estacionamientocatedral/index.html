@@ -323,7 +323,7 @@
 <body style="margin:0;">
 <div class="rn-tv hint-on" id="rnTv">
   <div class="scroll-hint" id="scrollHint" aria-hidden="true"><svg class="arrow" width="26" height="16" viewBox="0 0 26 16"><path d="M2 2l11 11 11-11" fill="none" stroke="#141414" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
-  <div class="aviso">Preliminar, versión 1.8</div>
+  <div class="aviso">Preliminar, versión 1.9</div>
   <header class="enc">
     <div class="enc-in">
       <h1>Una playa nueva y buses a la base: el plan de estacionamiento para Catedral</h1>
@@ -375,7 +375,7 @@
       <article class="sc-step" data-foto="4,4" data-cam="740,2775,560" data-camm="714,2775,590" data-on="sur,norteN,cam" data-lb="sur1,buses,bustosS,hoyaC,amancay">
         <div class="box"><h3>Reordenamiento de&nbsp;la&nbsp;Playa&nbsp;Sur</h3><p>Es la otra playa pegada a la base. Se <b>demarcarían las cocheras</b> y habría un <b>área de transferencia y parada de buses</b>.</p>
         <dl class="dato"><div><dt>plazas</dt><dd>927</dd></div><div><dt>de inversión</dt><dd><small>US$</small> 227.000</dd></div></dl></div></article>
-      <article class="sc-step" data-foto="5,1" data-cam="1090,3330,728" data-y="3050,3610" data-camm="902,3090,1570" data-on="sur,valle,busV,hoya" data-lb="sur1,valle1,hoyaN,bustosV,busSur">
+      <article class="sc-step" data-foto="5,1" data-abierto data-cam="900,3105,1130" data-y="2590,3625" data-camm="902,3090,1570" data-on="sur,valle,busV,hoya" data-lb="sur1,valle1,hoyaN,bustosV">
         <div class="box"><h3>Puesta en valor de la Playa del Valle</h3><p>Es la más grande y la más alejada. Un <b>bus la conectaría con Playa Sur</b>, junto a la base. También se prolongaría la calle La Hoya para sumar un acceso.</p>
         <dl class="dato"><div><dt>plazas</dt><dd>1.600</dd></div></dl></div></article>
       <article class="sc-step" data-foto="5,5" data-cam="1190,2990,620" data-camm="1180,2990,700" data-on="valle,carril,hoya,sur" data-lb="carril,nubes,balcon,hoyaN">
@@ -567,7 +567,7 @@ var LB = {
   bustos:{ x:1216, y:2090, a:-87, d:22, c:"via", h:"Av. Carlos Bustos" },
   bustosN:{ x:1060, y:762, a:-69, d:17, c:"via", h:"Av. Carlos Bustos" },
   bustosS:{ x:992, y:2894, a:45, d:0, c:"via esc", h:"Av. Carlos Bustos" },
-  bustosV:{ x:1000, y:2916, a:45, d:-18, c:"via", h:"Av. Carlos Bustos" },
+  bustosV:{ x:1003, y:2914, a:45, d:-18, c:"via", h:"Av. Carlos Bustos" },
   portal:{ x:848, y:985, izq:1, c:"nv portal", h:"<i></i>", t:"<b>Portal de Acceso</b>" },
   camino:{ x:584, y:1500, izq:1, c:"nv", h:"<b>Camino<br>de acceso</b>" },
   camino2:{ x:530, y:1905, c:"nv", h:"<b>Camino de acceso</b>" },
@@ -590,7 +590,7 @@ Object.keys(LB).forEach(function(k){
 });
 var pasos = [].slice.call(secM.querySelectorAll(".sc-step")).map(function(s){
   var l = function(v){ return v ? v.split(",") : []; };
-  return { foto:s.dataset.foto.split(",").map(Number), y:s.dataset.y ? s.dataset.y.split(",").map(Number) : null, cam:s.dataset.cam.split(",").map(Number), camm:s.dataset.camm.split(",").map(Number), on:l(s.dataset.on), lb:l(s.dataset.lb) };
+  return { abierto:"abierto" in s.dataset, foto:s.dataset.foto.split(",").map(Number), y:s.dataset.y ? s.dataset.y.split(",").map(Number) : null, cam:s.dataset.cam.split(",").map(Number), camm:s.dataset.camm.split(",").map(Number), on:l(s.dataset.on), lb:l(s.dataset.lb) };
 });
 var c0 = MOBILE() ? pasos[0].camm : pasos[0].cam, S = { cx:c0[0], cy:c0[1], h:c0[2] }, T = { cx:c0[0], cy:c0[1], h:c0[2] }, act = -1;
 function activar(n){
@@ -616,7 +616,7 @@ function mapa(now){
   var W = svg.clientWidth, H = svg.clientHeight; if (!W || !H) return;
   var m = MOBILE(), e = quieto || S.k == null ? 1 : .11;
   var hv = m && act > 0 ? H * .7 : H;                      /* en celular lo importante se encuadra por encima de la tarjeta */
-  var U = FOTOS[pasos[act].foto[m ? 1 : 0]].u, uw = U[2] - U[0], uh = U[3] - U[1];
+  var U = FOTOS[pasos[act].abierto ? 1 : pasos[act].foto[m ? 1 : 0]].u, uw = U[2] - U[0], uh = U[3] - U[1];
   var kt = Math.max(hv / T.h, W / uw, hv / uh), ox = !m && act > 0 ? W * .14 : 0;
   /* en pantallas muy anchas la foto se agranda para cubrir: se recentra para no cortar la franja de interés */
   var Y = m ? null : pasos[act].y, cy = T.cy;
