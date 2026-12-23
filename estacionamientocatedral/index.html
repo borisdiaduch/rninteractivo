@@ -64,7 +64,7 @@
   #scVid .sc-step.vacio{ height:var(--vh); }
   #scVid .sc-step.vacio:last-child{ height:calc(var(--vh) * 1.4); }
   .sc-step:last-child{ height:calc(var(--vh) * 1.5); }
-  .box{ pointer-events:auto; width:350px; max-width:100%; background:#fff; border-radius:3px;
+  .box{ pointer-events:auto; width:370px; max-width:100%; background:#fff; border-radius:3px;
         padding:16px 18px 18px; box-shadow:0 14px 36px rgba(20,20,20,.13), 0 1px 3px rgba(20,20,20,.08); will-change:transform; border-top:3px solid #000000; }
   .box h3{ margin-top:0; font-family:var(--num); font-size:23px; line-height:1.15; font-weight:700; color:var(--black); text-wrap:balance; }
   .box p b{ font-weight:700; color:var(--black); }
@@ -271,6 +271,8 @@
   #scMap .sc-step:not(:first-child):not(:last-child){ height:calc(var(--vh) * 1.8); padding-top:calc(var(--vh) * .64); }
   .box > .render{ transform:none; width:100%; margin:24px 0 0; padding:0; } .render img{ display:block; width:calc(100% - 28px); height:auto; margin:0 auto; } .render figcaption{ margin-top:20px; font-size:12px; line-height:1.3; color:var(--muted); }
   .dato{ flex-wrap:wrap; justify-content:flex-start; gap:12px 24px; }
+  /* tres datos en una sola fila: si falta lugar, se parte el texto del último */
+  .dato.tres{ flex-wrap:nowrap; gap:16px; } .dato.tres dd{ white-space:nowrap; } .dato.tres div:not(:last-child){ flex:none; }
 
   .comp{ max-width:776px; margin:34px auto 0; padding:0 18px; }
   .comp-in{ border-top:1px solid var(--black); padding:18px 0 0; }   /* cierra con el filete del subtítulo que sigue */
@@ -313,7 +315,7 @@
     .osm{ left:0; right:0; bottom:0; padding-right:4px; justify-content:flex-end; } #scMap .osm button{ position:relative; z-index:1; }
     .osm-mas{ left:0; right:0; bottom:0; width:auto; max-width:none; padding:8px 44px 9px 12px; border-radius:0; font-size:11.5px; line-height:1.35; }
     #scMap .prog{ bottom:28px; }
-    .dato dd{ font-size:22px; }
+    .dato dd{ font-size:22px; } .dato.tres{ gap:13px; }
     .fila{ grid-template-columns:minmax(0,1fr); gap:4px; }
     .lt{ margin:28px 0 38px; }
     .lt ol{ display:block; margin-top:18px; }
@@ -327,7 +329,7 @@
 <body style="margin:0;">
 <div class="rn-tv hint-on" id="rnTv">
   <div class="scroll-hint" id="scrollHint" aria-hidden="true"><svg class="arrow" width="26" height="16" viewBox="0 0 26 16"><path d="M2 2l11 11 11-11" fill="none" stroke="#141414" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
-  <div class="aviso">Preliminar, versión 1.18</div>
+  <div class="aviso">Preliminar, versión 1.25</div>
   <header class="enc">
     <div class="enc-in">
       <h1>Una playa nueva y buses a la base: el plan para estacionar en Catedral</h1>
@@ -341,7 +343,7 @@
 
   <div class="nota cuerpo">
     <p>En los días de mayor movimiento, <b>más de 2.000 autos</b> llegan a la base del cerro Catedral, según estimaciones de Catedral Alta Patagonia (CAPSA), la concesionaria del centro de esquí. Para la empresa, el único acceso con tránsito garantizado es la avenida Carlos Bustos, que en algunos momentos se ve superada.</p>
-    <blockquote class="cita"><p>“Lo que pasa es una locura: no se puede entrar, no se puede salir, no hay dónde estacionar”.</p><footer><b>Helgamaría Salvatelli</b>, directora de Proyectos Estratégicos de CAPSA</footer></blockquote>
+    <blockquote class="cita"><p>“Lo que pasa es una locura: no se puede entrar, no se puede salir, no hay dónde estacionar”.</p><footer><b>Helgamaría Salvatelli</b>, directora de Proyectos de CAPSA</footer></blockquote>
     <p>En octubre de 2024, la empresa le presentó a la Municipalidad de Bariloche un plan para reordenar la circulación y el estacionamiento. Propone construir una playa nueva, duplicar la capacidad de otra y reorganizar las dos restantes. La base pasaría de unas 2.600 plazas, según la empresa, <b>a casi 3.900</b>.</p>
     <p style="margin-bottom:40px">Dos años después, las obras siguen sin autorización, de acuerdo con CAPSA, que asegura no haber recibido respuesta.</p>
   </div>
@@ -366,16 +368,16 @@
         <dl class="dato"><div><dt>plazas, como máximo</dt><dd>2.600</dd></div><div><dt>autos en días pico</dt><dd>+2.000</dd></div></dl></div></article>
       <article class="sc-step" data-foto="2,2" data-cam="900,760,850" data-camm="885,740,800" data-on="condor" data-lb="condor,bustosN,portal">
         <div class="box"><h3>Nueva Playa Cóndor</h3><p>Se construiría sobre Carlos Bustos, frente al Acceso Norte. Tendría un <b>ingreso con barreras automáticas y una parada de buses</b>.</p>
-        <dl class="dato"><div><dt>plazas</dt><dd>1.070</dd></div><div><dt>de inversión</dt><dd><small>US$</small> 2,25M</dd></div></dl></div></article>
+        <dl class="dato"><div><dt>nuevas plazas</dt><dd>1.070</dd></div><div><dt>de inversión</dt><dd><small>US$</small> 2,25M</dd></div></dl></div></article>
       <article class="sc-step" data-foto="1,1" data-cam="760,1430,2050" data-camm="760,1430,1950" data-on="condor,cam" data-lb="condor,portal,camino">
         <div class="box"><h3>Portal y camino de acceso</h3><p>El camino interno que hoy usa la empresa se adaptaría para el tránsito público, con control de ingreso.</p>
-        <dl class="dato"><div><dt>distancia</dt><dd>1,4 km</dd></div><div><dt>calzada</dt><dd>6,7 m</dd></div></dl></div></article>
+        <dl class="dato"><div><dt>de distancia</dt><dd>1,4 km</dd></div><div><dt>de ancho de calzada</dt><dd>6,7 m</dd></div></dl></div></article>
       <article class="sc-step" data-foto="1,1" data-cam="760,1400,2150" data-camm="760,1675,2490" data-on="condor,busC,norteN" data-lb="condor,portal,norte1">
         <div class="box"><h3>Buses hacia la base</h3><p>Cóndor funcionaría como una <b>playa satélite</b>. Los buses llegarían a la base por el Acceso Norte, que tendría un <b>portal de entrada nuevo</b>, techado, con tres cabinas y dos pasos para vehículos.</p>
         <figure class="render"><img src="fotos/portal-norte-ia.webp" width="1100" height="458" alt="Recreación del frente del Portal Norte: techo de chapa, tres cabinas y dos pasos para vehículos"><figcaption>Recreación del nuevo Portal de Acceso Norte, <span style="white-space:nowrap">a partir del plano de CAPSA.</span></figcaption></figure></div></article>
-      <article class="sc-step" data-foto="3,3" data-cam="540,2060,437" data-camm="537,2060,437" data-on="norteN,cam" data-lb="norte1,camino2">
+      <article class="sc-step" data-foto="3,3" data-cam="525,2060,437" data-camm="537,2060,437" data-on="norteN,cam" data-lb="norte1,camino2">
         <div class="box"><h3>Playa Norte: el doble de capacidad</h3><p>Está junto a la base. Sería un punto de <b>ascenso y descenso de pasajeros</b> para vehículos chicos y medianos, además de estacionamiento.</p>
-        <dl class="dato"><div><dt>plazas hoy</dt><dd>150</dd></div><div><dt>propuesta</dt><dd>300</dd></div><div><dt>de inversión,<br>con portal y camino</dt><dd><small>US$</small> 1,96M</dd></div></dl></div></article>
+        <dl class="dato tres"><div><dt>plazas hoy</dt><dd>150</dd></div><div><dt>proyectadas</dt><dd>300</dd></div><div><dt>de inversión,<br>con portal y camino</dt><dd><small>US$</small> 1,96M</dd></div></dl></div></article>
       <article class="sc-step" data-foto="4,4" data-cam="740,2775,560" data-camm="714,2775,590" data-on="sur,norteN,cam" data-lb="sur1,buses,bustosS,hoyaC,amancay">
         <div class="box"><h3>Reordenamiento de&nbsp;la&nbsp;Playa&nbsp;Sur</h3><p>Es la otra playa pegada a la base. Se <b>demarcarían las cocheras</b> y habría un <b>área de transferencia y parada de buses</b>.</p>
         <dl class="dato"><div><dt>plazas</dt><dd>927</dd></div><div><dt>de inversión</dt><dd><small>US$</small> 227.000</dd></div></dl></div></article>
@@ -384,7 +386,7 @@
         <dl class="dato"><div><dt>plazas</dt><dd>1.600</dd></div></dl></div></article>
       <article class="sc-step" data-foto="5,5" data-cam="1190,2990,620" data-camm="1180,2990,700" data-on="valle,carril,hoya,sur" data-lb="carril,nubes,balcon,hoyaN">
         <div class="box"><h3>Tercer carril reversible</h3><p>En Carlos Bustos, desde la calle Nubes. Podría <b>cambiar de sentido</b>: para subir a la mañana y para bajar a la tarde.</p>
-        <dl class="dato"><div><dt>largo</dt><dd>300 m</dd></div><div><dt>de inversión,<br>con Playa del Valle</dt><dd><small>US$</small> 596.000</dd></div></dl></div></article>
+        <dl class="dato"><div><dt>de largo</dt><dd>300 m</dd></div><div><dt>de inversión,<br>con Playa del Valle</dt><dd><small>US$</small> 596.000</dd></div></dl></div></article>
       <article class="sc-step" data-foto="1,1" data-cam="1000,2057,3300" data-y="475,3640" data-camm="960,2130,3500" data-on="condor,norteN,cam,sur,valle,carril,hoya" data-lb="condor,norte1,sur1,valle1,base">
         <div class="box"><h3>Más de 1.200 plazas nuevas</h3><p>La base quedaría con <b>cuatro playas</b>: dos junto a los medios de elevación y dos satélites, conectadas en bus.</p>
         <dl class="dato"><div><dt>plazas en total</dt><dd>3.897</dd></div><div><dt>de inversión</dt><dd><small>US$</small> 5M</dd></div></dl></div></article>
@@ -415,7 +417,7 @@
     <h2>Las obras y los permisos</h2>
     <p>CAPSA calculó <b>una inversión total de 5 millones de dólares</b>, que según la empresa correría por su cuenta. La primera etapa incluye el desmonte y la nivelación de 32.700 metros cuadrados en Cóndor, y el entubamiento de un tramo del arroyo Cascada para ampliar la Norte.</p>
     <p>El plan también <b>le asigna tareas al municipio:</b> otorgar los permisos, coordinar las mejoras en las calles Jereb y Noworyta y en el camino Balcón del Gutiérrez, colocar la señalización y aplicar las multas.</p>
-    <blockquote class="cita"><p>“Llevamos tres temporadas esperando el sí del municipio para que los barilochenses puedan estacionar de manera mucho más rápida, ordenada y segura”.</p><footer><b>Helgamaría Salvatelli</b>, directora de Proyectos Estratégicos de CAPSA</footer></blockquote>
+    <blockquote class="cita"><p>“Llevamos tres temporadas esperando el sí del municipio para que los barilochenses puedan estacionar de manera mucho más rápida, ordenada y segura”.</p><footer><b>Helgamaría Salvatelli</b>, directora de Proyectos de CAPSA</footer></blockquote>
     <p>CAPSA presentó el plan al municipio el <b>23 de octubre de 2024</b>, con obras previstas de noviembre a mayo. Desde entonces pasaron las temporadas de invierno de 2025 y 2026 sin las obras, y la de 2027 sería la tercera.</p>
     <p>A día de hoy, según la empresa, el proyecto sigue sin autorización.</p>
 
