@@ -2471,6 +2471,652 @@ function zip(A){const E=new TextEncoder(),P=[],C=[];let off=0;const cab=(sig,n)=
   const g=cab(0x02014b50,46);g.setUint16(4,20,true);g.setUint16(6,20,true);g.setUint16(8,0x800,true);g.setUint16(14,0x5c21,true);g.setUint32(16,c,true);g.setUint32(20,d.length,true);g.setUint32(24,d.length,true);g.setUint16(28,n.length,true);g.setUint32(42,off,true);C.push(g.buffer,n);off+=30+n.length+d.length}
  const tam=C.reduce((s,x)=>s+(x.byteLength),0),e=cab(0x06054b50,22);e.setUint16(8,A.length,true);e.setUint16(10,A.length,true);e.setUint32(12,tam,true);e.setUint32(16,off,true);return new Blob([...P,...C,e.buffer],{type:'application/zip'})}
 
+/* JPEG en CMYK (4 canales, sin conversión), adaptado de jpeg-js (licencia BSD-3, Eugene Ware y otros) */
+function JPEGCMYK(quality) {
+  var self = this;
+	var fround = Math.round;
+	var ffloor = Math.floor;
+	var YTable = new Array(64);
+	var UVTable = new Array(64);
+	var fdtbl_Y = new Array(64);
+	var fdtbl_UV = new Array(64);
+	var YDC_HT;
+	var UVDC_HT;
+	var YAC_HT;
+	var UVAC_HT;
+	
+	var bitcode = new Array(65535);
+	var category = new Array(65535);
+	var outputfDCTQuant = new Array(64);
+	var DU = new Array(64);
+	var byteout = [];
+	var bytenew = 0;
+	var bytepos = 7;
+	
+	var YDU = new Array(64);
+	var UDU = new Array(64);
+	var VDU = new Array(64);
+	var clt = new Array(256);
+	var RGB_YUV_TABLE = new Array(2048);
+	var currentQuality;
+	
+	var ZigZag = [
+			 0, 1, 5, 6,14,15,27,28,
+			 2, 4, 7,13,16,26,29,42,
+			 3, 8,12,17,25,30,41,43,
+			 9,11,18,24,31,40,44,53,
+			10,19,23,32,39,45,52,54,
+			20,22,33,38,46,51,55,60,
+			21,34,37,47,50,56,59,61,
+			35,36,48,49,57,58,62,63
+		];
+	
+	var std_dc_luminance_nrcodes = [0,0,1,5,1,1,1,1,1,1,0,0,0,0,0,0,0];
+	var std_dc_luminance_values = [0,1,2,3,4,5,6,7,8,9,10,11];
+	var std_ac_luminance_nrcodes = [0,0,2,1,3,3,2,4,3,5,5,4,4,0,0,1,0x7d];
+	var std_ac_luminance_values = [
+			0x01,0x02,0x03,0x00,0x04,0x11,0x05,0x12,
+			0x21,0x31,0x41,0x06,0x13,0x51,0x61,0x07,
+			0x22,0x71,0x14,0x32,0x81,0x91,0xa1,0x08,
+			0x23,0x42,0xb1,0xc1,0x15,0x52,0xd1,0xf0,
+			0x24,0x33,0x62,0x72,0x82,0x09,0x0a,0x16,
+			0x17,0x18,0x19,0x1a,0x25,0x26,0x27,0x28,
+			0x29,0x2a,0x34,0x35,0x36,0x37,0x38,0x39,
+			0x3a,0x43,0x44,0x45,0x46,0x47,0x48,0x49,
+			0x4a,0x53,0x54,0x55,0x56,0x57,0x58,0x59,
+			0x5a,0x63,0x64,0x65,0x66,0x67,0x68,0x69,
+			0x6a,0x73,0x74,0x75,0x76,0x77,0x78,0x79,
+			0x7a,0x83,0x84,0x85,0x86,0x87,0x88,0x89,
+			0x8a,0x92,0x93,0x94,0x95,0x96,0x97,0x98,
+			0x99,0x9a,0xa2,0xa3,0xa4,0xa5,0xa6,0xa7,
+			0xa8,0xa9,0xaa,0xb2,0xb3,0xb4,0xb5,0xb6,
+			0xb7,0xb8,0xb9,0xba,0xc2,0xc3,0xc4,0xc5,
+			0xc6,0xc7,0xc8,0xc9,0xca,0xd2,0xd3,0xd4,
+			0xd5,0xd6,0xd7,0xd8,0xd9,0xda,0xe1,0xe2,
+			0xe3,0xe4,0xe5,0xe6,0xe7,0xe8,0xe9,0xea,
+			0xf1,0xf2,0xf3,0xf4,0xf5,0xf6,0xf7,0xf8,
+			0xf9,0xfa
+		];
+	
+	var std_dc_chrominance_nrcodes = [0,0,3,1,1,1,1,1,1,1,1,1,0,0,0,0,0];
+	var std_dc_chrominance_values = [0,1,2,3,4,5,6,7,8,9,10,11];
+	var std_ac_chrominance_nrcodes = [0,0,2,1,2,4,4,3,4,7,5,4,4,0,1,2,0x77];
+	var std_ac_chrominance_values = [
+			0x00,0x01,0x02,0x03,0x11,0x04,0x05,0x21,
+			0x31,0x06,0x12,0x41,0x51,0x07,0x61,0x71,
+			0x13,0x22,0x32,0x81,0x08,0x14,0x42,0x91,
+			0xa1,0xb1,0xc1,0x09,0x23,0x33,0x52,0xf0,
+			0x15,0x62,0x72,0xd1,0x0a,0x16,0x24,0x34,
+			0xe1,0x25,0xf1,0x17,0x18,0x19,0x1a,0x26,
+			0x27,0x28,0x29,0x2a,0x35,0x36,0x37,0x38,
+			0x39,0x3a,0x43,0x44,0x45,0x46,0x47,0x48,
+			0x49,0x4a,0x53,0x54,0x55,0x56,0x57,0x58,
+			0x59,0x5a,0x63,0x64,0x65,0x66,0x67,0x68,
+			0x69,0x6a,0x73,0x74,0x75,0x76,0x77,0x78,
+			0x79,0x7a,0x82,0x83,0x84,0x85,0x86,0x87,
+			0x88,0x89,0x8a,0x92,0x93,0x94,0x95,0x96,
+			0x97,0x98,0x99,0x9a,0xa2,0xa3,0xa4,0xa5,
+			0xa6,0xa7,0xa8,0xa9,0xaa,0xb2,0xb3,0xb4,
+			0xb5,0xb6,0xb7,0xb8,0xb9,0xba,0xc2,0xc3,
+			0xc4,0xc5,0xc6,0xc7,0xc8,0xc9,0xca,0xd2,
+			0xd3,0xd4,0xd5,0xd6,0xd7,0xd8,0xd9,0xda,
+			0xe2,0xe3,0xe4,0xe5,0xe6,0xe7,0xe8,0xe9,
+			0xea,0xf2,0xf3,0xf4,0xf5,0xf6,0xf7,0xf8,
+			0xf9,0xfa
+		];
+	
+	function initQuantTables(sf){
+			var YQT = [
+				16, 11, 10, 16, 24, 40, 51, 61,
+				12, 12, 14, 19, 26, 58, 60, 55,
+				14, 13, 16, 24, 40, 57, 69, 56,
+				14, 17, 22, 29, 51, 87, 80, 62,
+				18, 22, 37, 56, 68,109,103, 77,
+				24, 35, 55, 64, 81,104,113, 92,
+				49, 64, 78, 87,103,121,120,101,
+				72, 92, 95, 98,112,100,103, 99
+			];
+			
+			for (var i = 0; i < 64; i++) {
+				var t = ffloor((YQT[i]*sf+50)/100);
+				if (t < 1) {
+					t = 1;
+				} else if (t > 255) {
+					t = 255;
+				}
+				YTable[ZigZag[i]] = t;
+			}
+			var UVQT = [
+				17, 18, 24, 47, 99, 99, 99, 99,
+				18, 21, 26, 66, 99, 99, 99, 99,
+				24, 26, 56, 99, 99, 99, 99, 99,
+				47, 66, 99, 99, 99, 99, 99, 99,
+				99, 99, 99, 99, 99, 99, 99, 99,
+				99, 99, 99, 99, 99, 99, 99, 99,
+				99, 99, 99, 99, 99, 99, 99, 99,
+				99, 99, 99, 99, 99, 99, 99, 99
+			];
+			for (var j = 0; j < 64; j++) {
+				var u = ffloor((UVQT[j]*sf+50)/100);
+				if (u < 1) {
+					u = 1;
+				} else if (u > 255) {
+					u = 255;
+				}
+				UVTable[ZigZag[j]] = u;
+			}
+			var aasf = [
+				1.0, 1.387039845, 1.306562965, 1.175875602,
+				1.0, 0.785694958, 0.541196100, 0.275899379
+			];
+			var k = 0;
+			for (var row = 0; row < 8; row++)
+			{
+				for (var col = 0; col < 8; col++)
+				{
+					fdtbl_Y[k]  = (1.0 / (YTable [ZigZag[k]] * aasf[row] * aasf[col] * 8.0));
+					fdtbl_UV[k] = (1.0 / (UVTable[ZigZag[k]] * aasf[row] * aasf[col] * 8.0));
+					k++;
+				}
+			}
+		}
+		
+		function computeHuffmanTbl(nrcodes, std_table){
+			var codevalue = 0;
+			var pos_in_table = 0;
+			var HT = new Array();
+			for (var k = 1; k <= 16; k++) {
+				for (var j = 1; j <= nrcodes[k]; j++) {
+					HT[std_table[pos_in_table]] = [];
+					HT[std_table[pos_in_table]][0] = codevalue;
+					HT[std_table[pos_in_table]][1] = k;
+					pos_in_table++;
+					codevalue++;
+				}
+				codevalue*=2;
+			}
+			return HT;
+		}
+		
+		function initHuffmanTbl()
+		{
+			YDC_HT = computeHuffmanTbl(std_dc_luminance_nrcodes,std_dc_luminance_values);
+			UVDC_HT = computeHuffmanTbl(std_dc_chrominance_nrcodes,std_dc_chrominance_values);
+			YAC_HT = computeHuffmanTbl(std_ac_luminance_nrcodes,std_ac_luminance_values);
+			UVAC_HT = computeHuffmanTbl(std_ac_chrominance_nrcodes,std_ac_chrominance_values);
+		}
+	
+		function initCategoryNumber()
+		{
+			var nrlower = 1;
+			var nrupper = 2;
+			for (var cat = 1; cat <= 15; cat++) {
+				//Positive numbers
+				for (var nr = nrlower; nr<nrupper; nr++) {
+					category[32767+nr] = cat;
+					bitcode[32767+nr] = [];
+					bitcode[32767+nr][1] = cat;
+					bitcode[32767+nr][0] = nr;
+				}
+				//Negative numbers
+				for (var nrneg =-(nrupper-1); nrneg<=-nrlower; nrneg++) {
+					category[32767+nrneg] = cat;
+					bitcode[32767+nrneg] = [];
+					bitcode[32767+nrneg][1] = cat;
+					bitcode[32767+nrneg][0] = nrupper-1+nrneg;
+				}
+				nrlower <<= 1;
+				nrupper <<= 1;
+			}
+		}
+		
+		function initRGBYUVTable() {
+			for(var i = 0; i < 256;i++) {
+				RGB_YUV_TABLE[i]      		=  19595 * i;
+				RGB_YUV_TABLE[(i+ 256)>>0] 	=  38470 * i;
+				RGB_YUV_TABLE[(i+ 512)>>0] 	=   7471 * i + 0x8000;
+				RGB_YUV_TABLE[(i+ 768)>>0] 	= -11059 * i;
+				RGB_YUV_TABLE[(i+1024)>>0] 	= -21709 * i;
+				RGB_YUV_TABLE[(i+1280)>>0] 	=  32768 * i + 0x807FFF;
+				RGB_YUV_TABLE[(i+1536)>>0] 	= -27439 * i;
+				RGB_YUV_TABLE[(i+1792)>>0] 	= - 5329 * i;
+			}
+		}
+		
+		// IO functions
+		function writeBits(bs)
+		{
+			var value = bs[0];
+			var posval = bs[1]-1;
+			while ( posval >= 0 ) {
+				if (value & (1 << posval) ) {
+					bytenew |= (1 << bytepos);
+				}
+				posval--;
+				bytepos--;
+				if (bytepos < 0) {
+					if (bytenew == 0xFF) {
+						writeByte(0xFF);
+						writeByte(0);
+					}
+					else {
+						writeByte(bytenew);
+					}
+					bytepos=7;
+					bytenew=0;
+				}
+			}
+		}
+	
+		function writeByte(value)
+		{
+			//byteout.push(clt[value]); // write char directly instead of converting later
+      byteout.push(value);
+		}
+	
+		function writeWord(value)
+		{
+			writeByte((value>>8)&0xFF);
+			writeByte((value   )&0xFF);
+		}
+		
+		// DCT & quantization core
+		function fDCTQuant(data, fdtbl)
+		{
+			var d0, d1, d2, d3, d4, d5, d6, d7;
+			/* Pass 1: process rows. */
+			var dataOff=0;
+			var i;
+			var I8 = 8;
+			var I64 = 64;
+			for (i=0; i<I8; ++i)
+			{
+				d0 = data[dataOff];
+				d1 = data[dataOff+1];
+				d2 = data[dataOff+2];
+				d3 = data[dataOff+3];
+				d4 = data[dataOff+4];
+				d5 = data[dataOff+5];
+				d6 = data[dataOff+6];
+				d7 = data[dataOff+7];
+				
+				var tmp0 = d0 + d7;
+				var tmp7 = d0 - d7;
+				var tmp1 = d1 + d6;
+				var tmp6 = d1 - d6;
+				var tmp2 = d2 + d5;
+				var tmp5 = d2 - d5;
+				var tmp3 = d3 + d4;
+				var tmp4 = d3 - d4;
+	
+				/* Even part */
+				var tmp10 = tmp0 + tmp3;	/* phase 2 */
+				var tmp13 = tmp0 - tmp3;
+				var tmp11 = tmp1 + tmp2;
+				var tmp12 = tmp1 - tmp2;
+	
+				data[dataOff] = tmp10 + tmp11; /* phase 3 */
+				data[dataOff+4] = tmp10 - tmp11;
+	
+				var z1 = (tmp12 + tmp13) * 0.707106781; /* c4 */
+				data[dataOff+2] = tmp13 + z1; /* phase 5 */
+				data[dataOff+6] = tmp13 - z1;
+	
+				/* Odd part */
+				tmp10 = tmp4 + tmp5; /* phase 2 */
+				tmp11 = tmp5 + tmp6;
+				tmp12 = tmp6 + tmp7;
+	
+				/* The rotator is modified from fig 4-8 to avoid extra negations. */
+				var z5 = (tmp10 - tmp12) * 0.382683433; /* c6 */
+				var z2 = 0.541196100 * tmp10 + z5; /* c2-c6 */
+				var z4 = 1.306562965 * tmp12 + z5; /* c2+c6 */
+				var z3 = tmp11 * 0.707106781; /* c4 */
+	
+				var z11 = tmp7 + z3;	/* phase 5 */
+				var z13 = tmp7 - z3;
+	
+				data[dataOff+5] = z13 + z2;	/* phase 6 */
+				data[dataOff+3] = z13 - z2;
+				data[dataOff+1] = z11 + z4;
+				data[dataOff+7] = z11 - z4;
+	
+				dataOff += 8; /* advance pointer to next row */
+			}
+	
+			/* Pass 2: process columns. */
+			dataOff = 0;
+			for (i=0; i<I8; ++i)
+			{
+				d0 = data[dataOff];
+				d1 = data[dataOff + 8];
+				d2 = data[dataOff + 16];
+				d3 = data[dataOff + 24];
+				d4 = data[dataOff + 32];
+				d5 = data[dataOff + 40];
+				d6 = data[dataOff + 48];
+				d7 = data[dataOff + 56];
+				
+				var tmp0p2 = d0 + d7;
+				var tmp7p2 = d0 - d7;
+				var tmp1p2 = d1 + d6;
+				var tmp6p2 = d1 - d6;
+				var tmp2p2 = d2 + d5;
+				var tmp5p2 = d2 - d5;
+				var tmp3p2 = d3 + d4;
+				var tmp4p2 = d3 - d4;
+	
+				/* Even part */
+				var tmp10p2 = tmp0p2 + tmp3p2;	/* phase 2 */
+				var tmp13p2 = tmp0p2 - tmp3p2;
+				var tmp11p2 = tmp1p2 + tmp2p2;
+				var tmp12p2 = tmp1p2 - tmp2p2;
+	
+				data[dataOff] = tmp10p2 + tmp11p2; /* phase 3 */
+				data[dataOff+32] = tmp10p2 - tmp11p2;
+	
+				var z1p2 = (tmp12p2 + tmp13p2) * 0.707106781; /* c4 */
+				data[dataOff+16] = tmp13p2 + z1p2; /* phase 5 */
+				data[dataOff+48] = tmp13p2 - z1p2;
+	
+				/* Odd part */
+				tmp10p2 = tmp4p2 + tmp5p2; /* phase 2 */
+				tmp11p2 = tmp5p2 + tmp6p2;
+				tmp12p2 = tmp6p2 + tmp7p2;
+	
+				/* The rotator is modified from fig 4-8 to avoid extra negations. */
+				var z5p2 = (tmp10p2 - tmp12p2) * 0.382683433; /* c6 */
+				var z2p2 = 0.541196100 * tmp10p2 + z5p2; /* c2-c6 */
+				var z4p2 = 1.306562965 * tmp12p2 + z5p2; /* c2+c6 */
+				var z3p2 = tmp11p2 * 0.707106781; /* c4 */
+	
+				var z11p2 = tmp7p2 + z3p2;	/* phase 5 */
+				var z13p2 = tmp7p2 - z3p2;
+	
+				data[dataOff+40] = z13p2 + z2p2; /* phase 6 */
+				data[dataOff+24] = z13p2 - z2p2;
+				data[dataOff+ 8] = z11p2 + z4p2;
+				data[dataOff+56] = z11p2 - z4p2;
+	
+				dataOff++; /* advance pointer to next column */
+			}
+	
+			// Quantize/descale the coefficients
+			var fDCTQuant;
+			for (i=0; i<I64; ++i)
+			{
+				// Apply the quantization and scaling factor & Round to nearest integer
+				fDCTQuant = data[i]*fdtbl[i];
+				outputfDCTQuant[i] = (fDCTQuant > 0.0) ? ((fDCTQuant + 0.5)|0) : ((fDCTQuant - 0.5)|0);
+				//outputfDCTQuant[i] = fround(fDCTQuant);
+
+			}
+			return outputfDCTQuant;
+		}
+		
+		function writeAPP0()
+		{
+			writeWord(0xFFE0); // marker
+			writeWord(16); // length
+			writeByte(0x4A); // J
+			writeByte(0x46); // F
+			writeByte(0x49); // I
+			writeByte(0x46); // F
+			writeByte(0); // = "JFIF",'\0'
+			writeByte(1); // versionhi
+			writeByte(1); // versionlo
+			writeByte(0); // xyunits
+			writeWord(1); // xdensity
+			writeWord(1); // ydensity
+			writeByte(0); // thumbnwidth
+			writeByte(0); // thumbnheight
+		}
+
+		function writeAPP1(exifBuffer) {
+			if (!exifBuffer) return;
+
+			writeWord(0xFFE1); // APP1 marker
+
+			if (exifBuffer[0] === 0x45 &&
+					exifBuffer[1] === 0x78 &&
+					exifBuffer[2] === 0x69 &&
+					exifBuffer[3] === 0x66) {
+				// Buffer already starts with EXIF, just use it directly
+				writeWord(exifBuffer.length + 2); // length is buffer + length itself!
+			} else {
+				// Buffer doesn't start with EXIF, write it for them
+				writeWord(exifBuffer.length + 5 + 2); // length is buffer + EXIF\0 + length itself!
+				writeByte(0x45); // E
+				writeByte(0x78); // X
+				writeByte(0x69); // I
+				writeByte(0x66); // F
+				writeByte(0); // = "EXIF",'\0'
+			}
+
+			for (var i = 0; i < exifBuffer.length; i++) {
+				writeByte(exifBuffer[i]);
+			}
+		}
+
+		function writeSOF0(width, height){writeWord(0xFFC0);writeWord(20);writeByte(8);writeWord(height);writeWord(width);writeByte(4);for(var c=1;c<=4;c++){writeByte(c);writeByte(0x11);writeByte(0);}}
+		function writeDQT()
+		{
+			writeWord(0xFFDB); // marker
+			writeWord(132);	   // length
+			writeByte(0);
+			for (var i=0; i<64; i++) {
+				writeByte(YTable[i]);
+			}
+			writeByte(1);
+			for (var j=0; j<64; j++) {
+				writeByte(UVTable[j]);
+			}
+		}
+	
+		function writeDHT()
+		{
+			writeWord(0xFFC4); // marker
+			writeWord(0x01A2); // length
+	
+			writeByte(0); // HTYDCinfo
+			for (var i=0; i<16; i++) {
+				writeByte(std_dc_luminance_nrcodes[i+1]);
+			}
+			for (var j=0; j<=11; j++) {
+				writeByte(std_dc_luminance_values[j]);
+			}
+	
+			writeByte(0x10); // HTYACinfo
+			for (var k=0; k<16; k++) {
+				writeByte(std_ac_luminance_nrcodes[k+1]);
+			}
+			for (var l=0; l<=161; l++) {
+				writeByte(std_ac_luminance_values[l]);
+			}
+	
+			writeByte(1); // HTUDCinfo
+			for (var m=0; m<16; m++) {
+				writeByte(std_dc_chrominance_nrcodes[m+1]);
+			}
+			for (var n=0; n<=11; n++) {
+				writeByte(std_dc_chrominance_values[n]);
+			}
+	
+			writeByte(0x11); // HTUACinfo
+			for (var o=0; o<16; o++) {
+				writeByte(std_ac_chrominance_nrcodes[o+1]);
+			}
+			for (var p=0; p<=161; p++) {
+				writeByte(std_ac_chrominance_values[p]);
+			}
+		}
+		
+		function writeCOM(comments)
+		{
+			if (typeof comments === "undefined" || comments.constructor !== Array) return;
+			comments.forEach(e => {
+				if (typeof e !== "string") return;
+				writeWord(0xFFFE); // marker
+				var l = e.length;
+				writeWord(l + 2); // length itself as well
+				var i;
+				for (i = 0; i < l; i++)
+					writeByte(e.charCodeAt(i));
+			});
+		}
+	
+		function writeSOS(){writeWord(0xFFDA);writeWord(14);writeByte(4);for(var c=1;c<=4;c++){writeByte(c);writeByte(0);}writeByte(0);writeByte(0x3f);writeByte(0);}
+		function processDU(CDU, fdtbl, DC, HTDC, HTAC){
+			var EOB = HTAC[0x00];
+			var M16zeroes = HTAC[0xF0];
+			var pos;
+			var I16 = 16;
+			var I63 = 63;
+			var I64 = 64;
+			var DU_DCT = fDCTQuant(CDU, fdtbl);
+			//ZigZag reorder
+			for (var j=0;j<I64;++j) {
+				DU[ZigZag[j]]=DU_DCT[j];
+			}
+			var Diff = DU[0] - DC; DC = DU[0];
+			//Encode DC
+			if (Diff==0) {
+				writeBits(HTDC[0]); // Diff might be 0
+			} else {
+				pos = 32767+Diff;
+				writeBits(HTDC[category[pos]]);
+				writeBits(bitcode[pos]);
+			}
+			//Encode ACs
+			var end0pos = 63; // was const... which is crazy
+			for (; (end0pos>0)&&(DU[end0pos]==0); end0pos--) {};
+			//end0pos = first element in reverse order !=0
+			if ( end0pos == 0) {
+				writeBits(EOB);
+				return DC;
+			}
+			var i = 1;
+			var lng;
+			while ( i <= end0pos ) {
+				var startpos = i;
+				for (; (DU[i]==0) && (i<=end0pos); ++i) {}
+				var nrzeroes = i-startpos;
+				if ( nrzeroes >= I16 ) {
+					lng = nrzeroes>>4;
+					for (var nrmarker=1; nrmarker <= lng; ++nrmarker)
+						writeBits(M16zeroes);
+					nrzeroes = nrzeroes&0xF;
+				}
+				pos = 32767+DU[i];
+				writeBits(HTAC[(nrzeroes<<4)+category[pos]]);
+				writeBits(bitcode[pos]);
+				i++;
+			}
+			if ( end0pos != I63 ) {
+				writeBits(EOB);
+			}
+			return DC;
+		}
+
+		function initCharLookupTable(){
+			var sfcc = String.fromCharCode;
+			for(var i=0; i < 256; i++){ ///// ACHTUNG // 255
+				clt[i] = sfcc(i);
+			}
+		}
+		
+		this.encode = function(image,quality) // image data object
+		{
+			var time_start = new Date().getTime();
+			
+			if(quality) setQuality(quality);
+			
+			// Initialize bit writer
+			byteout = new Array();
+			bytenew=0;
+			bytepos=7;
+	
+			// Add JPEG headers
+			writeWord(0xFFD8); // SOI
+			writeWord(0xFFEE);writeWord(14);[65,100,111,98,101].forEach(writeByte);writeWord(100);writeWord(0);writeWord(0);writeByte(0);// Adobe APP14, sin transformación (como Photoshop)
+												writeDQT();
+			writeSOF0(image.width,image.height);
+			writeDHT();
+			writeSOS();
+
+	
+			// 8x8 por canal: C, M, Y, K, todos con la tabla de luminancia
+			bytenew=0;bytepos=7;var D=image.data,W=image.width,H=image.height,dc=[0,0,0,0],B=[new Array(64),new Array(64),new Array(64),new Array(64)];
+			for(var y=0;y<H;y+=8)for(var x=0;x<W;x+=8){for(var pos=0;pos<64;pos++){var yy=Math.min(H-1,y+(pos>>3)),xx=Math.min(W-1,x+(pos&7)),p=(yy*W+xx)*4;B[0][pos]=127-D[p];B[1][pos]=127-D[p+1];B[2][pos]=127-D[p+2];B[3][pos]=127-D[p+3];/* invertido, convención Adobe */}
+				for(var c=0;c<4;c++)dc[c]=processDU(B[c],fdtbl_Y,dc[c],YDC_HT,YAC_HT);}
+			// Do the bit alignment of the EOI marker
+			if ( bytepos >= 0 ) {
+				var fillbits = [];
+				fillbits[1] = bytepos+1;
+				fillbits[0] = (1<<(bytepos+1))-1;
+				writeBits(fillbits);
+			}
+	
+			writeWord(0xFFD9); //EOI
+
+			return new Uint8Array(byteout);
+      return Buffer.from(byteout);
+
+			var jpegDataUri = 'data:image/jpeg;base64,' + btoa(byteout.join(''));
+			
+			byteout = [];
+			
+			// benchmarking
+			var duration = new Date().getTime() - time_start;
+    		//console.log('Encoding time: '+ duration + 'ms');
+    		//
+			
+			return jpegDataUri			
+	}
+	
+	function setQuality(quality){
+		if (quality <= 0) {
+			quality = 1;
+		}
+		if (quality > 100) {
+			quality = 100;
+		}
+		
+		if(currentQuality == quality) return // don't recalc if unchanged
+		
+		var sf = 0;
+		if (quality < 50) {
+			sf = Math.floor(5000 / quality);
+		} else {
+			sf = Math.floor(200 - quality*2);
+		}
+		
+		initQuantTables(sf);
+		currentQuality = quality;
+		//console.log('Quality set to: '+quality +'%');
+	}
+	
+	function init(){
+		var time_start = new Date().getTime();
+		if(!quality) quality = 50;
+		// Create tables
+		initCharLookupTable()
+		initHuffmanTbl();
+		initCategoryNumber();
+		initRGBYUVTable();
+		
+		setQuality(quality);
+		var duration = new Date().getTime() - time_start;
+    	//console.log('Initialization '+ duration + 'ms');
+	}
+	
+	init();
+	
+};
+
+
+const jpegCMYK=(data,w,h,q)=>new JPEGCMYK(q).encode({data,width:w,height:h},q);
+
 /* Exportación directa: cada pieza se dibuja como PDF vectorial en CMYK, sin pasar por la ventana de imprimir.
    Textos de Chivo incrustados; títulos (Abril Titling) convertidos a trazos; fotos en CMYK; QR y pin en vectores. */
 const PT=.75,bytesDe=async u=>new Uint8Array(await(await fetch(u)).arrayBuffer());
@@ -2501,8 +3147,8 @@ async function dibujarPieza(div,F,ppi){const{PDFDocument,PDFRawStream,PDFNumber,
  for(const ph of div.querySelectorAll('.ph')){const r=ph.getBoundingClientRect(),im=ph.querySelector('img'),n=S.notas[ph.closest('.nota').dataset.id],cors=await fotoCors(urlFoto(n));
   if(!cors||!im.naturalWidth){faltan.push(n.titulo);pg.drawRectangle({x:X(r.left),y:Y(r.bottom),width:r.width*PT,height:r.height*PT,color:cmyk(0,0,0,.15)});continue}
   const ir=im.getBoundingClientRect(),k=cors.naturalWidth/ir.width,cw=Math.round(r.width*PT/72*ppi),ch=Math.round(r.height*PT/72*ppi),cv=new OffscreenCanvas(cw,ch),c=cv.getContext('2d');c.imageSmoothingQuality='high';
-  c.drawImage(cors,(r.left-ir.left)*k,(r.top-ir.top)*k,r.width*k,r.height*k,0,0,cw,ch);const z=await zlib(pixelesCMYK(c.getImageData(0,0,cw,ch).data));
-  const ref=doc.context.register(PDFRawStream.of(doc.context.obj({Type:'XObject',Subtype:'Image',Width:cw,Height:ch,ColorSpace:'DeviceCMYK',BitsPerComponent:8,Filter:'FlateDecode',Length:z.length}),z)),nm=pg.node.newXObject('Foto',ref);
+  c.drawImage(cors,(r.left-ir.left)*k,(r.top-ir.top)*k,r.width*k,r.height*k,0,0,cw,ch);const z=jpegCMYK(pixelesCMYK(c.getImageData(0,0,cw,ch).data),cw,ch,86);/* JPEG en CMYK como los de Photoshop: pesa ~10 veces menos */
+  const ref=doc.context.register(PDFRawStream.of(doc.context.obj({Type:'XObject',Subtype:'Image',Width:cw,Height:ch,ColorSpace:'DeviceCMYK',BitsPerComponent:8,Filter:'DCTDecode',Decode:[1,0,1,0,1,0,1,0],Length:z.length}),z)),nm=pg.node.newXObject('Foto',ref);
   pg.pushOperators(pushGraphicsState(),concatTransformationMatrix(r.width*PT,0,0,r.height*PT,X(r.left),Y(r.bottom)),drawObject(nm),popGraphicsState())}
  /* pin y QR en vectores */
  for(const s of div.querySelectorAll('.lo svg')){const r=s.getBoundingClientRect(),k=r.width*PT/11;pg.drawSvgPath(s.querySelector('path').getAttribute('d'),{x:X(r.left),y:Y(r.top),scale:k,color:cmyk(.8,.15,.5,0)});pg.drawCircle({x:X(r.left)+5.5*k,y:Y(r.top)-5.4*k,size:2.1*k,color:cmyk(0,0,0,0)})}
@@ -2519,10 +3165,10 @@ async function exportarPiezas(P,avance){const F=await fuentes();if(hayAbril()&&!
  const caj=document.createElement('div');tl.append(caj);const out=[],faltan=new Set;let i=0;
  for(const p of P){avance(++i,P.length);const d=document.createElement('div'),pg=tl.querySelector(`.pg[data-k="${p.x.k}"]`);d.className="pz";d.dataset.nombre=p.nombre;d.style.cssText=`position:relative;overflow:hidden;background:#fff;font-family:Chivo,sans-serif;color:#000;width:${an(p.w).toFixed(3)}cm;height:${al(p.h).toFixed(3)}cm`;
   for(const s of p.s){const e=s.id=='mes'?pg.querySelector('.mes'):pg.querySelector(`.nota[data-id="${s.id}"]`),n=e.cloneNode(true);n.querySelector('.her')?.remove();n.classList.remove('noentra');n.style.left=(px(s.x)-px(p.x0)).toFixed(3)+'cm';n.style.top=(py(s.y)-py(p.y0)).toFixed(3)+'cm';d.append(n)}
-  caj.append(d);await Promise.all($$('img',d).map(i=>i.decode?.().catch(()=>0)));const r=await dibujarPieza(d,F,240);r.faltan.forEach(t=>faltan.add(t));out.push({nombre:p.nombre+'.pdf',datos:r.datos});d.remove()}
+  caj.append(d);await Promise.all($$('img',d).map(i=>i.decode?.().catch(()=>0)));const r=await dibujarPieza(d,F,200);r.faltan.forEach(t=>faltan.add(t));out.push({nombre:p.nombre+'.pdf',datos:r.datos});d.remove()}
  tl.innerHTML='';return{archivos:out,faltan:[...faltan],abril:!!F.abril}}
 
-const LINKS=[["https://www.rionegro.com.ar/rural/recibio-32-colmenas-de-regalo-cuando-cumplio-13-anos-y-fue-el-inicio-de-55-anos-ligado-a-la-apicultura/", "https://www.rionegro.com.ar/rural/el-brandy-de-pera-que-se-elabora-en-allen-en-botellas-numeradas-y-tiene-un-detalle-que-lo-hace-unico/", "https://www.rionegro.com.ar/rural/trabajaba-en-un-galpon-de-empaque-en-rio-negro-compro-50-pollos-y-fundo-la-mayor-avicola-de-la-patagonia/", "https://www.rionegro.com.ar/rural/algo-habia-que-cambiar-fue-productor-fruticola-en-rio-negro-vio-un-problema-y-creo-una-solucion-inedita/", "https://www.rionegro.com.ar/rural/paso-de-jugar-al-basquet-profesional-en-italia-a-tener-su-propia-cabana-ganadera-en-la-patagonia-con-genetica-de-primer-nivel/", "https://www.rionegro.com.ar/rural/fue-verdulero-en-cordoba-y-hoy-invierte-us50-millones-en-alfalfa-para-transformar-el-desierto-patagonico/", "https://www.rionegro.com.ar/rural/junto-a-su-familia-trabaja-un-campo-de-600-ha-en-secano-y-hoy-tiene-la-mejor-cabana-hereford-puro-de-pedigree-de-la-patagonia/", "https://www.rionegro.com.ar/rural/su-primer-viaje-en-avion-lo-trajo-al-alto-valle-a-los-18-anos-y-cambio-su-destino-para-siempre/", "https://www.rionegro.com.ar/rural/ademas-del-chocolate-rapanui-producira-frambuesas-en-un-campo-de-trevelin/", "https://www.rionegro.com.ar/rural/la-reina-de-las-pasturas-el-cultivo-de-exportacion-que-tine-de-verde-el-desierto-de-la-patagonia/", "https://www.rionegro.com.ar/rural/tuvieron-la-idea-en-la-facultad-y-17-anos-despues-lograron-su-primera-rodaja-de-manzana-bien-seca-hoy-esperan-producir-250-000-paquetes-por-mes/"], ["https://www.rionegro.com.ar/rural/me-vendria-de-10-que-estes-en-la-bodega-de-rio-negro-por-esa-frase-un-enologo-de-mendoza-transformo-la-vitivinicultura-de-la-patagonia/", "https://www.rionegro.com.ar/rural/1-000-hectareas-son-de-buenos-aires-y-armaron-un-mosaico-productivo-en-la-patagonia-con-girasol-y-avellanos-como-estrellas/", "https://www.rionegro.com.ar/rural/esta-cosechadora-se-queda-aca-avanza-la-primera-cosecha-de-trigo-y-avena-en-la-historia-de-santa-cruz/", "https://www.rionegro.com.ar/rural/es-como-venderles-chocolates-a-los-suizos-un-aceite-de-oliva-producido-en-la-patagonia-se-exporta-a-la-meca-de-la-olivicultura/", "https://www.rionegro.com.ar/rural/la-gran-huerta-que-imagino-en-bolivia-se-hizo-realidad-en-roca-con-85-hectareas-para-proveer-verduras-desde-la-cordillera-al-mar/", "https://www.rionegro.com.ar/rural/12-000-kilos-de-maiz-por-hectarea-en-vaca-muerta-la-familia-ganadera-que-apuesta-por-anelo-desde-antes-del-boom/", "https://www.rionegro.com.ar/rural/una-chacra-patagonica-donde-conviven-una-casa-de-adobe-de-1910-la-tradicion-galesa-y-50-anos-de-la-raza-ovina-hampshire-down/", "https://www.rionegro.com.ar/rural/20-anos-de-pasion-y-genetica-en-la-cria-de-caballos-cuarto-de-milla-para-el-duro-trabajo-en-la-patagonia/", "https://www.rionegro.com.ar/rural/llego-quien-me-va-a-reemplazar-la-historia-del-productor-fruticola-de-la-patagonia-destinado-a-hacer-lo-que-ama/", "https://www.rionegro.com.ar/rural/empezo-con-30-vacas-y-hoy-su-cabana-en-rio-negro-es-una-referencia-en-genetica-para-el-circuito-patagonico/"], ["https://www.rionegro.com.ar/rural/de-la-tradicion-familiar-al-mercado-europeo-la-historia-del-angus-argentino-que-cruza-oceanos-y-conquista-mercados-premium/", "https://www.rionegro.com.ar/rural/un-ensayo-de-maiz-en-belisle-que-promete-romper-el-rinde-en-la-region-de-20-000-a-25-000-kilos-de-grano-por-hectarea/", "https://www.rionegro.com.ar/rural/vendia-frutas-para-pagarse-la-facultad-pero-su-suegro-y-la-mayor-fruticola-del-mundo-le-cambiaron-la-vida-en-la-patagonia/", "https://www.rionegro.com.ar/rural/ni-complemento-ni-autoconsumo-la-cabana-del-valle-medio-del-rio-negro-que-apuesta-fuerte-a-los-ovinos/", "https://www.rionegro.com.ar/rural/800-000-litros-de-vino-al-ano-la-emblematica-bodega-de-neuquen-detras-del-mayor-polo-vitivinicola-de-la-patagonia/", "https://www.rionegro.com.ar/rural/una-bodega-de-la-patagonia-exporta-vino-a-la-meca-de-la-vitivinicultura-por-que-el-pinot-noir-es-su-variedad-emblema/", "https://www.rionegro.com.ar/rural/de-la-danza-a-manejar-70-hectareas-de-un-cultivo-milenario-en-la-patagonia-como-llego-a-restaurantes-de-elite-de-argentina/", "https://www.rionegro.com.ar/rural/tiene-99-anos-no-ve-desde-los-80-pero-sigue-en-la-fruticultura-en-la-patagonia-con-una-labor-que-conmueve/", "https://www.rionegro.com.ar/rural/la-fruta-fina-mas-consumida-del-mundo-tiene-su-gran-polo-en-la-patagonia-la-historia-del-pionero-que-la-impulso/", "https://www.rionegro.com.ar/rural/un-ford-38-cargado-con-100-cajones-de-fruta-dio-inicio-a-un-legado-productivo-que-ya-supero-el-centenario-en-el-alto-valle/", "https://www.rionegro.com.ar/rural/de-una-chacra-olvidada-a-una-apuesta-millonaria-el-proyecto-de-avellanas-que-quiere-transformar-la-patagonia/"], ["https://www.rionegro.com.ar/rural/el-alto-valle-debe-tomar-en-la-fruticultura-el-mismo-camino-que-brasil-en-granos/", "https://www.rionegro.com.ar/rural/escuela-agraria-alto-valle-este-el-semillero-educativo-de-villa-regina-que-prepara-a-260-futuros-tecnicos-agropecuarios/", "https://www.rionegro.com.ar/rural/llego-de-italia-a-los-9-anos-y-lleva-mas-de-70-dedicados-a-la-produccion-de-peras-y-manzanas-en-la-patagonia/", "https://www.rionegro.com.ar/rural/en-el-valle-inferior-un-criadero-porcino-apuesta-a-la-produccion-intensiva-y-la-genetica-para-consolidar-su-crecimiento-4522888/", "https://www.rionegro.com.ar/rural/produce-1-500-abejas-reinas-por-temporada-el-vuelo-magico-de-la-genetica-apicola-en-lamarque/", "https://www.rionegro.com.ar/rural/a-fuerza-de-trabajo-y-una-mirada-siempre-optimista-construyo-junto-a-su-familia-un-gran-presente-en-la-horticultura-de-la-patagonia/", "https://www.rionegro.com.ar/rural/se-instalaron-en-el-valle-inferior-crecieron-con-la-fruta-y-desde-hace-decadas-la-convierten-en-sus-propios-productos/", "https://www.rionegro.com.ar/rural/vendio-su-casa-compro-una-chacra-en-la-patagonia-y-hoy-produce-25-000-kilos-por-hectarea-de-un-cultivo-inusual/", "https://www.rionegro.com.ar/rural/empezaron-como-una-cooperativa-en-mendoza-y-hoy-su-pure-de-frutas-llega-a-los-5-continentes-y-a-la-cajita-feliz-de-mc-donalds-4536804/", "https://www.rionegro.com.ar/rural/viajo-desde-buenos-aires-para-picar-maiz-en-la-patagonia-y-se-llevo-una-sorpresa-total-nunca-me-imagine/", "https://www.rionegro.com.ar/rural/empezo-como-pasante-en-un-centro-de-esqui-y-hoy-desarrolla-desde-la-patagonia-proyectos-de-energias-renovables-para-campos-de-todo-el-pais/", "https://www.rionegro.com.ar/rural/huyo-de-la-guerra-y-fue-repartidor-de-fruta-productor-constructor-y-docente-pero-encontro-su-lugar-en-el-riego-y-la-defensa-de-heladas/"], ["https://www.rionegro.com.ar/rural/plantaron-un-inusual-cultivo-en-la-patagonia-no-sabian-que-hacer-con-la-cosecha-pero-una-idea-en-su-luna-de-miel-lo-cambio-todo/", "https://www.rionegro.com.ar/rural/tras-jubilarse-reconstruyo-una-chacra-abandonada-y-termino-encontrando-su-lugar-entre-lavandas-en-la-patagonia/", "https://www.rionegro.com.ar/rural/de-familia-de-vinateros-a-los-72-anos-sigue-apostando-a-la-produccion-de-peras-y-manzanas-en-la-patagonia/", "https://www.rionegro.com.ar/rural/empezaron-con-tres-colmenas-y-hoy-producen-1-500-kilos-anuales-de-miel-artesanal-en-la-patagonia/", "https://www.rionegro.com.ar/rural/se-enamoraron-en-la-patagonia-y-en-solo-tres-meses-levantaron-8-invernaderos-para-vivir-de-sus-cultivos/", "https://www.rionegro.com.ar/rural/radiografia-de-la-patagonia-la-tecnologia-que-logra-escanear-el-suelo-con-precision-milimetrica/", "https://www.rionegro.com.ar/rural/es-de-buenos-aires-fue-un-pionero-del-picado-de-maiz-en-la-patagonia-y-paso-de-trabajar-85-a-1-800-hectareas-en-rio-negro/", "https://www.rionegro.com.ar/rural/tiene-74-anos-y-mantiene-viva-la-chacra-que-su-familia-eligio-hace-un-siglo-para-producir-fruta-en-la-patagonia/", "https://www.rionegro.com.ar/rural/el-fuego-arraso-con-su-produccion-pero-una-idea-a-tiempo-salvo-el-negocio-la-transformacion-de-una-historica-chacra-de-la-patagonia/", "https://www.rionegro.com.ar/rural/llegaron-a-viedma-en-1982-y-las-crisis-los-empujaron-a-la-ganaderia-hoy-sus-hijos-continuan-el-legado-en-la-patagonia/", "https://www.rionegro.com.ar/rural/llega-la-solucion-esperada-para-la-produccion-fruticola-del-alto-valle-nos-equipara-con-el-resto-del-mundo/", "https://www.rionegro.com.ar/rural/la-mujer-que-impuso-su-sello-en-la-ganaderia-bovina-de-la-patagonia-esto-es-mi-vida/", "https://www.rionegro.com.ar/rural/con-el-viento-y-el-mar-como-aliados-una-bodega-de-la-patagonia-produce-30-000-botellas-de-vino-artesanal-al-ano/", "https://www.rionegro.com.ar/rural/la-nueva-bodega-de-la-patagonia-que-esta-lista-para-producir-645-000-litros-de-vino-por-ano/"], ["https://www.rionegro.com.ar/rural/llego-desde-buenos-aires-a-la-patagonia-por-un-proyecto-de-trufas-y-termino-apostando-al-fruto-seco-estrella-de-la-chocolateria/", "https://www.rionegro.com.ar/rural/el-pionero-de-la-cria-y-oferta-de-carne-de-wagyu-en-la-patagonia-esta-en-neuquen/", "https://www.rionegro.com.ar/rural/es-un-orgullo-que-mi-abuelo-vea-esto-la-historia-de-una-familia-fruticola-de-la-patagonia-que-volvio-al-mercado-con-la-tercera-generacion/", "https://www.rionegro.com.ar/rural/es-de-misiones-se-asocio-con-un-bolsonense-y-hoy-producen-en-la-patagonia-dulces-de-frutas-que-llegan-hasta-las-cataratas-del-iguazu/", "https://www.rionegro.com.ar/rural/se-conocieron-cambiando-plantines-y-hoy-transforman-un-invernadero-que-le-gana-al-viento-de-la-patagonia-4609317/", "https://www.rionegro.com.ar/rural/chivos-corderos-vacas-y-caballos-el-mix-del-campo-dona-elsa-en-espinazo-del-zorro-en-pleno-corazon-de-neuquen/", "https://www.rionegro.com.ar/rural/llego-desde-salta-sin-experiencia-en-el-campo-y-hoy-produce-alimentos-en-un-invernadero-de-la-patagonia/", "https://www.rionegro.com.ar/rural/el-olivar-que-nacio-en-2009-y-este-ano-alcanzo-una-produccion-record-en-el-corazon-de-vaca-muerta-4613553/", "https://www.rionegro.com.ar/rural/el-productor-que-hizo-horticultura-y-fruticultura-durante-anos-en-valle-medio-hasta-que-encontro-su-cultivo-ideal-para-poder-planificar-y-crecer/", "https://www.rionegro.com.ar/rural/gracias-a-un-clasificado-en-el-diario-ya-llevan-transformadas-mas-de-1-000-hectareas-de-desierto-en-la-patagonia/", "https://www.rionegro.com.ar/rural/la-familia-que-llego-desde-japon-aposto-por-la-patagonia-y-hoy-mantiene-viva-una-tradicion-entre-flores-e-invernaderos/", "https://www.rionegro.com.ar/rural/nunca-pense-llegar-a-esto-fue-electricista-en-chubut-cosechador-en-el-alto-valle-y-hoy-es-el-padre-de-un-campo-ganadero-en-rio-negro/", "https://www.rionegro.com.ar/rural/de-criar-ovejas-a-criar-vacas-el-camino-de-una-reconocida-familia-ganadera-de-valle-medio-que-ya-transita-la-cuarta-generacion/", "https://www.rionegro.com.ar/rural/llego-a-la-patagonia-sin-experiencia-y-encontro-el-cultivo-ideal-de-una-fruta-para-crecer-en-la-produccion/", "https://www.rionegro.com.ar/rural/una-locura-llego-a-producir-40-toneladas-de-materia-seca-y-3-900-kilos-de-carne-por-hectarea-en-choele-choel/", "https://www.rionegro.com.ar/rural/recuperaron-un-antiguo-cultivo-en-una-chacra-abandonada-de-la-patagonia-y-hoy-transforman-su-cosecha-en-vinos-de-alta-gama/", "https://www.rionegro.com.ar/rural/un-tropiezo-y-volver-a-empezar-con-16-vacas-madres-el-plan-de-un-joven-productor-de-roca-para-construir-una-ganaderia-integrada/"], ["https://www.rionegro.com.ar/rural/don-alfredo-cuatro-decadas-de-recetas-intactas-y-arraigo-regional-que-crecen-en-el-corazon-de-luis-beltran/", "https://www.rionegro.com.ar/rural/un-emprendimiento-que-desafio-la-tradicion-fruticola-del-alto-valle-la-chacra-que-iba-a-tener-2-o-3-canchas-de-polo-pero-hoy-tiene-15-hectareas-de-nogales/", "https://www.rionegro.com.ar/rural/por-vaca-muerta-reemplazo-la-fruticultura-por-el-cereal-mas-producido-del-mundo-y-lo-convirtio-en-la-base-de-su-ganaderia/", "https://www.rionegro.com.ar/rural/llego-desde-chile-siendo-un-nino-empezo-trabajando-a-porcentaje-y-hoy-cultiva-100-hectareas-de-cebolla-en-la-patagonia/", "https://www.rionegro.com.ar/rural/sufrio-tres-anos-seguidos-de-granizo-pero-siguio-con-la-fruticultura-en-la-patagonia-el-cuarto-ano-le-dio-un-premio-inesperado/", "https://www.rionegro.com.ar/rural/60-000-ovejas-esquiladas-por-temporada-el-equipo-que-nunca-se-detiene-en-la-region-sur-rionegrina/", "https://www.rionegro.com.ar/rural/empezaron-con-una-rotiseria-atravesaron-sequias-y-nunca-dejaron-de-reinvertir-hoy-desarrollan-un-modelo-ganadero-en-casi-8-000-hectareas-de-la-patagonia/", "https://www.rionegro.com.ar/rural/un-aviso-de-colonizacion-en-un-diario-suizo-basto-para-cambiar-el-destino-de-una-familia-y-ligar-su-historia-para-siempre-a-la-tierra-de-la-patagonia/", "https://www.rionegro.com.ar/rural/una-empresa-emblematica-de-roca-que-nacio-con-700-ponedoras-blancas-y-hoy-produce-casi-38-000-huevos-por-dia/", "https://www.rionegro.com.ar/rural/pateo-el-tablero-y-empezo-de-cero-hace-siete-anos-aposto-a-la-ganaderia-y-hoy-tiene-560-vacas-madres-en-un-oasis-de-la-patagonia-4650842/", "https://www.rionegro.com.ar/rural/sin-vinedos-propios-una-pareja-impulsa-una-bodega-de-garaje-que-apuesta-por-el-vino-en-la-patagonia/", "https://www.rionegro.com.ar/rural/dejo-su-trabajo-para-emprender-a-los-58-anos-hoy-tiene-un-vinedo-de-17-hectareas-en-neuquen-y-exporta-sus-vinos-al-mundo/", "https://www.rionegro.com.ar/rural/calidad-color-e-integracion-tres-claves-para-pelearla-en-la-fruticultura-de-la-norpatagonia/"], ["https://www.rionegro.com.ar/rural/produce-10-veces-mas-de-lo-que-sono-cuando-empezo-y-abastece-de-alimentos-balanceados-a-toda-la-patagonia/", "https://www.rionegro.com.ar/rural/empezaron-con-una-chacra-de-cinco-hectareas-y-hoy-venden-casi-4-millones-de-kilos-de-fruta-al-ano-en-la-patagonia/", "https://www.rionegro.com.ar/rural/un-campo-que-ya-transita-su-cuarta-generacion-en-la-cria-ovina-en-la-patagonia/", "https://www.rionegro.com.ar/rural/llego-a-la-patagonia-atraido-por-un-proyecto-y-termino-construyendo-una-vida-entre-avellanas-y-ganaderia/", "https://www.rionegro.com.ar/rural/cuatro-decadas-de-pasion-por-la-genetica-ganadera-en-la-patagonia/", "https://www.rionegro.com.ar/rural/la-cabana-que-conquisto-con-el-toro-rip-el-gran-campeon-angus-de-palermo-2026/", "https://www.rionegro.com.ar/rural/recibio-un-campo-de-84-leguas-que-no-daba-plata-cambio-la-forma-de-manejarlo-y-hoy-enfrenta-la-sequia-en-el-desierto-de-la-patagonia-4683364/", "https://www.rionegro.com.ar/rural/pasaron-la-pandemia-en-un-trailer-en-una-chacra-de-la-patagonia-y-la-transformaron-hoy-producen-18-000-kilos-de-alfalfa-por-hectarea/", "https://www.rionegro.com.ar/rural/una-chacra-fruticola-de-seis-hectareas-en-la-patagonia-que-paso-de-una-crisis-profunda-a-ser-organica-y-sustentable/", "https://www.rionegro.com.ar/rural/hace-20-anos-apostaron-por-una-produccion-inusual-en-la-patagonia-y-hoy-venden-mas-de-80-hierbas-desde-salta-a-ushuaia/", "https://www.rionegro.com.ar/rural/era-comerciante-compro-un-campo-abandonado-y-30-anos-despues-produce-carne-y-cultivos-en-la-patagonia/", "https://www.rionegro.com.ar/rural/una-cooperativa-fruticola-de-la-patagonia-que-supero-los-50-anos-de-funcionamiento-concentra-el-trabajo-de-mas-de-100-productores-y-tiene-su-propia-sidra/", "https://www.rionegro.com.ar/rural/el-enologo-que-puso-a-la-patagonia-en-una-botella-creo-una-sidra-de-hielo-un-espumante-de-petalos-de-tulipan-y-prepara-uno-de-frambuesas-para-una-chocolateria-top-de-bariloche/", "https://www.rionegro.com.ar/rural/de-trabajar-a-mano-a-producir-3-500-toneladas-al-ano-de-uno-de-los-principales-insumos-de-la-ganaderia-en-la-patagonia/", "https://www.rionegro.com.ar/rural/compraron-una-chacra-en-la-patagonia-donde-se-cultivaba-lupulo-plantaron-8-hectareas-de-vinedos-y-hoy-elaboran-40-000-litros-de-vino/", "https://www.rionegro.com.ar/rural/alvaro-superstar-compraron-tres-vacas-de-pedigree-en-liquidacion-hace-20-anos-y-ahora-vendieron-el-50-de-un-toro-angus-colorado-en-300-millones-de-pesos/", "https://www.rionegro.com.ar/rural/che-carlitos-y-si-compramos-un-poco-de-tierra-el-geologo-que-cambio-el-petroleo-por-los-frutos-secos-en-la-patagonia/", "https://www.rionegro.com.ar/rural/tecnologia-y-manejo-de-plagas-para-una-fruticultura-cada-vez-mas-exigente/", "https://www.rionegro.com.ar/rural/querian-producir-algo-diferente-y-hoy-cultivan-3-000-plantas-por-mes-en-un-invernadero-de-la-patagonia/"], ["https://www.rionegro.com.ar/rural/una-multinacional-lo-eligio-para-instalar-en-la-patagonia-su-unica-fabrica-fuera-de-italia-30-anos-despues-la-historia-regresa-a-donde-todo-empezo/", "https://www.rionegro.com.ar/rural/llegaron-desde-buenos-aires-y-echaron-raices-en-el-campo-tres-generaciones-despues-siguen-produciendo-en-la-patagonia/", "https://www.rionegro.com.ar/rural/la-chacra-es-su-vida-y-a-los-83-anos-francisco-continua-con-la-produccion-de-peras-y-manzanas-junto-a-su-esposa-maria-y-uno-de-sus-hijos-en-puente-cero/", "https://www.rionegro.com.ar/rural/una-herramienta-que-busca-darle-mas-tiempo-y-calidad-a-la-fruta/", "https://www.rionegro.com.ar/rural/dejo-de-producir-peras-y-se-diferencio-en-la-fruticultura-de-la-patagonia-planto-la-mitad-de-sus-chacras-con-estos-frutales/", "https://www.rionegro.com.ar/rural/la-firma-de-la-patagonia-que-se-especializo-y-se-adapto-para-consolidarse-como-un-proveedor-lider-de-la-fruticultura/", "https://www.rionegro.com.ar/rural/un-punado-de-animales-muchas-ganas-de-crecer-y-una-vision-comercial-que-ayuda-a-pequenos-crianceros-asi-es-el-corazon-de-este-campo-familiar-en-alumine/", "https://www.rionegro.com.ar/rural/el-collar-inteligente-que-se-desarrolla-en-rio-negro-para-monitorear-el-ganado-en-la-patagonia-4723270/", "https://www.rionegro.com.ar/rural/son-de-mendoza-producen-insumos-esenciales-para-la-fruticultura-y-renuevan-su-apuesta-por-el-alto-valle/", "https://www.rionegro.com.ar/rural/cebolla-para-vender-cultivos-para-alimentar-y-ganado-para-engordar-asi-una-familia-produce-en-la-patagonia/", "https://www.rionegro.com.ar/rural/una-leyenda-de-la-ganaderia-ovina-en-la-patagonia-a-punto-de-cumplir-88-anos-estuvo-como-jurado-en-la-expo-de-viedma-y-cuenta-su-historia/", "https://www.rionegro.com.ar/rural/la-firma-que-nacio-en-la-gran-crisis-argentina-de-la-mano-de-la-fruticultura-de-la-patagonia-y-hoy-llega-al-agro-de-todo-el-pais/", "https://www.rionegro.com.ar/rural/luego-de-anos-de-trabajo-en-vaca-muerta-y-de-ahorro-german-cumplio-el-sueno-de-la-chacra-propia-en-la-patagonia/", "https://www.rionegro.com.ar/rural/cabana-don-enrique-en-villalonga-genetica-para-producir-en-campos-donde-la-adaptacion-no-se-negocia/", "https://www.rionegro.com.ar/rural/joaquin-tenia-22-anos-cuando-por-un-imprevisto-se-hizo-cargo-de-las-40-hectareas-de-frutas-de-la-familia-en-rio-negro-dos-anos-despues-la-chacra-tiene-su-sello/", "https://www.rionegro.com.ar/rural/sociedad/el-lugar-sonado-de-la-patagonia-una-estancia-de-guardia-mitre-combina-produccion-turismo-y-tulipanes/", "https://www.rionegro.com.ar/rural/que-ves-cuando-me-ves-uno-de-los-jurados-de-la-46-expo-rural-de-choele-choel-cuenta-sobre-su-trabajo-en-la-pista-4741263/"], ["https://www.rionegro.com.ar/rural/la-fruticultura-de-la-patagonia-y-el-recambio-generacional-tiene-24-anos-y-es-parte-de-la-chacra-familiar-desde-que-termino-el-secundario/", "https://www.rionegro.com.ar/rural/en-general-conesa-dos-hermanas-dan-continuidad-a-un-proyecto-ganadero-familiar-que-paso-de-criar-ovejas-a-bovinos-hereford/", "https://www.rionegro.com.ar/rural/descubri-mi-proposito-tras-perder-hectareas-de-nogales-virginia-planto-un-cultivo-inusual-y-transformo-su-chacra-en-la-patagonia/", "https://www.rionegro.com.ar/rural/drones-agricolas-en-la-patagonia-la-tecnologia-que-permite-fumigar-con-solo-10-litros-de-agua-por-hectarea/", "https://www.rionegro.com.ar/rural/aprendia-de-memoria-el-linaje-de-cada-vaca-y-termino-siendo-jurado-en-las-grandes-pistas-de-la-ganaderia/", "https://www.rionegro.com.ar/rural/redescubri-la-tierra-se-mudaron-de-la-ciudad-a-una-chacra-en-la-patagonia-y-cambiaron-sus-profesiones-por-la-alfalfa-y-el-turismo/", "https://www.rionegro.com.ar/rural/de-traer-angus-cuando-solo-habia-ovejas-en-rio-negro-a-debutar-como-anfitriones-de-un-clasico-remate-anual/", "https://www.rionegro.com.ar/rural/vacas-invernaderos-huevos-y-dulces-asi-es-la-escuela-de-la-patagonia-donde-se-aprende-produciendo/", "https://www.rionegro.com.ar/rural/chaco-o-el-sur-la-eleccion-de-un-inmigrante-italiano-que-dio-origen-a-una-firma-con-mas-de-1-000-hectareas-de-frutales/", "https://www.rionegro.com.ar/rural/compraron-la-chacra-que-nadie-queria-y-hoy-cosechan-8-000-kilos-por-hectarea-del-rubi-de-la-fruticultura-en-la-patagonia/", "https://www.rionegro.com.ar/rural/llegaron-a-la-patagonia-para-trabajar-la-tierra-y-terminaron-cultivando-el-fruto-seco-estrella-de-la-chocolateria/", "https://www.rionegro.com.ar/rural/como-mejorar-la-eficiencia-ganadera-para-producir-mas-y-mejor-el-aporte-que-hace-un-grupo-de-profesionales-en-valle-medio-con-resultados-que-ya-comienzan-a-ser-palpables/", "https://www.rionegro.com.ar/rural/la-familia-del-valle-de-genoa-en-la-patagonia-que-combina-el-arte-de-la-pasteleria-con-la-pasion-por-la-ganaderia-4773358/", "https://www.rionegro.com.ar/rural/carne-y-fruta-la-dieta-perfecta-la-familia-de-villa-regina-que-tiene-su-fuerte-en-la-fruticultura-pero-ahora-ya-cosecha-los-primeros-premios-con-sus-ejemplares-angus/"], ["https://www.rionegro.com.ar/rural/tiene-70-anos-cambio-el-rumbo-de-su-chacra-fruticola-en-la-patagonia-y-hoy-tiene-una-bodega-que-produce-hasta-30-000-litros-de-vino-al-ano/", "https://www.rionegro.com.ar/rural/nacio-como-tambo-lechero-y-hoy-es-una-cabana-de-reproductores-angus-y-hereford-con-proyeccion-en-toda-la-patagonia/", "https://www.rionegro.com.ar/rural/una-multinacional-desembarca-en-el-alto-valle-y-propone-un-cambio-en-el-uso-de-bines-en-la-fruticultura-es-imperativa-la-transicion/", "https://www.rionegro.com.ar/rural/ella-dejo-la-docencia-y-el-se-bajo-del-camion-para-trabajar-la-tierra-continuan-un-legado-familiar-en-la-patagonia/", "https://www.rionegro.com.ar/rural/compro-una-chacra-con-frutales-abandonada-en-la-patagonia-y-hoy-trabajan-para-ponerla-de-pie-otra-vez/", "https://www.rionegro.com.ar/rural/llego-a-la-patagonia-hace-30-anos-encontro-su-lugar-como-productor-horticola-y-nunca-dejo-de-cosechar-hay-que-saber-valorar-esta-tierra/", "https://www.rionegro.com.ar/rural/producen-alfalfa-en-una-chacra-de-rio-negro-por-una-causa-nobleeste-proyecto-nos-cambio-la-vida/", "https://www.rionegro.com.ar/rural/empezo-a-experimentar-con-gin-y-hoy-busca-conquistar-la-patagonia-con-seis-variedades-propias/", "https://www.rionegro.com.ar/rural/compro-un-vinedo-de-22-hectareas-en-la-patagonia-que-llevaba-seis-anos-improductivo-busca-producir-150-mil-litros-y-exportar-botellas-a-inglaterra-y-francia/", "https://www.rionegro.com.ar/rural/tiene-21-anos-crecio-entre-chacras-en-la-patagonia-y-hoy-comercializa-18-000-kilos-de-fruta-por-semana-4797062/", "https://www.rionegro.com.ar/rural/es-consignatario-de-hacienda-pero-decidio-ir-mas-alla-el-joven-de-choele-choel-que-tambien-engorda-sus-propios-animales/", "https://www.rionegro.com.ar/rural/tras-trabajar-en-ee-uu-debio-elegir-entre-las-sierras-de-cordoba-y-la-patagonia-hoy-es-uno-de-los-mayores-productores-de-frutas-finas-de-neuquen/", "https://www.rionegro.com.ar/rural/en-tierra-de-peras-y-manzanas-aposto-por-el-rubi-de-la-fruticultura-en-la-patagonia-y-llego-a-cosechar-60-000-kilos/", "https://www.rionegro.com.ar/rural/su-abuelo-trajo-plantas-de-inglaterra-hace-60-anos-hoy-cultivan-6-000-ejemplares-y-elaboran-un-gin-premiado-en-la-patagonia-4804257/", "https://www.rionegro.com.ar/rural/volvio-a-viedma-y-encontro-en-las-gallinas-un-emprendimiento-que-crece-en-el-corazon-de-la-patagonia-4812219/", "https://www.rionegro.com.ar/rural/en-la-patagonia-una-empresa-pesquera-apuesta-a-transformar-la-materia-prima-y-ampliar-su-produccion/", "https://www.rionegro.com.ar/rural/en-un-pueblo-de-5-000-habitantes-de-la-patagonia-esta-el-mayor-polo-de-cerezas-del-pais-alli-una-firma-apunta-a-los-2-000-000-de-kilos-anuales/", "https://www.rionegro.com.ar/rural/su-abuelo-llego-de-italia-hace-100-anos-y-planto-vides-en-la-patagonia-hoy-tiene-96-000-plantas-y-elabora-120-000-litros-de-vino-en-roca/", "https://www.rionegro.com.ar/rural/en-2001-comenzo-su-propia-produccion-ganadera-en-la-patagonia-hoy-trabajan-mas-de-300-hectareas-y-sus-hijos-continuan-el-legado/"], ["https://www.rionegro.com.ar/rural/un-productor-de-valle-medio-comercializa-ciruelas-con-un-inusual-destino-siguio-los-pasos-de-su-padre-en-el-negocio-fruticola-y-genera-150-toneladas/", "https://www.rionegro.com.ar/rural/llego-de-buenos-aires-sin-experiencia-en-el-campo-creo-un-centro-ecuestre-en-la-patagonia-y-hoy-entrena-y-cuida-43-caballos/", "https://www.rionegro.com.ar/rural/el-rincon-de-la-patagonia-donde-crecen-cerezas-y-nogales-una-chacra-que-apuesta-a-la-produccion-entre-las-bardas-y-el-rio-negro/", "https://www.rionegro.com.ar/rural/empezaron-con-10-vacas-y-ahora-manejan-155-hectareas-de-produccion-organica-en-un-paraiso-de-la-patagonia/", "https://www.rionegro.com.ar/rural/dejo-prefectura-compro-una-chacra-y-aposto-por-las-avellanas-la-historia-de-una-familia-productora-en-rio-negro/", "https://www.rionegro.com.ar/rural/hace-20-anos-apostaron-por-un-cultivo-incipiente-en-el-alto-valle-y-hoy-producen-160-toneladas-al-ano-como-es-la-produccion-de-pimientos-bajo-cubierta-4835414/", "https://www.rionegro.com.ar/rural/en-el-corazon-de-valle-medio-heredo-un-campo-ovino-de-comienzos-del-siglo-xx-y-hoy-junto-a-su-hijo-en-unas-11-500-hectareas-se-dedican-a-la-cria-en-secano/", "https://www.rionegro.com.ar/rural/una-charla-inesperada-lo-acerco-a-los-vinedos-de-la-patagonia-cultivo-una-variedad-en-auge-y-hoy-elabora-100-000-botellas-de-un-vino-que-cruza-el-oceano/"]],LISTAS=[{"id": 4422065, "fecha": "2026-01-04", "localidad": "General Roca", "titulo": "Recibió 32 colmenas a los 13 años y sigue en la apicultura", "descripcion": "Carlos Levín está al frente de Miel Río Negro, que trabaja con más de 40 productores.", "autor": "Miguel Vergara", "credito": "Archivo", "foto": "https://www.rionegro.com.ar/wp-content/uploads/2025/12/Roca-Miel-Rio-Negro-Carlos-Levin-Juan-Thomes-9.jpg", "ancho": 1800, "alto": 1200, "zona": [0.28, 0.01, 0.65, 0.97], "mes": 1}, {"id": 4430473, "fecha": "2026-01-11", "localidad": "Allen", "titulo": "El brandy de pera que sale en botellas numeradas", "descripcion": "Gianluca Di Battista lo destila con fruta de su propia chacra. En 2025 hizo 80 botellas.", "autor": "Miguel Vergara", "credito": null, "foto": "https://www.rionegro.com.ar/wp-content/uploads/2026/01/6W4A5056.jpg", "ancho": 905, "alto": 603, "zona": [0.5, 0.1, 0.82, 0.95], "mes": 1}, {"id": 4430389, "fecha": "2026-01-11", "localidad": "Cipolletti", "titulo": "Empezó con 50 pollos y fundó la mayor avícola de la Patagonia", "descripcion": "Roberto Maionchi dejó el galpón de empaque a los 22 años y creó Pollolín.", "autor": "Alan Agustini", "credito": "Florencia Salto", "foto": "https://www.rionegro.com.ar/wp-content/uploads/2026/01/Cipolletti-Pollolin-salto-36.jpg", "ancho": 1800, "alto": 1200, "zona": [0.19, 0.3, 0.79, 0.96], "mes": 1}, {"id": 4421828, "fecha": "2026-01-04", "localidad": "Villa Regina", "titulo": "Creó una bandeja inflable para que la fruta llegue sin golpes", "descripcion": "Diego Ramallo, fruticultor, desarrolló Moldup: pesa 22 gramos y es 100% reciclable.", "autor": "Alan Agustini", "credito": null, "foto": "https://www.rionegro.com.ar/wp-content/uploads/2026/01/Moldup-bandeja-fruticultura.jpg", "ancho": 1800, "alto": 1093, "zona": [0.25, 0.07, 0.74, 0.8], "mes": 1}, {"id": 4422073, "fecha": "2026-01-04", "localidad": "Viedma", "titulo": "Del básquet profesional en Italia a criar Angus en Río Negro", "descripcion": "Federico Gilardi volvió en 2014 y registró la cabaña Don Juan en 2018.", "autor": "Miguel Vergara", "credito": null, "foto": "https://www.rionegro.com.ar/wp-content/uploads/2026/01/Sin-titulo6-1800.jpg", "ancho": 1800, "alto": 1012, "zona": [0.13, 0.28, 0.72, 0.86], "mes": 1}, {"id": 4436961, "fecha": "2026-01-18", "localidad": "General Conesa", "titulo": "De verdulero a invertir US$ 50 millones en alfalfa", "descripcion": "Pablo Ríos prevé tener 2.300 hectáreas bajo riego en un campo sobre la ruta 250.", "autor": "Alan Agustini", "credito": "Florencia Salto", "foto": "https://www.rionegro.com.ar/wp-content/uploads/2026/01/Conesa-Proarco-desarrollo-de-Campo-Pablo-Rios-salto-19.jpg", "ancho": 1800, "alto": 1163, "zona": [0.36, 0.38, 0.6, 0.92], "mes": 1}, {"id": 4436866, "fecha": "2026-01-17", "localidad": "Carmen de Patagones", "titulo": "Una familia y la mejor cabaña Hereford de la Patagonia", "descripcion": "Gabriel Jaca lleva adelante La Txapela, con 140 vacas madres y unas 600 hectáreas.", "autor": "Miguel Vergara", "credito": null, "foto": "https://www.rionegro.com.ar/wp-content/uploads/2026/01/WhatsApp-Image-2026-01-13-at-4.46.38-PM-1800.jpg", "ancho": 1800, "alto": 1350, "zona": [0.03, 0.16, 1, 0.9], "mes": 1}, {"id": 4430459, "fecha": "2026-01-11", "localidad": "Villa Manzano", "titulo": "Voló por primera vez a los 18 y el Alto Valle le cambió la vida", "descripcion": "Daniel Arno produce y empaca fruta, con cámaras para 60 mil bins.", "autor": "Miguel Vergara", "credito": null, "foto": "https://www.rionegro.com.ar/wp-content/uploads/2026/01/arno-tapa.jpg", "ancho": 1800, "alto": 1111, "zona": [0.06, 0.01, 0.99, 0.6], "mes": 1}, {"id": 4434333, "fecha": "2026-01-18", "localidad": "Trevelin", "titulo": "Rapanui suma un campo para producir sus propias frambuesas", "descripcion": "Plantó las primeras 20 hectáreas y proyecta llegar a 100, según su CEO, Aldo Fenoglio.", "autor": "Lorena Roncarolo", "credito": "Marcelo Martinez", "foto": "https://www.rionegro.com.ar/wp-content/uploads/2026/01/BCHE-Aldo-Fenoglio-Rapanui-001.jpg", "ancho": 3400, "alto": 2267, "zona": [0.37, 0.15, 0.7, 0.75], "mes": 1}, {"id": 4443257, "fecha": "2026-01-25", "localidad": "Viedma", "titulo": "“La reina de las pasturas”: alfalfa de Viedma para exportar", "descripcion": "La familia Núñez produce unas 3.600 toneladas al año y se las vende a la española Nafosa.", "autor": "Alan Agustini", "credito": "Florencia Salto", "foto": "https://www.rionegro.com.ar/wp-content/uploads/2026/01/Viedma-productor-de-alfalfa-y-maiz-salto-17.jpg", "ancho": 1800, "alto": 1160, "zona": [0.43, 0.45, 0.6, 0.97], "mes": 1}, {"id": 4442548, "fecha": "2026-01-24", "localidad": "Fernández Oro", "titulo": "La idea nació en la facultad y hoy son snacks de manzana", "descripcion": "Los primos Arcucci, Pucheta y Olleac fundaron Fruch, que ya tiene 20 empleados.", "autor": "Miguel Vergara", "credito": null, "foto": "https://www.rionegro.com.ar/wp-content/uploads/2026/01/Sin-titulo2-1800.jpg", "ancho": 1800, "alto": 1199, "zona": [0.05, 0.28, 0.84, 0.95], "mes": 1}, {"id": 4454938, "fecha": "2026-02-08", "localidad": "Añelo", "titulo": "“Es como venderles chocolates a los suizos”", "descripcion": "SeNeu produce aceite de oliva en pleno Vaca Muerta. Sus olivos ocupan 80 hectáreas.", "autor": "Alan Agustini", "credito": "Florencia Salto", "foto": "https://www.rionegro.com.ar/wp-content/uploads/2026/02/olivos-olivicultura-patagonia-neuquen-vaca-muerta-aceite-de-oliva-salto.jpg", "ancho": 600, "alto": 323, "zona": [0.45, 0.12, 0.75, 0.95]}, {"id": 4466243, "fecha": "2026-02-15", "localidad": "General Roca", "titulo": "La “gran huerta” que imaginó en Bolivia se hizo realidad en Roca", "descripcion": "Quintín Rojas llegó al Alto Valle en 2010. Hoy trabaja unas 85 hectáreas.", "autor": "Miguel Vergara", "credito": "Archivo", "foto": "https://www.rionegro.com.ar/wp-content/uploads/2026/02/Roca-Quintin-Rojas-horticultor-Juan-Thomes-12-1.jpg", "ancho": 600, "alto": 398, "zona": [0.55, 0.01, 0.9, 0.85]}, {"id": 4473246, "fecha": "2026-02-22", "localidad": "Neuquén", "titulo": "Veinte años de cría de caballos Cuarto de Milla", "descripcion": "Estancia Alinco, en la estepa, tiene entre 15 y 20 yeguas madres y cuatro padrillos.", "autor": "Miguel Vergara", "credito": null, "foto": "https://www.rionegro.com.ar/wp-content/uploads/2026/02/WhatsApp-Image-2026-02-12-at-5.43.55-PM31800.jpg", "ancho": 600, "alto": 304, "zona": [0.6, 0.16, 0.99, 0.97]}, {"id": 4490095, "fecha": "2026-03-08", "localidad": "San Patricio del Chañar", "titulo": "La familia que impulsó el mayor polo del vino patagónico", "descripcion": "Los Viola están al frente de Bodega Malma, con unas 140 hectáreas de viñedos.", "autor": "Alan Agustini", "credito": "Florencia Salto", "foto": "https://www.rionegro.com.ar/wp-content/uploads/2026/03/ana-viola-bodega-neuquen-vitivinicultura-patagonia-vino-vinedo.jpg", "ancho": 600, "alto": 399, "zona": [0.4, 0.18, 0.63, 0.95]}, {"id": 4509440, "fecha": "2026-03-21", "localidad": "General Roca", "titulo": "A los 99 años y sin ver, sigue en la fruticultura", "descripcion": "Julio Diez todavía lustra la fruta en el galpón de la chacra familiar.", "autor": "Alan Agustini", "credito": null, "foto": "https://www.rionegro.com.ar/wp-content/uploads/2026/03/Roca-Julio-Diez-Fruticultor-ciego-fruticultura-alto-valle-rio-negro-paragonia-salto-28.jpg", "ancho": 600, "alto": 396, "zona": [0.19, 0.34, 0.61, 0.9]}, {"id": 4511175, "fecha": "2026-03-22", "localidad": "Centenario", "titulo": "De la danza a manejar 70 hectáreas de olivos", "descripcion": "Mariana Mauad lidera Praderas Neuquinas, que produce cerca de 40.000 litros de aceite por año.", "autor": "Alan Agustini", "credito": "Gentileza Mariana Mauad", "foto": "https://www.rionegro.com.ar/wp-content/uploads/2026/03/mariana-mauad-olivicultura-cata-aceite-de-oliva-neuquen-patagonia-e1774150347782.jpeg", "ancho": 600, "alto": 336, "zona": [0.52, 0.04, 0.84, 0.78]}, {"id": 4533043, "fecha": "2026-04-12", "localidad": "Villa Regina", "titulo": "La escuela que forma a 260 futuros técnicos agropecuarios", "descripcion": "La Escuela Agraria Alto Valle Este funciona desde 2009.", "autor": "Miguel Vergara", "credito": null, "foto": "https://www.rionegro.com.ar/wp-content/uploads/2026/04/Sin-titulo8-1800.jpg", "ancho": 600, "alto": 375, "zona": [0.22, 0.09, 0.78, 0.84]}, {"id": 4536804, "fecha": "2026-04-13", "localidad": "General Alvear, Mendoza", "titulo": "El puré de frutas que llegó a la Cajita Feliz", "descripcion": "Fénix usa fruta de Mendoza y la Patagonia, y vende a más de 35 países.", "autor": "Alan Agustini", "credito": "Gentileza Germán Perón", "foto": "https://www.rionegro.com.ar/wp-content/uploads/2026/04/german-peron-mariano-peron-fenix-general-alvear-mendoza.jpeg", "ancho": 600, "alto": 398, "zona": [0.38, 0.18, 0.79, 0.92]}, {"id": 4541453, "fecha": "2026-04-18", "localidad": "Cipolletti", "titulo": "Vendió su casa, compró una chacra y hoy cosecha uva de mesa", "descripcion": "Gustavo Liss obtiene unos 25.000 kilos embalados por hectárea.", "autor": "Alan Agustini", "credito": "Florencia Salto", "foto": "https://www.rionegro.com.ar/wp-content/uploads/2026/04/Cipolletti-Productor-de-uva-de-mesa-Gustavo-Liss-alto-valle-patagonia-rio-negro-salto-27.jpg", "ancho": 600, "alto": 449, "zona": [0.44, 0.15, 0.74, 0.85]}, {"id": 4555191, "fecha": "2026-05-03", "localidad": "Valle Inferior", "titulo": "Se jubiló y encontró su lugar entre lavandas", "descripcion": "Laura Grenata cultiva unas 700 plantas en una chacra de 23 hectáreas.", "autor": "Auribel Zuarce", "credito": "Marcelo Ochoa", "foto": "https://www.rionegro.com.ar/wp-content/uploads/2026/04/La-Chacra-De-Las-Lavandas-Patagonia-Marcelo-Ochoa-6.jpeg", "ancho": 600, "alto": 397, "zona": [0.32, 0.05, 0.7, 0.9]}, {"id": 4582496, "fecha": "2026-05-24", "localidad": "San Javier", "titulo": "Vino artesanal con el viento y el mar como aliados", "descripcion": "Juan Alberto Millaman plantó sus primeros viñedos en 2004, en el Valle de Viedma.", "autor": "Auribel Zuarce", "credito": "Gentileza", "foto": "https://www.rionegro.com.ar/wp-content/uploads/2026/05/RN-2-1.jpg", "ancho": 600, "alto": 398, "zona": [0.32, 0.09, 0.71, 0.9]}, {"id": 4592373, "fecha": "2026-05-30", "localidad": "Sarmiento, Chubut", "titulo": "Genética y pasión por el campo para producir campeones", "descripcion": "Nora Baltuska cría Hereford y Angus en Santa Elena, una cabaña con unas 320 madres.", "autor": "Miguel Vergara", "credito": null, "foto": "https://www.rionegro.com.ar/wp-content/uploads/2026/05/WhatsApp-Image-2026-05-27-at-7.02.56-PM1800.jpg", "ancho": 600, "alto": 335, "zona": [0.46, 0.2, 1.0, 0.92]}, {"id": 4599034, "fecha": "2026-06-05", "localidad": "Plottier", "titulo": "El pionero del Wagyu en la Patagonia está en Neuquén", "descripcion": "Lucio Agúndez empezó en 2018 y hoy tiene alrededor de 30 animales.", "autor": "Miguel Vergara", "credito": null, "foto": "https://www.rionegro.com.ar/wp-content/uploads/2026/06/wagyu4.jpg", "ancho": 600, "alto": 448, "zona": [0.48, 0.56, 0.76, 0.92]}, {"id": 4600614, "fecha": "2026-06-07", "localidad": "Espinazo del Zorro", "titulo": "Chivos, corderos, vacas y caballos en el corazón de Neuquén", "descripcion": "Juan Sapag administra Doña Elsa: 350 vacas, 600 ovejas y unas 800 chivas.", "autor": "Miguel Vergara", "credito": null, "foto": "https://www.rionegro.com.ar/wp-content/uploads/2026/06/caprinos-angora1800.jpg", "ancho": 600, "alto": 448, "zona": [0.28, 0.41, 0.8, 0.79]}, {"id": 4611634, "fecha": "2026-06-21", "localidad": "Viedma", "titulo": "Una familia japonesa, entre flores e invernaderos", "descripcion": "Los Tannaka llegaron hace más de cinco décadas. Hoy cultivan más de 30 variedades.", "autor": "Auribel Zuarce", "credito": "Marcelo Ochoa", "foto": "https://www.rionegro.com.ar/wp-content/uploads/2026/06/Patagonia-Flores-Tannaka-Marcelo-Ochoa-3.jpeg", "ancho": 600, "alto": 397, "zona": [0.41, 0.07, 0.84, 0.99]}],LIMITE=30,VERSION='1.5 · 23/12/2026';/* subir el número en cada cambio *//* suplemento de 32: la 1 es tapa y la 32 contratapa */
+const LINKS=[["https://www.rionegro.com.ar/rural/recibio-32-colmenas-de-regalo-cuando-cumplio-13-anos-y-fue-el-inicio-de-55-anos-ligado-a-la-apicultura/", "https://www.rionegro.com.ar/rural/el-brandy-de-pera-que-se-elabora-en-allen-en-botellas-numeradas-y-tiene-un-detalle-que-lo-hace-unico/", "https://www.rionegro.com.ar/rural/trabajaba-en-un-galpon-de-empaque-en-rio-negro-compro-50-pollos-y-fundo-la-mayor-avicola-de-la-patagonia/", "https://www.rionegro.com.ar/rural/algo-habia-que-cambiar-fue-productor-fruticola-en-rio-negro-vio-un-problema-y-creo-una-solucion-inedita/", "https://www.rionegro.com.ar/rural/paso-de-jugar-al-basquet-profesional-en-italia-a-tener-su-propia-cabana-ganadera-en-la-patagonia-con-genetica-de-primer-nivel/", "https://www.rionegro.com.ar/rural/fue-verdulero-en-cordoba-y-hoy-invierte-us50-millones-en-alfalfa-para-transformar-el-desierto-patagonico/", "https://www.rionegro.com.ar/rural/junto-a-su-familia-trabaja-un-campo-de-600-ha-en-secano-y-hoy-tiene-la-mejor-cabana-hereford-puro-de-pedigree-de-la-patagonia/", "https://www.rionegro.com.ar/rural/su-primer-viaje-en-avion-lo-trajo-al-alto-valle-a-los-18-anos-y-cambio-su-destino-para-siempre/", "https://www.rionegro.com.ar/rural/ademas-del-chocolate-rapanui-producira-frambuesas-en-un-campo-de-trevelin/", "https://www.rionegro.com.ar/rural/la-reina-de-las-pasturas-el-cultivo-de-exportacion-que-tine-de-verde-el-desierto-de-la-patagonia/", "https://www.rionegro.com.ar/rural/tuvieron-la-idea-en-la-facultad-y-17-anos-despues-lograron-su-primera-rodaja-de-manzana-bien-seca-hoy-esperan-producir-250-000-paquetes-por-mes/"], ["https://www.rionegro.com.ar/rural/me-vendria-de-10-que-estes-en-la-bodega-de-rio-negro-por-esa-frase-un-enologo-de-mendoza-transformo-la-vitivinicultura-de-la-patagonia/", "https://www.rionegro.com.ar/rural/1-000-hectareas-son-de-buenos-aires-y-armaron-un-mosaico-productivo-en-la-patagonia-con-girasol-y-avellanos-como-estrellas/", "https://www.rionegro.com.ar/rural/esta-cosechadora-se-queda-aca-avanza-la-primera-cosecha-de-trigo-y-avena-en-la-historia-de-santa-cruz/", "https://www.rionegro.com.ar/rural/es-como-venderles-chocolates-a-los-suizos-un-aceite-de-oliva-producido-en-la-patagonia-se-exporta-a-la-meca-de-la-olivicultura/", "https://www.rionegro.com.ar/rural/la-gran-huerta-que-imagino-en-bolivia-se-hizo-realidad-en-roca-con-85-hectareas-para-proveer-verduras-desde-la-cordillera-al-mar/", "https://www.rionegro.com.ar/rural/12-000-kilos-de-maiz-por-hectarea-en-vaca-muerta-la-familia-ganadera-que-apuesta-por-anelo-desde-antes-del-boom/", "https://www.rionegro.com.ar/rural/una-chacra-patagonica-donde-conviven-una-casa-de-adobe-de-1910-la-tradicion-galesa-y-50-anos-de-la-raza-ovina-hampshire-down/", "https://www.rionegro.com.ar/rural/20-anos-de-pasion-y-genetica-en-la-cria-de-caballos-cuarto-de-milla-para-el-duro-trabajo-en-la-patagonia/", "https://www.rionegro.com.ar/rural/llego-quien-me-va-a-reemplazar-la-historia-del-productor-fruticola-de-la-patagonia-destinado-a-hacer-lo-que-ama/", "https://www.rionegro.com.ar/rural/empezo-con-30-vacas-y-hoy-su-cabana-en-rio-negro-es-una-referencia-en-genetica-para-el-circuito-patagonico/"], ["https://www.rionegro.com.ar/rural/de-la-tradicion-familiar-al-mercado-europeo-la-historia-del-angus-argentino-que-cruza-oceanos-y-conquista-mercados-premium/", "https://www.rionegro.com.ar/rural/un-ensayo-de-maiz-en-belisle-que-promete-romper-el-rinde-en-la-region-de-20-000-a-25-000-kilos-de-grano-por-hectarea/", "https://www.rionegro.com.ar/rural/vendia-frutas-para-pagarse-la-facultad-pero-su-suegro-y-la-mayor-fruticola-del-mundo-le-cambiaron-la-vida-en-la-patagonia/", "https://www.rionegro.com.ar/rural/ni-complemento-ni-autoconsumo-la-cabana-del-valle-medio-del-rio-negro-que-apuesta-fuerte-a-los-ovinos/", "https://www.rionegro.com.ar/rural/800-000-litros-de-vino-al-ano-la-emblematica-bodega-de-neuquen-detras-del-mayor-polo-vitivinicola-de-la-patagonia/", "https://www.rionegro.com.ar/rural/una-bodega-de-la-patagonia-exporta-vino-a-la-meca-de-la-vitivinicultura-por-que-el-pinot-noir-es-su-variedad-emblema/", "https://www.rionegro.com.ar/rural/de-la-danza-a-manejar-70-hectareas-de-un-cultivo-milenario-en-la-patagonia-como-llego-a-restaurantes-de-elite-de-argentina/", "https://www.rionegro.com.ar/rural/tiene-99-anos-no-ve-desde-los-80-pero-sigue-en-la-fruticultura-en-la-patagonia-con-una-labor-que-conmueve/", "https://www.rionegro.com.ar/rural/la-fruta-fina-mas-consumida-del-mundo-tiene-su-gran-polo-en-la-patagonia-la-historia-del-pionero-que-la-impulso/", "https://www.rionegro.com.ar/rural/un-ford-38-cargado-con-100-cajones-de-fruta-dio-inicio-a-un-legado-productivo-que-ya-supero-el-centenario-en-el-alto-valle/", "https://www.rionegro.com.ar/rural/de-una-chacra-olvidada-a-una-apuesta-millonaria-el-proyecto-de-avellanas-que-quiere-transformar-la-patagonia/"], ["https://www.rionegro.com.ar/rural/el-alto-valle-debe-tomar-en-la-fruticultura-el-mismo-camino-que-brasil-en-granos/", "https://www.rionegro.com.ar/rural/escuela-agraria-alto-valle-este-el-semillero-educativo-de-villa-regina-que-prepara-a-260-futuros-tecnicos-agropecuarios/", "https://www.rionegro.com.ar/rural/llego-de-italia-a-los-9-anos-y-lleva-mas-de-70-dedicados-a-la-produccion-de-peras-y-manzanas-en-la-patagonia/", "https://www.rionegro.com.ar/rural/en-el-valle-inferior-un-criadero-porcino-apuesta-a-la-produccion-intensiva-y-la-genetica-para-consolidar-su-crecimiento-4522888/", "https://www.rionegro.com.ar/rural/produce-1-500-abejas-reinas-por-temporada-el-vuelo-magico-de-la-genetica-apicola-en-lamarque/", "https://www.rionegro.com.ar/rural/a-fuerza-de-trabajo-y-una-mirada-siempre-optimista-construyo-junto-a-su-familia-un-gran-presente-en-la-horticultura-de-la-patagonia/", "https://www.rionegro.com.ar/rural/se-instalaron-en-el-valle-inferior-crecieron-con-la-fruta-y-desde-hace-decadas-la-convierten-en-sus-propios-productos/", "https://www.rionegro.com.ar/rural/vendio-su-casa-compro-una-chacra-en-la-patagonia-y-hoy-produce-25-000-kilos-por-hectarea-de-un-cultivo-inusual/", "https://www.rionegro.com.ar/rural/empezaron-como-una-cooperativa-en-mendoza-y-hoy-su-pure-de-frutas-llega-a-los-5-continentes-y-a-la-cajita-feliz-de-mc-donalds-4536804/", "https://www.rionegro.com.ar/rural/viajo-desde-buenos-aires-para-picar-maiz-en-la-patagonia-y-se-llevo-una-sorpresa-total-nunca-me-imagine/", "https://www.rionegro.com.ar/rural/empezo-como-pasante-en-un-centro-de-esqui-y-hoy-desarrolla-desde-la-patagonia-proyectos-de-energias-renovables-para-campos-de-todo-el-pais/", "https://www.rionegro.com.ar/rural/huyo-de-la-guerra-y-fue-repartidor-de-fruta-productor-constructor-y-docente-pero-encontro-su-lugar-en-el-riego-y-la-defensa-de-heladas/"], ["https://www.rionegro.com.ar/rural/plantaron-un-inusual-cultivo-en-la-patagonia-no-sabian-que-hacer-con-la-cosecha-pero-una-idea-en-su-luna-de-miel-lo-cambio-todo/", "https://www.rionegro.com.ar/rural/tras-jubilarse-reconstruyo-una-chacra-abandonada-y-termino-encontrando-su-lugar-entre-lavandas-en-la-patagonia/", "https://www.rionegro.com.ar/rural/de-familia-de-vinateros-a-los-72-anos-sigue-apostando-a-la-produccion-de-peras-y-manzanas-en-la-patagonia/", "https://www.rionegro.com.ar/rural/empezaron-con-tres-colmenas-y-hoy-producen-1-500-kilos-anuales-de-miel-artesanal-en-la-patagonia/", "https://www.rionegro.com.ar/rural/se-enamoraron-en-la-patagonia-y-en-solo-tres-meses-levantaron-8-invernaderos-para-vivir-de-sus-cultivos/", "https://www.rionegro.com.ar/rural/radiografia-de-la-patagonia-la-tecnologia-que-logra-escanear-el-suelo-con-precision-milimetrica/", "https://www.rionegro.com.ar/rural/es-de-buenos-aires-fue-un-pionero-del-picado-de-maiz-en-la-patagonia-y-paso-de-trabajar-85-a-1-800-hectareas-en-rio-negro/", "https://www.rionegro.com.ar/rural/tiene-74-anos-y-mantiene-viva-la-chacra-que-su-familia-eligio-hace-un-siglo-para-producir-fruta-en-la-patagonia/", "https://www.rionegro.com.ar/rural/el-fuego-arraso-con-su-produccion-pero-una-idea-a-tiempo-salvo-el-negocio-la-transformacion-de-una-historica-chacra-de-la-patagonia/", "https://www.rionegro.com.ar/rural/llegaron-a-viedma-en-1982-y-las-crisis-los-empujaron-a-la-ganaderia-hoy-sus-hijos-continuan-el-legado-en-la-patagonia/", "https://www.rionegro.com.ar/rural/llega-la-solucion-esperada-para-la-produccion-fruticola-del-alto-valle-nos-equipara-con-el-resto-del-mundo/", "https://www.rionegro.com.ar/rural/la-mujer-que-impuso-su-sello-en-la-ganaderia-bovina-de-la-patagonia-esto-es-mi-vida/", "https://www.rionegro.com.ar/rural/con-el-viento-y-el-mar-como-aliados-una-bodega-de-la-patagonia-produce-30-000-botellas-de-vino-artesanal-al-ano/", "https://www.rionegro.com.ar/rural/la-nueva-bodega-de-la-patagonia-que-esta-lista-para-producir-645-000-litros-de-vino-por-ano/"], ["https://www.rionegro.com.ar/rural/llego-desde-buenos-aires-a-la-patagonia-por-un-proyecto-de-trufas-y-termino-apostando-al-fruto-seco-estrella-de-la-chocolateria/", "https://www.rionegro.com.ar/rural/el-pionero-de-la-cria-y-oferta-de-carne-de-wagyu-en-la-patagonia-esta-en-neuquen/", "https://www.rionegro.com.ar/rural/es-un-orgullo-que-mi-abuelo-vea-esto-la-historia-de-una-familia-fruticola-de-la-patagonia-que-volvio-al-mercado-con-la-tercera-generacion/", "https://www.rionegro.com.ar/rural/es-de-misiones-se-asocio-con-un-bolsonense-y-hoy-producen-en-la-patagonia-dulces-de-frutas-que-llegan-hasta-las-cataratas-del-iguazu/", "https://www.rionegro.com.ar/rural/se-conocieron-cambiando-plantines-y-hoy-transforman-un-invernadero-que-le-gana-al-viento-de-la-patagonia-4609317/", "https://www.rionegro.com.ar/rural/chivos-corderos-vacas-y-caballos-el-mix-del-campo-dona-elsa-en-espinazo-del-zorro-en-pleno-corazon-de-neuquen/", "https://www.rionegro.com.ar/rural/llego-desde-salta-sin-experiencia-en-el-campo-y-hoy-produce-alimentos-en-un-invernadero-de-la-patagonia/", "https://www.rionegro.com.ar/rural/el-olivar-que-nacio-en-2009-y-este-ano-alcanzo-una-produccion-record-en-el-corazon-de-vaca-muerta-4613553/", "https://www.rionegro.com.ar/rural/el-productor-que-hizo-horticultura-y-fruticultura-durante-anos-en-valle-medio-hasta-que-encontro-su-cultivo-ideal-para-poder-planificar-y-crecer/", "https://www.rionegro.com.ar/rural/gracias-a-un-clasificado-en-el-diario-ya-llevan-transformadas-mas-de-1-000-hectareas-de-desierto-en-la-patagonia/", "https://www.rionegro.com.ar/rural/la-familia-que-llego-desde-japon-aposto-por-la-patagonia-y-hoy-mantiene-viva-una-tradicion-entre-flores-e-invernaderos/", "https://www.rionegro.com.ar/rural/nunca-pense-llegar-a-esto-fue-electricista-en-chubut-cosechador-en-el-alto-valle-y-hoy-es-el-padre-de-un-campo-ganadero-en-rio-negro/", "https://www.rionegro.com.ar/rural/de-criar-ovejas-a-criar-vacas-el-camino-de-una-reconocida-familia-ganadera-de-valle-medio-que-ya-transita-la-cuarta-generacion/", "https://www.rionegro.com.ar/rural/llego-a-la-patagonia-sin-experiencia-y-encontro-el-cultivo-ideal-de-una-fruta-para-crecer-en-la-produccion/", "https://www.rionegro.com.ar/rural/una-locura-llego-a-producir-40-toneladas-de-materia-seca-y-3-900-kilos-de-carne-por-hectarea-en-choele-choel/", "https://www.rionegro.com.ar/rural/recuperaron-un-antiguo-cultivo-en-una-chacra-abandonada-de-la-patagonia-y-hoy-transforman-su-cosecha-en-vinos-de-alta-gama/", "https://www.rionegro.com.ar/rural/un-tropiezo-y-volver-a-empezar-con-16-vacas-madres-el-plan-de-un-joven-productor-de-roca-para-construir-una-ganaderia-integrada/"], ["https://www.rionegro.com.ar/rural/don-alfredo-cuatro-decadas-de-recetas-intactas-y-arraigo-regional-que-crecen-en-el-corazon-de-luis-beltran/", "https://www.rionegro.com.ar/rural/un-emprendimiento-que-desafio-la-tradicion-fruticola-del-alto-valle-la-chacra-que-iba-a-tener-2-o-3-canchas-de-polo-pero-hoy-tiene-15-hectareas-de-nogales/", "https://www.rionegro.com.ar/rural/por-vaca-muerta-reemplazo-la-fruticultura-por-el-cereal-mas-producido-del-mundo-y-lo-convirtio-en-la-base-de-su-ganaderia/", "https://www.rionegro.com.ar/rural/llego-desde-chile-siendo-un-nino-empezo-trabajando-a-porcentaje-y-hoy-cultiva-100-hectareas-de-cebolla-en-la-patagonia/", "https://www.rionegro.com.ar/rural/sufrio-tres-anos-seguidos-de-granizo-pero-siguio-con-la-fruticultura-en-la-patagonia-el-cuarto-ano-le-dio-un-premio-inesperado/", "https://www.rionegro.com.ar/rural/60-000-ovejas-esquiladas-por-temporada-el-equipo-que-nunca-se-detiene-en-la-region-sur-rionegrina/", "https://www.rionegro.com.ar/rural/empezaron-con-una-rotiseria-atravesaron-sequias-y-nunca-dejaron-de-reinvertir-hoy-desarrollan-un-modelo-ganadero-en-casi-8-000-hectareas-de-la-patagonia/", "https://www.rionegro.com.ar/rural/un-aviso-de-colonizacion-en-un-diario-suizo-basto-para-cambiar-el-destino-de-una-familia-y-ligar-su-historia-para-siempre-a-la-tierra-de-la-patagonia/", "https://www.rionegro.com.ar/rural/una-empresa-emblematica-de-roca-que-nacio-con-700-ponedoras-blancas-y-hoy-produce-casi-38-000-huevos-por-dia/", "https://www.rionegro.com.ar/rural/pateo-el-tablero-y-empezo-de-cero-hace-siete-anos-aposto-a-la-ganaderia-y-hoy-tiene-560-vacas-madres-en-un-oasis-de-la-patagonia-4650842/", "https://www.rionegro.com.ar/rural/sin-vinedos-propios-una-pareja-impulsa-una-bodega-de-garaje-que-apuesta-por-el-vino-en-la-patagonia/", "https://www.rionegro.com.ar/rural/dejo-su-trabajo-para-emprender-a-los-58-anos-hoy-tiene-un-vinedo-de-17-hectareas-en-neuquen-y-exporta-sus-vinos-al-mundo/", "https://www.rionegro.com.ar/rural/calidad-color-e-integracion-tres-claves-para-pelearla-en-la-fruticultura-de-la-norpatagonia/"], ["https://www.rionegro.com.ar/rural/produce-10-veces-mas-de-lo-que-sono-cuando-empezo-y-abastece-de-alimentos-balanceados-a-toda-la-patagonia/", "https://www.rionegro.com.ar/rural/empezaron-con-una-chacra-de-cinco-hectareas-y-hoy-venden-casi-4-millones-de-kilos-de-fruta-al-ano-en-la-patagonia/", "https://www.rionegro.com.ar/rural/un-campo-que-ya-transita-su-cuarta-generacion-en-la-cria-ovina-en-la-patagonia/", "https://www.rionegro.com.ar/rural/llego-a-la-patagonia-atraido-por-un-proyecto-y-termino-construyendo-una-vida-entre-avellanas-y-ganaderia/", "https://www.rionegro.com.ar/rural/cuatro-decadas-de-pasion-por-la-genetica-ganadera-en-la-patagonia/", "https://www.rionegro.com.ar/rural/la-cabana-que-conquisto-con-el-toro-rip-el-gran-campeon-angus-de-palermo-2026/", "https://www.rionegro.com.ar/rural/recibio-un-campo-de-84-leguas-que-no-daba-plata-cambio-la-forma-de-manejarlo-y-hoy-enfrenta-la-sequia-en-el-desierto-de-la-patagonia-4683364/", "https://www.rionegro.com.ar/rural/pasaron-la-pandemia-en-un-trailer-en-una-chacra-de-la-patagonia-y-la-transformaron-hoy-producen-18-000-kilos-de-alfalfa-por-hectarea/", "https://www.rionegro.com.ar/rural/una-chacra-fruticola-de-seis-hectareas-en-la-patagonia-que-paso-de-una-crisis-profunda-a-ser-organica-y-sustentable/", "https://www.rionegro.com.ar/rural/hace-20-anos-apostaron-por-una-produccion-inusual-en-la-patagonia-y-hoy-venden-mas-de-80-hierbas-desde-salta-a-ushuaia/", "https://www.rionegro.com.ar/rural/era-comerciante-compro-un-campo-abandonado-y-30-anos-despues-produce-carne-y-cultivos-en-la-patagonia/", "https://www.rionegro.com.ar/rural/una-cooperativa-fruticola-de-la-patagonia-que-supero-los-50-anos-de-funcionamiento-concentra-el-trabajo-de-mas-de-100-productores-y-tiene-su-propia-sidra/", "https://www.rionegro.com.ar/rural/el-enologo-que-puso-a-la-patagonia-en-una-botella-creo-una-sidra-de-hielo-un-espumante-de-petalos-de-tulipan-y-prepara-uno-de-frambuesas-para-una-chocolateria-top-de-bariloche/", "https://www.rionegro.com.ar/rural/de-trabajar-a-mano-a-producir-3-500-toneladas-al-ano-de-uno-de-los-principales-insumos-de-la-ganaderia-en-la-patagonia/", "https://www.rionegro.com.ar/rural/compraron-una-chacra-en-la-patagonia-donde-se-cultivaba-lupulo-plantaron-8-hectareas-de-vinedos-y-hoy-elaboran-40-000-litros-de-vino/", "https://www.rionegro.com.ar/rural/alvaro-superstar-compraron-tres-vacas-de-pedigree-en-liquidacion-hace-20-anos-y-ahora-vendieron-el-50-de-un-toro-angus-colorado-en-300-millones-de-pesos/", "https://www.rionegro.com.ar/rural/che-carlitos-y-si-compramos-un-poco-de-tierra-el-geologo-que-cambio-el-petroleo-por-los-frutos-secos-en-la-patagonia/", "https://www.rionegro.com.ar/rural/tecnologia-y-manejo-de-plagas-para-una-fruticultura-cada-vez-mas-exigente/", "https://www.rionegro.com.ar/rural/querian-producir-algo-diferente-y-hoy-cultivan-3-000-plantas-por-mes-en-un-invernadero-de-la-patagonia/"], ["https://www.rionegro.com.ar/rural/una-multinacional-lo-eligio-para-instalar-en-la-patagonia-su-unica-fabrica-fuera-de-italia-30-anos-despues-la-historia-regresa-a-donde-todo-empezo/", "https://www.rionegro.com.ar/rural/llegaron-desde-buenos-aires-y-echaron-raices-en-el-campo-tres-generaciones-despues-siguen-produciendo-en-la-patagonia/", "https://www.rionegro.com.ar/rural/la-chacra-es-su-vida-y-a-los-83-anos-francisco-continua-con-la-produccion-de-peras-y-manzanas-junto-a-su-esposa-maria-y-uno-de-sus-hijos-en-puente-cero/", "https://www.rionegro.com.ar/rural/una-herramienta-que-busca-darle-mas-tiempo-y-calidad-a-la-fruta/", "https://www.rionegro.com.ar/rural/dejo-de-producir-peras-y-se-diferencio-en-la-fruticultura-de-la-patagonia-planto-la-mitad-de-sus-chacras-con-estos-frutales/", "https://www.rionegro.com.ar/rural/la-firma-de-la-patagonia-que-se-especializo-y-se-adapto-para-consolidarse-como-un-proveedor-lider-de-la-fruticultura/", "https://www.rionegro.com.ar/rural/un-punado-de-animales-muchas-ganas-de-crecer-y-una-vision-comercial-que-ayuda-a-pequenos-crianceros-asi-es-el-corazon-de-este-campo-familiar-en-alumine/", "https://www.rionegro.com.ar/rural/el-collar-inteligente-que-se-desarrolla-en-rio-negro-para-monitorear-el-ganado-en-la-patagonia-4723270/", "https://www.rionegro.com.ar/rural/son-de-mendoza-producen-insumos-esenciales-para-la-fruticultura-y-renuevan-su-apuesta-por-el-alto-valle/", "https://www.rionegro.com.ar/rural/cebolla-para-vender-cultivos-para-alimentar-y-ganado-para-engordar-asi-una-familia-produce-en-la-patagonia/", "https://www.rionegro.com.ar/rural/una-leyenda-de-la-ganaderia-ovina-en-la-patagonia-a-punto-de-cumplir-88-anos-estuvo-como-jurado-en-la-expo-de-viedma-y-cuenta-su-historia/", "https://www.rionegro.com.ar/rural/la-firma-que-nacio-en-la-gran-crisis-argentina-de-la-mano-de-la-fruticultura-de-la-patagonia-y-hoy-llega-al-agro-de-todo-el-pais/", "https://www.rionegro.com.ar/rural/luego-de-anos-de-trabajo-en-vaca-muerta-y-de-ahorro-german-cumplio-el-sueno-de-la-chacra-propia-en-la-patagonia/", "https://www.rionegro.com.ar/rural/cabana-don-enrique-en-villalonga-genetica-para-producir-en-campos-donde-la-adaptacion-no-se-negocia/", "https://www.rionegro.com.ar/rural/joaquin-tenia-22-anos-cuando-por-un-imprevisto-se-hizo-cargo-de-las-40-hectareas-de-frutas-de-la-familia-en-rio-negro-dos-anos-despues-la-chacra-tiene-su-sello/", "https://www.rionegro.com.ar/rural/sociedad/el-lugar-sonado-de-la-patagonia-una-estancia-de-guardia-mitre-combina-produccion-turismo-y-tulipanes/", "https://www.rionegro.com.ar/rural/que-ves-cuando-me-ves-uno-de-los-jurados-de-la-46-expo-rural-de-choele-choel-cuenta-sobre-su-trabajo-en-la-pista-4741263/"], ["https://www.rionegro.com.ar/rural/la-fruticultura-de-la-patagonia-y-el-recambio-generacional-tiene-24-anos-y-es-parte-de-la-chacra-familiar-desde-que-termino-el-secundario/", "https://www.rionegro.com.ar/rural/en-general-conesa-dos-hermanas-dan-continuidad-a-un-proyecto-ganadero-familiar-que-paso-de-criar-ovejas-a-bovinos-hereford/", "https://www.rionegro.com.ar/rural/descubri-mi-proposito-tras-perder-hectareas-de-nogales-virginia-planto-un-cultivo-inusual-y-transformo-su-chacra-en-la-patagonia/", "https://www.rionegro.com.ar/rural/drones-agricolas-en-la-patagonia-la-tecnologia-que-permite-fumigar-con-solo-10-litros-de-agua-por-hectarea/", "https://www.rionegro.com.ar/rural/aprendia-de-memoria-el-linaje-de-cada-vaca-y-termino-siendo-jurado-en-las-grandes-pistas-de-la-ganaderia/", "https://www.rionegro.com.ar/rural/redescubri-la-tierra-se-mudaron-de-la-ciudad-a-una-chacra-en-la-patagonia-y-cambiaron-sus-profesiones-por-la-alfalfa-y-el-turismo/", "https://www.rionegro.com.ar/rural/de-traer-angus-cuando-solo-habia-ovejas-en-rio-negro-a-debutar-como-anfitriones-de-un-clasico-remate-anual/", "https://www.rionegro.com.ar/rural/vacas-invernaderos-huevos-y-dulces-asi-es-la-escuela-de-la-patagonia-donde-se-aprende-produciendo/", "https://www.rionegro.com.ar/rural/chaco-o-el-sur-la-eleccion-de-un-inmigrante-italiano-que-dio-origen-a-una-firma-con-mas-de-1-000-hectareas-de-frutales/", "https://www.rionegro.com.ar/rural/compraron-la-chacra-que-nadie-queria-y-hoy-cosechan-8-000-kilos-por-hectarea-del-rubi-de-la-fruticultura-en-la-patagonia/", "https://www.rionegro.com.ar/rural/llegaron-a-la-patagonia-para-trabajar-la-tierra-y-terminaron-cultivando-el-fruto-seco-estrella-de-la-chocolateria/", "https://www.rionegro.com.ar/rural/como-mejorar-la-eficiencia-ganadera-para-producir-mas-y-mejor-el-aporte-que-hace-un-grupo-de-profesionales-en-valle-medio-con-resultados-que-ya-comienzan-a-ser-palpables/", "https://www.rionegro.com.ar/rural/la-familia-del-valle-de-genoa-en-la-patagonia-que-combina-el-arte-de-la-pasteleria-con-la-pasion-por-la-ganaderia-4773358/", "https://www.rionegro.com.ar/rural/carne-y-fruta-la-dieta-perfecta-la-familia-de-villa-regina-que-tiene-su-fuerte-en-la-fruticultura-pero-ahora-ya-cosecha-los-primeros-premios-con-sus-ejemplares-angus/"], ["https://www.rionegro.com.ar/rural/tiene-70-anos-cambio-el-rumbo-de-su-chacra-fruticola-en-la-patagonia-y-hoy-tiene-una-bodega-que-produce-hasta-30-000-litros-de-vino-al-ano/", "https://www.rionegro.com.ar/rural/nacio-como-tambo-lechero-y-hoy-es-una-cabana-de-reproductores-angus-y-hereford-con-proyeccion-en-toda-la-patagonia/", "https://www.rionegro.com.ar/rural/una-multinacional-desembarca-en-el-alto-valle-y-propone-un-cambio-en-el-uso-de-bines-en-la-fruticultura-es-imperativa-la-transicion/", "https://www.rionegro.com.ar/rural/ella-dejo-la-docencia-y-el-se-bajo-del-camion-para-trabajar-la-tierra-continuan-un-legado-familiar-en-la-patagonia/", "https://www.rionegro.com.ar/rural/compro-una-chacra-con-frutales-abandonada-en-la-patagonia-y-hoy-trabajan-para-ponerla-de-pie-otra-vez/", "https://www.rionegro.com.ar/rural/llego-a-la-patagonia-hace-30-anos-encontro-su-lugar-como-productor-horticola-y-nunca-dejo-de-cosechar-hay-que-saber-valorar-esta-tierra/", "https://www.rionegro.com.ar/rural/producen-alfalfa-en-una-chacra-de-rio-negro-por-una-causa-nobleeste-proyecto-nos-cambio-la-vida/", "https://www.rionegro.com.ar/rural/empezo-a-experimentar-con-gin-y-hoy-busca-conquistar-la-patagonia-con-seis-variedades-propias/", "https://www.rionegro.com.ar/rural/compro-un-vinedo-de-22-hectareas-en-la-patagonia-que-llevaba-seis-anos-improductivo-busca-producir-150-mil-litros-y-exportar-botellas-a-inglaterra-y-francia/", "https://www.rionegro.com.ar/rural/tiene-21-anos-crecio-entre-chacras-en-la-patagonia-y-hoy-comercializa-18-000-kilos-de-fruta-por-semana-4797062/", "https://www.rionegro.com.ar/rural/es-consignatario-de-hacienda-pero-decidio-ir-mas-alla-el-joven-de-choele-choel-que-tambien-engorda-sus-propios-animales/", "https://www.rionegro.com.ar/rural/tras-trabajar-en-ee-uu-debio-elegir-entre-las-sierras-de-cordoba-y-la-patagonia-hoy-es-uno-de-los-mayores-productores-de-frutas-finas-de-neuquen/", "https://www.rionegro.com.ar/rural/en-tierra-de-peras-y-manzanas-aposto-por-el-rubi-de-la-fruticultura-en-la-patagonia-y-llego-a-cosechar-60-000-kilos/", "https://www.rionegro.com.ar/rural/su-abuelo-trajo-plantas-de-inglaterra-hace-60-anos-hoy-cultivan-6-000-ejemplares-y-elaboran-un-gin-premiado-en-la-patagonia-4804257/", "https://www.rionegro.com.ar/rural/volvio-a-viedma-y-encontro-en-las-gallinas-un-emprendimiento-que-crece-en-el-corazon-de-la-patagonia-4812219/", "https://www.rionegro.com.ar/rural/en-la-patagonia-una-empresa-pesquera-apuesta-a-transformar-la-materia-prima-y-ampliar-su-produccion/", "https://www.rionegro.com.ar/rural/en-un-pueblo-de-5-000-habitantes-de-la-patagonia-esta-el-mayor-polo-de-cerezas-del-pais-alli-una-firma-apunta-a-los-2-000-000-de-kilos-anuales/", "https://www.rionegro.com.ar/rural/su-abuelo-llego-de-italia-hace-100-anos-y-planto-vides-en-la-patagonia-hoy-tiene-96-000-plantas-y-elabora-120-000-litros-de-vino-en-roca/", "https://www.rionegro.com.ar/rural/en-2001-comenzo-su-propia-produccion-ganadera-en-la-patagonia-hoy-trabajan-mas-de-300-hectareas-y-sus-hijos-continuan-el-legado/"], ["https://www.rionegro.com.ar/rural/un-productor-de-valle-medio-comercializa-ciruelas-con-un-inusual-destino-siguio-los-pasos-de-su-padre-en-el-negocio-fruticola-y-genera-150-toneladas/", "https://www.rionegro.com.ar/rural/llego-de-buenos-aires-sin-experiencia-en-el-campo-creo-un-centro-ecuestre-en-la-patagonia-y-hoy-entrena-y-cuida-43-caballos/", "https://www.rionegro.com.ar/rural/el-rincon-de-la-patagonia-donde-crecen-cerezas-y-nogales-una-chacra-que-apuesta-a-la-produccion-entre-las-bardas-y-el-rio-negro/", "https://www.rionegro.com.ar/rural/empezaron-con-10-vacas-y-ahora-manejan-155-hectareas-de-produccion-organica-en-un-paraiso-de-la-patagonia/", "https://www.rionegro.com.ar/rural/dejo-prefectura-compro-una-chacra-y-aposto-por-las-avellanas-la-historia-de-una-familia-productora-en-rio-negro/", "https://www.rionegro.com.ar/rural/hace-20-anos-apostaron-por-un-cultivo-incipiente-en-el-alto-valle-y-hoy-producen-160-toneladas-al-ano-como-es-la-produccion-de-pimientos-bajo-cubierta-4835414/", "https://www.rionegro.com.ar/rural/en-el-corazon-de-valle-medio-heredo-un-campo-ovino-de-comienzos-del-siglo-xx-y-hoy-junto-a-su-hijo-en-unas-11-500-hectareas-se-dedican-a-la-cria-en-secano/", "https://www.rionegro.com.ar/rural/una-charla-inesperada-lo-acerco-a-los-vinedos-de-la-patagonia-cultivo-una-variedad-en-auge-y-hoy-elabora-100-000-botellas-de-un-vino-que-cruza-el-oceano/"]],LISTAS=[{"id": 4422065, "fecha": "2026-01-04", "localidad": "General Roca", "titulo": "Recibió 32 colmenas a los 13 años y sigue en la apicultura", "descripcion": "Carlos Levín está al frente de Miel Río Negro, que trabaja con más de 40 productores.", "autor": "Miguel Vergara", "credito": "Archivo", "foto": "https://www.rionegro.com.ar/wp-content/uploads/2025/12/Roca-Miel-Rio-Negro-Carlos-Levin-Juan-Thomes-9.jpg", "ancho": 1800, "alto": 1200, "zona": [0.28, 0.01, 0.65, 0.97], "mes": 1}, {"id": 4430473, "fecha": "2026-01-11", "localidad": "Allen", "titulo": "El brandy de pera que sale en botellas numeradas", "descripcion": "Gianluca Di Battista lo destila con fruta de su propia chacra. En 2025 hizo 80 botellas.", "autor": "Miguel Vergara", "credito": null, "foto": "https://www.rionegro.com.ar/wp-content/uploads/2026/01/6W4A5056.jpg", "ancho": 905, "alto": 603, "zona": [0.5, 0.1, 0.82, 0.95], "mes": 1}, {"id": 4430389, "fecha": "2026-01-11", "localidad": "Cipolletti", "titulo": "Empezó con 50 pollos y fundó la mayor avícola de la Patagonia", "descripcion": "Roberto Maionchi dejó el galpón de empaque a los 22 años y creó Pollolín.", "autor": "Alan Agustini", "credito": "Florencia Salto", "foto": "https://www.rionegro.com.ar/wp-content/uploads/2026/01/Cipolletti-Pollolin-salto-36.jpg", "ancho": 1800, "alto": 1200, "zona": [0.19, 0.3, 0.79, 0.96], "mes": 1}, {"id": 4421828, "fecha": "2026-01-04", "localidad": "Villa Regina", "titulo": "Creó una bandeja inflable para que la fruta llegue sin golpes", "descripcion": "Diego Ramallo, fruticultor, desarrolló Moldup: pesa 22 gramos y es 100% reciclable.", "autor": "Alan Agustini", "credito": null, "foto": "https://www.rionegro.com.ar/wp-content/uploads/2026/01/Moldup-bandeja-fruticultura.jpg", "ancho": 1800, "alto": 1093, "zona": [0.25, 0.07, 0.74, 0.8], "mes": 1}, {"id": 4422073, "fecha": "2026-01-04", "localidad": "Viedma", "titulo": "Del básquet profesional en Italia a criar Angus en Río Negro", "descripcion": "Federico Gilardi volvió en 2014 y registró la cabaña Don Juan en 2018.", "autor": "Miguel Vergara", "credito": null, "foto": "https://www.rionegro.com.ar/wp-content/uploads/2026/01/Sin-titulo6-1800.jpg", "ancho": 1800, "alto": 1012, "zona": [0.13, 0.28, 0.72, 0.86], "mes": 1}, {"id": 4436961, "fecha": "2026-01-18", "localidad": "General Conesa", "titulo": "De verdulero a invertir US$ 50 millones en alfalfa", "descripcion": "Pablo Ríos prevé tener 2.300 hectáreas bajo riego en un campo sobre la ruta 250.", "autor": "Alan Agustini", "credito": "Florencia Salto", "foto": "https://www.rionegro.com.ar/wp-content/uploads/2026/01/Conesa-Proarco-desarrollo-de-Campo-Pablo-Rios-salto-19.jpg", "ancho": 1800, "alto": 1163, "zona": [0.36, 0.38, 0.6, 0.92], "mes": 1}, {"id": 4436866, "fecha": "2026-01-17", "localidad": "Carmen de Patagones", "titulo": "Una familia y la mejor cabaña Hereford de la Patagonia", "descripcion": "Gabriel Jaca lleva adelante La Txapela, con 140 vacas madres y unas 600 hectáreas.", "autor": "Miguel Vergara", "credito": null, "foto": "https://www.rionegro.com.ar/wp-content/uploads/2026/01/WhatsApp-Image-2026-01-13-at-4.46.38-PM-1800.jpg", "ancho": 1800, "alto": 1350, "zona": [0.03, 0.16, 1, 0.9], "mes": 1}, {"id": 4430459, "fecha": "2026-01-11", "localidad": "Villa Manzano", "titulo": "Voló por primera vez a los 18 y el Alto Valle le cambió la vida", "descripcion": "Daniel Arno produce y empaca fruta, con cámaras para 60 mil bins.", "autor": "Miguel Vergara", "credito": null, "foto": "https://www.rionegro.com.ar/wp-content/uploads/2026/01/arno-tapa.jpg", "ancho": 1800, "alto": 1111, "zona": [0.06, 0.01, 0.99, 0.6], "mes": 1}, {"id": 4434333, "fecha": "2026-01-18", "localidad": "Trevelin", "titulo": "Rapanui suma un campo para producir sus propias frambuesas", "descripcion": "Plantó las primeras 20 hectáreas y proyecta llegar a 100, según su CEO, Aldo Fenoglio.", "autor": "Lorena Roncarolo", "credito": "Marcelo Martinez", "foto": "https://www.rionegro.com.ar/wp-content/uploads/2026/01/BCHE-Aldo-Fenoglio-Rapanui-001.jpg", "ancho": 3400, "alto": 2267, "zona": [0.37, 0.15, 0.7, 0.75], "mes": 1}, {"id": 4443257, "fecha": "2026-01-25", "localidad": "Viedma", "titulo": "“La reina de las pasturas”: alfalfa de Viedma para exportar", "descripcion": "La familia Núñez produce unas 3.600 toneladas al año y se las vende a la española Nafosa.", "autor": "Alan Agustini", "credito": "Florencia Salto", "foto": "https://www.rionegro.com.ar/wp-content/uploads/2026/01/Viedma-productor-de-alfalfa-y-maiz-salto-17.jpg", "ancho": 1800, "alto": 1160, "zona": [0.43, 0.45, 0.6, 0.97], "mes": 1}, {"id": 4442548, "fecha": "2026-01-24", "localidad": "Fernández Oro", "titulo": "La idea nació en la facultad y hoy son snacks de manzana", "descripcion": "Los primos Arcucci, Pucheta y Olleac fundaron Fruch, que ya tiene 20 empleados.", "autor": "Miguel Vergara", "credito": null, "foto": "https://www.rionegro.com.ar/wp-content/uploads/2026/01/Sin-titulo2-1800.jpg", "ancho": 1800, "alto": 1199, "zona": [0.05, 0.28, 0.84, 0.95], "mes": 1}, {"id": 4454938, "fecha": "2026-02-08", "localidad": "Añelo", "titulo": "“Es como venderles chocolates a los suizos”", "descripcion": "SeNeu produce aceite de oliva en pleno Vaca Muerta. Sus olivos ocupan 80 hectáreas.", "autor": "Alan Agustini", "credito": "Florencia Salto", "foto": "https://www.rionegro.com.ar/wp-content/uploads/2026/02/olivos-olivicultura-patagonia-neuquen-vaca-muerta-aceite-de-oliva-salto.jpg", "ancho": 600, "alto": 323, "zona": [0.45, 0.12, 0.75, 0.95]}, {"id": 4466243, "fecha": "2026-02-15", "localidad": "General Roca", "titulo": "La “gran huerta” que imaginó en Bolivia se hizo realidad en Roca", "descripcion": "Quintín Rojas llegó al Alto Valle en 2010. Hoy trabaja unas 85 hectáreas.", "autor": "Miguel Vergara", "credito": "Archivo", "foto": "https://www.rionegro.com.ar/wp-content/uploads/2026/02/Roca-Quintin-Rojas-horticultor-Juan-Thomes-12-1.jpg", "ancho": 600, "alto": 398, "zona": [0.55, 0.01, 0.9, 0.85]}, {"id": 4473246, "fecha": "2026-02-22", "localidad": "Neuquén", "titulo": "Veinte años de cría de caballos Cuarto de Milla", "descripcion": "Estancia Alinco, en la estepa, tiene entre 15 y 20 yeguas madres y cuatro padrillos.", "autor": "Miguel Vergara", "credito": null, "foto": "https://www.rionegro.com.ar/wp-content/uploads/2026/02/WhatsApp-Image-2026-02-12-at-5.43.55-PM31800.jpg", "ancho": 600, "alto": 304, "zona": [0.6, 0.16, 0.99, 0.97]}, {"id": 4490095, "fecha": "2026-03-08", "localidad": "San Patricio del Chañar", "titulo": "La familia que impulsó el mayor polo del vino patagónico", "descripcion": "Los Viola están al frente de Bodega Malma, con unas 140 hectáreas de viñedos.", "autor": "Alan Agustini", "credito": "Florencia Salto", "foto": "https://www.rionegro.com.ar/wp-content/uploads/2026/03/ana-viola-bodega-neuquen-vitivinicultura-patagonia-vino-vinedo.jpg", "ancho": 600, "alto": 399, "zona": [0.4, 0.18, 0.63, 0.95]}, {"id": 4509440, "fecha": "2026-03-21", "localidad": "General Roca", "titulo": "A los 99 años y sin ver, sigue en la fruticultura", "descripcion": "Julio Diez todavía lustra la fruta en el galpón de la chacra familiar.", "autor": "Alan Agustini", "credito": null, "foto": "https://www.rionegro.com.ar/wp-content/uploads/2026/03/Roca-Julio-Diez-Fruticultor-ciego-fruticultura-alto-valle-rio-negro-paragonia-salto-28.jpg", "ancho": 600, "alto": 396, "zona": [0.19, 0.34, 0.61, 0.9]}, {"id": 4511175, "fecha": "2026-03-22", "localidad": "Centenario", "titulo": "De la danza a manejar 70 hectáreas de olivos", "descripcion": "Mariana Mauad lidera Praderas Neuquinas, que produce cerca de 40.000 litros de aceite por año.", "autor": "Alan Agustini", "credito": "Gentileza Mariana Mauad", "foto": "https://www.rionegro.com.ar/wp-content/uploads/2026/03/mariana-mauad-olivicultura-cata-aceite-de-oliva-neuquen-patagonia-e1774150347782.jpeg", "ancho": 600, "alto": 336, "zona": [0.52, 0.04, 0.84, 0.78]}, {"id": 4533043, "fecha": "2026-04-12", "localidad": "Villa Regina", "titulo": "La escuela que forma a 260 futuros técnicos agropecuarios", "descripcion": "La Escuela Agraria Alto Valle Este funciona desde 2009.", "autor": "Miguel Vergara", "credito": null, "foto": "https://www.rionegro.com.ar/wp-content/uploads/2026/04/Sin-titulo8-1800.jpg", "ancho": 600, "alto": 375, "zona": [0.22, 0.09, 0.78, 0.84]}, {"id": 4536804, "fecha": "2026-04-13", "localidad": "General Alvear, Mendoza", "titulo": "El puré de frutas que llegó a la Cajita Feliz", "descripcion": "Fénix usa fruta de Mendoza y la Patagonia, y vende a más de 35 países.", "autor": "Alan Agustini", "credito": "Gentileza Germán Perón", "foto": "https://www.rionegro.com.ar/wp-content/uploads/2026/04/german-peron-mariano-peron-fenix-general-alvear-mendoza.jpeg", "ancho": 600, "alto": 398, "zona": [0.38, 0.18, 0.79, 0.92]}, {"id": 4541453, "fecha": "2026-04-18", "localidad": "Cipolletti", "titulo": "Vendió su casa, compró una chacra y hoy cosecha uva de mesa", "descripcion": "Gustavo Liss obtiene unos 25.000 kilos embalados por hectárea.", "autor": "Alan Agustini", "credito": "Florencia Salto", "foto": "https://www.rionegro.com.ar/wp-content/uploads/2026/04/Cipolletti-Productor-de-uva-de-mesa-Gustavo-Liss-alto-valle-patagonia-rio-negro-salto-27.jpg", "ancho": 600, "alto": 449, "zona": [0.44, 0.15, 0.74, 0.85]}, {"id": 4555191, "fecha": "2026-05-03", "localidad": "Valle Inferior", "titulo": "Se jubiló y encontró su lugar entre lavandas", "descripcion": "Laura Grenata cultiva unas 700 plantas en una chacra de 23 hectáreas.", "autor": "Auribel Zuarce", "credito": "Marcelo Ochoa", "foto": "https://www.rionegro.com.ar/wp-content/uploads/2026/04/La-Chacra-De-Las-Lavandas-Patagonia-Marcelo-Ochoa-6.jpeg", "ancho": 600, "alto": 397, "zona": [0.32, 0.05, 0.7, 0.9]}, {"id": 4582496, "fecha": "2026-05-24", "localidad": "San Javier", "titulo": "Vino artesanal con el viento y el mar como aliados", "descripcion": "Juan Alberto Millaman plantó sus primeros viñedos en 2004, en el Valle de Viedma.", "autor": "Auribel Zuarce", "credito": "Gentileza", "foto": "https://www.rionegro.com.ar/wp-content/uploads/2026/05/RN-2-1.jpg", "ancho": 600, "alto": 398, "zona": [0.32, 0.09, 0.71, 0.9]}, {"id": 4592373, "fecha": "2026-05-30", "localidad": "Sarmiento, Chubut", "titulo": "Genética y pasión por el campo para producir campeones", "descripcion": "Nora Baltuska cría Hereford y Angus en Santa Elena, una cabaña con unas 320 madres.", "autor": "Miguel Vergara", "credito": null, "foto": "https://www.rionegro.com.ar/wp-content/uploads/2026/05/WhatsApp-Image-2026-05-27-at-7.02.56-PM1800.jpg", "ancho": 600, "alto": 335, "zona": [0.46, 0.2, 1.0, 0.92]}, {"id": 4599034, "fecha": "2026-06-05", "localidad": "Plottier", "titulo": "El pionero del Wagyu en la Patagonia está en Neuquén", "descripcion": "Lucio Agúndez empezó en 2018 y hoy tiene alrededor de 30 animales.", "autor": "Miguel Vergara", "credito": null, "foto": "https://www.rionegro.com.ar/wp-content/uploads/2026/06/wagyu4.jpg", "ancho": 600, "alto": 448, "zona": [0.48, 0.56, 0.76, 0.92]}, {"id": 4600614, "fecha": "2026-06-07", "localidad": "Espinazo del Zorro", "titulo": "Chivos, corderos, vacas y caballos en el corazón de Neuquén", "descripcion": "Juan Sapag administra Doña Elsa: 350 vacas, 600 ovejas y unas 800 chivas.", "autor": "Miguel Vergara", "credito": null, "foto": "https://www.rionegro.com.ar/wp-content/uploads/2026/06/caprinos-angora1800.jpg", "ancho": 600, "alto": 448, "zona": [0.28, 0.41, 0.8, 0.79]}, {"id": 4611634, "fecha": "2026-06-21", "localidad": "Viedma", "titulo": "Una familia japonesa, entre flores e invernaderos", "descripcion": "Los Tannaka llegaron hace más de cinco décadas. Hoy cultivan más de 30 variedades.", "autor": "Auribel Zuarce", "credito": "Marcelo Ochoa", "foto": "https://www.rionegro.com.ar/wp-content/uploads/2026/06/Patagonia-Flores-Tannaka-Marcelo-Ochoa-3.jpeg", "ancho": 600, "alto": 397, "zona": [0.41, 0.07, 0.84, 0.99]}],LIMITE=30,VERSION='1.6 · 23/12/2026';/* subir el número en cada cambio *//* suplemento de 32: la 1 es tapa y la 32 contratapa */
 const $=s=>document.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)],esc=t=>String(t??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const coma=v=>String(+v.toFixed(3)).replace('.',','),slugDe=u=>{try{return new URL(u.trim()).pathname.split('/').filter(Boolean).pop().toLowerCase()}catch(e){return''}};
 const ANCHOS=[2,3,5],ALTOS_AV=[2,3,5,10];
