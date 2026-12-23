@@ -329,7 +329,7 @@
 <body style="margin:0;">
 <div class="rn-tv hint-on" id="rnTv">
   <div class="scroll-hint" id="scrollHint" aria-hidden="true"><svg class="arrow" width="26" height="16" viewBox="0 0 26 16"><path d="M2 2l11 11 11-11" fill="none" stroke="#141414" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
-  <div class="aviso">Preliminar, versión 1.29</div>
+  <div class="aviso">Preliminar, versión 1.31</div>
   <header class="enc">
     <div class="enc-in">
       <h1>Una playa nueva y buses a la base: el plan para estacionar en Catedral</h1>
@@ -529,14 +529,19 @@ var FOTOS = [{"x": -5439.1, "y": -4400.7, "w": 5838.7, "h": 10801.4}, {"x": -371
 var U = [-5439.1, -4400.7, 399.6, 6400.7];   /* límites: el mapa nunca muestra más allá de la foto de fondo */
 var imgs = [].slice.call(document.querySelectorAll("#fotos .foto"));
 /* celular y tablet: las fotos se dibujan en un lienzo del tamaño de la pantalla. Como capas sueltas, al acercarse agotan la memoria y el navegador cierra la página */
-var LIENZO = MOBILE() || window.matchMedia("(hover: none) and (pointer: coarse)").matches, lz = null;
+var CEL = MOBILE() || window.matchMedia("(hover: none) and (pointer: coarse)").matches, LIENZO = true, lz = null;   /* CEL: usa las fotos livianas */
+/* dos juegos de fotos: el apaisado, y el vertical (más alto) para celulares y tablets parados */
+if (!(CEL && innerHeight > innerWidth)){
+  FOTOS = [{"x": -5439.1, "y": -4400.7, "w": 5838.7, "h": 10801.4}, {"x": -5286.6, "y": -962.3, "w": 6459.5, "h": 3633.4}, {"x": -1979.2, "y": 321.3, "w": 1959.0, "h": 1102.0}, {"x": -2764.8, "y": 212.7, "w": 1239.7, "h": 697.3}, {"x": -3724.6, "y": 298.4, "w": 1706.0, "h": 959.6}, {"x": -4445.3, "y": 290.5, "w": 2395.7, "h": 1347.6}];
+  imgs.forEach(function(im, i){ if (i) im.dataset.src = im.dataset.src.replace("girada", "ancha"); });
+}
 if (LIENZO){
   var cajaF = document.getElementById("fotos"), cv = document.createElement("canvas");
   cv.style.cssText = "position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none";
   imgs = imgs.map(function(im, i){ var n = new Image(); n.dataset.src = im.dataset.src; n.op = i > 1 ? 0 : 1; cajaF.removeChild(im); return n; });
   cajaF.insertBefore(cv, cajaF.firstChild);
   lz = { cv:cv, c:cv.getContext("2d") };
-  var carga = function(im){ im.onload = function(){ im.lista = true; lz.ult = ""; }; im.src = im.dataset.src + "-cel.webp"; };   /* versión liviana */
+  var carga = function(im){ im.onload = function(){ im.lista = true; lz.ult = ""; }; im.src = im.dataset.src + (CEL ? "-cel" : "") + ".webp"; };
   var resto = function(){ imgs.slice(1).forEach(carga); };
   carga(imgs[0]); imgs[0].addEventListener("load", resto); imgs[0].addEventListener("error", resto);
 } else imgs.forEach(function(im){ im.src = im.dataset.src + (MOBILE() ? "-cel" : "") + ".webp"; });
@@ -546,7 +551,7 @@ function dibujar(W, H, k, vx, vy, dt){
   var clave = [pw, ph, f.toFixed(5), vx.toFixed(2), vy.toFixed(2), imgs.map(function(im){ return im.op.toFixed(3); })].join();
   if (clave === lz.ult) return; lz.ult = clave;             /* quieto: no se vuelve a dibujar */
   [lz.cv].forEach(function(c){ if (c.width !== pw || c.height !== ph){ c.width = pw; c.height = ph; } });
-  lz.c.clearRect(0, 0, pw, ph);
+  lz.c.clearRect(0, 0, pw, ph); lz.c.imageSmoothingQuality = "high";
   imgs.forEach(function(im, i){
     if (!im.lista || im.op <= 0) return;
     var q = FOTOS[i], x = (q.x - vx) * f, y = (q.y - vy) * f, w = q.w * f, h = q.h * f;
