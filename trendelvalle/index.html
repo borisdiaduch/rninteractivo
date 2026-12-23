@@ -30,7 +30,7 @@
   /* subtítulos de sección: filete negro arriba (mismo que créditos y fichas), PT Serif */
   .cuerpo > h2{ margin:46px 0 16px; padding-top:14px; border-top:1px solid var(--black); font-family:var(--serif); font-size:26px; line-height:1.2; font-weight:700; color:var(--black); text-wrap:balance; }
   /* foto dentro de la nota, al ancho del texto */
-  .foto-nota{ margin:46px 0 50px; }
+  .foto-nota{ margin:32px 0 36px; }
   /* cita textual: PT Serif, comillas, atribución abajo */
   .cita{ margin:40px auto 40px; max-width:640px; text-align:center; }
   .cita p{ margin:0; font-family:var(--serif); font-size:28px; line-height:1.3; font-weight:700; color:var(--black); text-wrap:balance; }
@@ -38,10 +38,12 @@
   .cita footer b{ font-weight:700; color:var(--text); }
   /* destacado: un dato o idea clave del texto, con filete negro a la izquierda */
   .destacado{ margin:30px 0; padding:0; border:0; }
+  .destacado.rv, .destacado .rv{ opacity:1; transform:none; transition:none; }   /* siempre visible, sin fade */
   .destacado p{ margin:0; font-family:var(--serif); font-size:23px; line-height:1.45; font-weight:700; color:var(--black); }
   .foto-nota img, .foto-ph{ display:block; width:100%; height:auto; border-radius:5px; overflow:hidden; }
   .foto-ph{ aspect-ratio:3/2; display:flex; align-items:center; justify-content:center; background:#e9e7e0; color:#8d8a80; font-size:13px; font-weight:600; letter-spacing:.02em; text-transform:uppercase; }
-  .foto-nota figcaption{ display:flex; justify-content:space-between; align-items:baseline; gap:18px; margin-top:8px; }
+  .foto-nota > .foto-ph{ aspect-ratio:16/9; }
+  .foto-nota figcaption{ display:flex; justify-content:space-between; align-items:flex-end; align-items:last baseline; gap:18px; margin-top:8px; }
   .foto-cred{ flex:none; font-size:12px; line-height:1.3; color:#6f6c66; }
   /* mosaico de fotos estáticas (ancho intermedio): una grande arriba y dos abajo; epígrafe al ancho del texto */
   .mosaico{ max-width:1000px; margin:60px auto 64px; padding:0 18px; }
@@ -49,9 +51,9 @@
   .mosaico-grid > *{ border-radius:5px; overflow:hidden; display:block; width:100%; aspect-ratio:3/2; object-fit:cover; }
   .mosaico-grid > .foto-ph{ display:flex; }
   .mosaico-grid > :first-child{ grid-column:1 / -1; aspect-ratio:2/0.8; }
-  .mosaico figcaption{ max-width:740px; margin:10px auto 0; display:flex; justify-content:space-between; align-items:baseline; gap:18px; }
-  .foto-epi{ margin:0; font-family:var(--serif); font-style:italic; font-size:15px; line-height:1.45; color:var(--text); }
-  .foto-epi b{ font-style:normal; font-weight:700; color:var(--black); margin-right:4px; }
+  .mosaico figcaption{ max-width:740px; margin:10px auto 0; display:flex; justify-content:space-between; align-items:flex-end; align-items:last baseline; gap:18px; }
+  .foto-epi{ margin:0; font-size:15px; line-height:1.45; color:var(--text); }
+  .foto-epi b{ font-weight:700; color:var(--black); }
   .cuerpo{ padding-top:24px; padding-bottom:12px; }
 
   /* ---------- scrollytelling: común ---------- */
@@ -135,7 +137,7 @@
   /* elaboración y compartir */
   .creditos-rn{ background:#fff; margin:40px 0 36px; padding:18px 0 20px; border-top:1px solid var(--black); border-bottom:1px solid var(--black); text-align:center; }
   .creditos-rn h2{ margin:0 0 14px; font-family:var(--num); font-size:14.5px; line-height:1; font-weight:700; letter-spacing:.02em; text-transform:uppercase; color:var(--black); }
-  .creditos-rn dl{ margin:0; display:grid; grid-template-columns:repeat(4, 1fr); gap:14px 10px; align-items:end; }
+  .creditos-rn dl{ margin:0; display:grid; grid-template-columns:repeat(3, 1fr); gap:14px 10px; align-items:end; }
   .creditos-rn dl div{ margin:0; }
   .creditos-rn dt{ font-family:inherit; font-size:12px; font-weight:700; letter-spacing:.02em; text-transform:uppercase; color:var(--black); }
   .creditos-rn dd{ margin:3px 0 0; font-family:'Chivo',sans-serif; font-size:15px; line-height:1.3; color:var(--text); }
@@ -146,7 +148,7 @@
             text-decoration:none; transition:background .2s ease, color .2s ease, transform .2s ease; }
   .share a:hover, .share a:focus-visible{ background:var(--black); color:#fff; transform:translateY(-1px); }
   .share svg{ display:block; fill:currentColor; transform:scale(.72); }
-  @media (max-width:760px){ .creditos-rn dl{ grid-template-columns:repeat(2, 1fr); gap:16px 10px; } }
+  @media (max-width:760px){ .creditos-rn dl{ grid-template-columns:repeat(2, 1fr); gap:16px 10px; } .creditos-rn dl div:last-child:nth-child(odd){ grid-column:1 / -1; } }
 
   /* ---------- indicador de scroll ---------- */
   .scroll-hint{ position:fixed; left:50%; bottom:22px; z-index:50; transform:translateX(-50%); display:flex; flex-direction:column; align-items:center; gap:4px;
@@ -250,10 +252,10 @@
     .cuerpo p{ font-size:18px; line-height:1.5; }
     .cuerpo > h2{ font-size:24px; margin-top:38px; }
     .cita p{ font-size:24px; }
-    .foto-nota figcaption{ flex-direction:column; gap:3px; }
+    .foto-nota figcaption{ flex-direction:column; align-items:flex-start; gap:3px; }
     .mosaico{ padding:0; }
     .mosaico-grid{ gap:6px; }
-    .mosaico figcaption{ padding:0 18px; flex-direction:column; gap:3px; }
+    .mosaico figcaption{ padding:0 18px; flex-direction:column; align-items:flex-start; gap:3px; }
     .destacado p{ font-size:20px; }
     .sc-step, .sc-step:first-child{ align-items:flex-end; padding:0 12px calc(var(--vh) * .16); }
     .box{ width:100%; padding:13px 15px 15px; }
@@ -342,7 +344,7 @@
          Reemplazar el recuadro .foto-ph por <img src="fotos/archivo.jpg" alt="…">. -->
     <figure class="foto-nota">
       <div class="foto-ph"><span>[Foto]</span></div>
-      <figcaption><span class="foto-epi">[Epígrafe de la foto]</span><span class="foto-cred">Foto: Archivo Diario RÍO NEGRO.</span></figcaption>
+      <figcaption><span class="foto-epi">[Epígrafe de la foto]</span><span class="foto-cred">Archivo Diario RÍO NEGRO</span></figcaption>
     </figure>
     <p>Praesent commodo cursus magna, vel scelerisque nisl consectetur et. Duis mollis, est non commodo luctus, nisi erat porttitor ligula, eget lacinia odio sem nec elit. Maecenas sed diam eget risus varius blandit sit amet non magna.</p>
     <h2><span class="ph">[Subtítulo]</span></h2>
@@ -361,7 +363,7 @@
       <div class="foto-ph"><span>[Foto 2]</span></div>
       <div class="foto-ph"><span>[Foto 3]</span></div>
     </div>
-    <figcaption><span class="foto-epi">[Epígrafe de las fotos]</span><span class="foto-cred">Fotos: Archivo Diario RÍO NEGRO.</span></figcaption>
+    <figcaption><span class="foto-epi">[Epígrafe de las fotos]</span><span class="foto-cred">Archivo Diario RÍO NEGRO</span></figcaption>
   </figure>
 
   <div class="nota cuerpo">
@@ -880,7 +882,6 @@
       <dl>
         <div><dt>Textos</dt><dd>Mara Díaz</dd></div>
         <div><dt>Infografía</dt><dd>Boris Diaduch</dd></div>
-        <div><dt>Técnica</dt><dd>Omar Martinez</dd></div>
         <div><dt>Archivo</dt><dd>Edith Cabrera</dd></div>
       </dl>
       <div class="compartir">
