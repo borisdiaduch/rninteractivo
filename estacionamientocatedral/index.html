@@ -301,7 +301,7 @@
   .lt .ahora::before{ border-style:dashed; border-color:#b5b1a4; }
   .lt .prox::after{ border-color:#b5b1a4; }
   .lt li:last-child::before{ display:none; }
-  .creditos-rn dl{ grid-template-columns:repeat(2,1fr); }
+  .creditos-rn .compartir{ margin:0; padding:0; border:0; }   /* sin créditos arriba: solo compartir */
   @media (max-width:760px){
     #scMap .mhead{ padding:26px 14px 34px; }
     #scMap .sc-step, #scMap .sc-step:first-child{ padding:0 12px calc(var(--vh) * .15 + 36px); }
@@ -329,7 +329,7 @@
 <body style="margin:0;">
 <div class="rn-tv hint-on" id="rnTv">
   <div class="scroll-hint" id="scrollHint" aria-hidden="true"><svg class="arrow" width="26" height="16" viewBox="0 0 26 16"><path d="M2 2l11 11 11-11" fill="none" stroke="#141414" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
-  <div class="aviso">Preliminar, versión 1.25</div>
+  <div class="aviso">Preliminar, versión 1.26</div>
   <header class="enc">
     <div class="enc-in">
       <h1>Una playa nueva y buses a la base: el plan para estacionar en Catedral</h1>
@@ -397,8 +397,7 @@
     <h2>Casi un 50% más de plazas</h2>
     <p>Con las obras terminadas, la base del cerro sumaría cerca de 1.300 lugares para estacionar. <b>Más de ocho de cada diez estarían en Cóndor</b>, la única playa que se construiría desde cero. El resto vendría de la Norte, que pasaría de 150 a 300 plazas, y de la del Valle, que ganaría unas 100.</p>
     <p>En la Sur, el cambio pasa por el orden más que por la cantidad. Hoy los autos se acomodan sin cocheras marcadas. El plan prevé delimitar 927 y reservar un sector para la parada y el transbordo de los buses.</p>
-    <!-- FOTO: reemplazar el div .foto-ph por <img src="fotos/ARCHIVO.webp" alt="..."> (apaisada, 1480 px de ancho o más) -->
-    <figure class="foto-nota" style="margin:32px 0 36px"><div class="foto-ph" style="aspect-ratio:16/9">Foto</div><figcaption><span class="foto-epi" style="font-family:inherit;font-style:normal">En los días de mayor movimiento, <b style="margin-right:0">las playas de estacionamiento de la base no dan abasto.</b></span><span class="foto-cred">CAPSA</span></figcaption></figure>
+    <figure class="foto-nota" style="margin:32px 0 36px"><img src="fotos/estacionamiento-base.webp" width="1280" height="720" loading="lazy" decoding="async" alt="Cientos de autos estacionados en la base del cerro Catedral, con edificios, bosque y una ladera nevada al fondo"><figcaption><span class="foto-epi" style="font-family:inherit;font-style:normal">En los días de mayor movimiento, <b style="margin-right:0">las playas de estacionamiento de la base no dan abasto.</b></span><span class="foto-cred">CAPSA</span></figcaption></figure>
     <p>La propuesta también cambia la forma de llegar a los medios de elevación. Entre Cóndor y Del Valle, las dos playas satélites, reunirían 2.670 plazas: <b>casi siete de cada diez quedarían lejos de la base</b>. Las otras 1.227 estarían al lado, en la Norte y la Sur.</p>
     <p>Por eso los buses son una pieza central del esquema. Quienes dejen el auto en Cóndor entrarían por el Acceso Norte y quienes estacionen en Del Valle bajarían en Playa Sur. Así, una parte de los vehículos ya no tendría que llegar hasta la base para encontrar lugar.</p>
   </div>
@@ -421,9 +420,7 @@
     <p>CAPSA presentó el plan al municipio el <b>23 de octubre de 2024</b>, con obras previstas de noviembre a mayo. Desde entonces pasaron las temporadas de invierno de 2025 y 2026 sin las obras, y la de 2027 sería la tercera.</p>
     <p>A día de hoy, según la empresa, el proyecto sigue sin autorización.</p>
 
-    <section class="creditos-rn" aria-label="Elaboración">
-      <h2>Elaboración</h2>
-      <dl><div><dt>Textos</dt><dd>Boris Diaduch</dd></div><div><dt>Infografía</dt><dd>Boris Diaduch</dd></div></dl>
+    <section class="creditos-rn" aria-label="Compartir">
       <div class="compartir">
         <h2>Compartir</h2>
         <div class="share" aria-label="Compartir">
