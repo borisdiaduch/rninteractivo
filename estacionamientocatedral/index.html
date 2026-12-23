@@ -298,6 +298,7 @@
     #scMap .sc-step:last-child{ padding-bottom:calc(var(--vh) * .3 + 36px); }
     .lb2 > span{ font-size:13px; } .lb2 b{ font-size:14.5px; } .lb2 small{ font-size:13px; } .lb2.via > span{ font-size:12px; } .lb2.gira > span{ font-size:14px; }
     .lb2.esc{ display:none; }
+    .box > .render{ display:none; }   /* el dibujo del portal solo va en pantallas grandes */
     .foto{ -webkit-mask-image:linear-gradient(#000 88%,transparent); mask-image:linear-gradient(#000 88%,transparent); }
     .osm{ left:0; text-align:center; }
     #scMap .prog{ bottom:28px; }
@@ -315,7 +316,7 @@
 <body style="margin:0;">
 <div class="rn-tv hint-on" id="rnTv">
   <div class="scroll-hint" id="scrollHint" aria-hidden="true"><svg class="arrow" width="26" height="16" viewBox="0 0 26 16"><path d="M2 2l11 11 11-11" fill="none" stroke="#141414" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
-  <div class="aviso">Preliminar, versión 1.1</div>
+  <div class="aviso">Preliminar, versión 1.2</div>
   <header class="enc">
     <div class="enc-in">
       <h1>Una playa nueva y buses a la base: el plan de estacionamiento para Catedral</h1>
@@ -640,7 +641,8 @@ function mapa(now){
   for (var n in LB){ var q = LB[n]; q.el.style.transform = "translate(" + ((q.x - vx) * k).toFixed(1) + "px," + ((q.y - vy) * k).toFixed(1) + "px)"; }
   buses.forEach(function(b){
     var on = b.g.classList.contains("on"); b.c.classList.toggle("on", on); if (!on) return;
-    var u = quieto ? .5 : (now / 12000) % 1, p = b.p.getPointAtLength(b.L * ease(u));
+    /* va y vuelve por el mismo camino, con una parada corta en cada punta */
+    var t = (now / 13500) % 2, u = quieto ? .5 : ((t < 1 ? t : 2 - t) - .06) / .88, p = b.p.getPointAtLength(b.L * ease(u));
     b.c.setAttribute("transform", "translate(" + p.x.toFixed(2) + " " + p.y.toFixed(2) + ") scale(" + (1 / k).toFixed(4) + ")");
   });
 }
