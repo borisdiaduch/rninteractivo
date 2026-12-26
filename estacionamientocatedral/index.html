@@ -275,8 +275,8 @@
   /* tres datos en una sola fila: si falta lugar, se parte el texto del último */
   .dato.tres{ flex-wrap:nowrap; gap:16px; } .dato.tres dd{ white-space:nowrap; } .dato.tres div:not(:last-child){ flex:none; }
 
-  .comp{ max-width:776px; margin:34px auto 0; padding:0 18px; }
-  .comp-in{ border-top:1px solid var(--black); padding:18px 0 0; }   /* cierra con el filete del subtítulo que sigue */
+  .comp{ max-width:776px; margin:14px auto 10px; padding:0 18px; }
+  .comp-in{ border-top:1px solid var(--black); border-bottom:1px solid var(--black); padding:18px 0 26px; }   /* va entre dos párrafos: abre y cierra con filete */
   .comp h3{ font-family:var(--serif); font-size:23px; line-height:1.2; font-weight:700; color:var(--black); }
   .comp .sub{ margin-top:4px; font-size:15px; color:#55524a; }
   .fila{ display:grid; grid-template-columns:72px minmax(0,1fr); gap:0 12px; align-items:center; margin-top:18px; font-size:15px; }
@@ -329,7 +329,7 @@
 <body style="margin:0;">
 <div class="rn-tv hint-on" id="rnTv">
   <div class="scroll-hint" id="scrollHint" aria-hidden="true"><svg class="arrow" width="26" height="16" viewBox="0 0 26 16"><path d="M2 2l11 11 11-11" fill="none" stroke="#141414" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
-  <div class="aviso">Preliminar, versión 1.35</div>
+  <div class="aviso">Preliminar, versión 1.37</div>
   <header class="enc">
     <div class="enc-in">
       <h1>Catedral: el plan para sumar casi 1.300 lugares de estacionamiento y un nuevo acceso</h1>
@@ -343,8 +343,20 @@
 
   <div class="nota cuerpo">
     <p>En los días de mayor movimiento, <b>más de 2.000 autos</b> llegan a la base del cerro Catedral, según estimaciones de Catedral Alta Patagonia (CAPSA), la concesionaria del centro de esquí. Y el único acceso con tránsito garantizado es la avenida Carlos Bustos, que en algunos momentos se ve superada.</p>
-    <blockquote class="cita"><p>“Lo que pasa es una locura: no se puede entrar, no se puede salir, no hay dónde estacionar”.</p><footer><b>Helgamaría Salvatelli</b>, directora de Proyectos de CAPSA</footer></blockquote>
     <p>En octubre de 2024, la empresa le presentó a la Municipalidad de Bariloche un plan para reordenar la circulación y el estacionamiento. Propone construir una playa nueva, duplicar la capacidad de otra y reorganizar las dos restantes. La base pasaría de unas 2.600 plazas <b>a casi 3.900</b>.</p>
+  </div>
+
+  <figure class="comp"><div class="comp-in">
+    <h3>Plazas de estacionamiento en&nbsp;la&nbsp;base</h3>
+    <p class="sub ley"><i></i>Hoy <i class="p"></i>Propuesta</p>
+    <div class="fila"><b>Del Valle</b><div><div class="br" style="--v:1500"><i></i><span>1.500</span></div><div class="br p" style="--v:1600"><i></i><span>1.600</span></div></div></div>
+    <div class="fila"><b>Cóndor</b><div><div class="br"><span>No existe</span></div><div class="br p" style="--v:1070"><i></i><span>1.070</span></div></div></div>
+    <div class="fila"><b>Sur</b><div><div class="br"><span>Sin ordenar ni delimitar</span></div><div class="br p" style="--v:927"><i></i><span>927</span></div></div></div>
+    <div class="fila"><b>Norte</b><div><div class="br" style="--v:150"><i></i><span>150</span></div><div class="br p" style="--v:300"><i></i><span>300</span></div></div></div>
+    <div class="fila tot"><b>Total de plazas</b><div><div class="br" style="--v:2600"><i></i><span>2.600</span></div><div class="br p" style="--v:3897"><i></i><span>3.897</span></div></div></div>
+  </div></figure>
+
+  <div class="nota cuerpo">
     <p>También tendría <b>un segundo ingreso, por el norte</b>. Hoy el tránsito llega solo por el sur y eso congestiona la parte alta de la ruta. Con dos accesos, la circulación se repartiría.</p>
     <p style="margin-bottom:40px">Dos años después, las obras siguen sin autorización y no se puede avanzar.</p>
   </div>
@@ -400,20 +412,11 @@
     <p>Con las obras terminadas, la base del cerro sumaría cerca de 1.300 lugares para estacionar. <b>Más de ocho de cada diez estarían en Cóndor</b>, la única playa que se construiría desde cero. El resto vendría de la Norte, que pasaría de 150 a 300 plazas, y de la del Valle, que ganaría unas 100.</p>
     <p>En la Norte no cambia solo la cantidad. Hoy <b>está destinada al uso interno de la compañía</b>, como un acceso de servicio, porque el camino para llegar no cumple la norma. Adecuarlo permitiría duplicar las plazas y, sobre todo, abrirla al público.</p>
     <p>En la Sur, el cambio pasa por el orden más que por la cantidad. Hoy los autos se acomodan sin cocheras marcadas. El plan prevé delimitar 927 y reservar un sector para la parada y el transbordo de los buses.</p>
-    <figure class="foto-nota" style="margin:32px 0 36px"><img src="fotos/estacionamiento-base.webp" width="1280" height="720" loading="lazy" decoding="async" alt="Cientos de autos estacionados en la base del cerro Catedral, con edificios, bosque y una ladera nevada al fondo"><figcaption><span class="foto-epi" style="font-family:inherit;font-style:normal">En los días de mayor movimiento, <b style="margin-right:0">las playas de estacionamiento de la base no dan abasto.</b></span><span class="foto-cred">CAPSA</span></figcaption></figure>
+    <blockquote class="cita"><p>“Lo que pasa es una locura: no se puede entrar, no se puede salir, no hay dónde estacionar”.</p><footer><b>Helgamaría Salvatelli</b>, directora de Proyectos de CAPSA</footer></blockquote>
     <p>La propuesta también cambia la forma de llegar a los medios de elevación. Entre Cóndor y Del Valle, las dos playas satélites, reunirían 2.670 plazas: <b>casi siete de cada diez quedarían lejos de la base</b>. Las otras 1.227 estarían al lado, en la Norte y la Sur.</p>
     <p>Por eso los buses son una pieza central del esquema. <b>El modelo ya funciona en la del Valle</b>, que desde hace varios años tiene un servicio de traslado a cargo de la empresa, y el plan lo repite en Cóndor. Quienes dejen el auto en Cóndor entrarían por el Acceso Norte y quienes estacionen en Del Valle bajarían en Playa Sur. Así, una parte de los vehículos ya no tendría que llegar hasta la base para encontrar lugar.</p>
+    <figure class="foto-nota" style="margin:32px 0 0"><img src="fotos/estacionamiento-base.webp" width="1280" height="720" loading="lazy" decoding="async" alt="Cientos de autos estacionados en la base del cerro Catedral, con edificios, bosque y una ladera nevada al fondo"><figcaption><span class="foto-epi" style="font-family:inherit;font-style:normal">En los días de mayor movimiento, <b style="margin-right:0">las playas de estacionamiento de la base no dan abasto.</b></span><span class="foto-cred">CAPSA</span></figcaption></figure>
   </div>
-
-  <figure class="comp"><div class="comp-in">
-    <h3>Plazas de estacionamiento en&nbsp;la&nbsp;base</h3>
-    <p class="sub ley"><i></i>Hoy <i class="p"></i>Propuesta</p>
-    <div class="fila"><b>Del Valle</b><div><div class="br" style="--v:1500"><i></i><span>1.500</span></div><div class="br p" style="--v:1600"><i></i><span>1.600</span></div></div></div>
-    <div class="fila"><b>Cóndor</b><div><div class="br"><span>No existe</span></div><div class="br p" style="--v:1070"><i></i><span>1.070</span></div></div></div>
-    <div class="fila"><b>Sur</b><div><div class="br"><span>Sin ordenar ni delimitar</span></div><div class="br p" style="--v:927"><i></i><span>927</span></div></div></div>
-    <div class="fila"><b>Norte</b><div><div class="br" style="--v:150"><i></i><span>150</span></div><div class="br p" style="--v:300"><i></i><span>300</span></div></div></div>
-    <div class="fila tot"><b>Total de plazas</b><div><div class="br" style="--v:2600"><i></i><span>2.600</span></div><div class="br p" style="--v:3897"><i></i><span>3.897</span></div></div></div>
-  </div></figure>
 
   <div class="nota cuerpo">
     <h2>Las obras y los permisos</h2>
