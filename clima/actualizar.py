@@ -5,16 +5,14 @@ import sys
 import time
 import urllib.request
 
-LAT, LON = -40.81, -65.09
-URL = os.environ.get(
-    "CLIMA_URL",
-    f"https://api.met.no/weatherapi/locationforecast/2.0/compact?lat={LAT}&lon={LON}",
-)
+# Las Grutas queda entre una celda del modelo sobre la costa y otra tierra adentro: se promedia la temperatura.
+PUNTOS = [(-40.81, -65.09), (-40.80, -65.25)]
+URL = os.environ.get("CLIMA_URL", "https://api.met.no/weatherapi/locationforecast/2.0/compact")
 AGENTE = "rninteractivo/1.0 https://github.com/borisdiaduch/rninteractivo"
 
 
-def bajar():
-    pedido = urllib.request.Request(URL, headers={"User-Agent": AGENTE})
+def bajar(lat, lon):
+    pedido = urllib.request.Request(f"{URL}?lat={lat}&lon={lon}", headers={"User-Agent": AGENTE})
     with urllib.request.urlopen(pedido, timeout=30) as respuesta:
         return json.load(respuesta)
 
@@ -27,7 +25,7 @@ def horas_de(pronostico):
             continue
         momento = calendar.timegm(time.strptime(paso["time"], "%Y-%m-%dT%H:%M:%SZ"))
         temperatura = paso["data"]["instant"]["details"]["air_temperature"]
-        horas[momento] = [momento, round(temperatura), proxima["summary"]["symbol_code"]]
+        horas[momento] = (temperatura, proxima["summary"]["symbol_code"])
     return horas
 
 
@@ -36,7 +34,12 @@ def main(salida, previo=None):
     if previo and os.path.exists(previo):
         with open(previo, encoding="utf-8") as archivo:
             horas = {h[0]: h for h in json.load(archivo)["horas"]}
-    nuevas = horas_de(bajar())
+    celdas = [horas_de(bajar(*punto)) for punto in PUNTOS]
+    nuevas = {}
+    for momento, (_, cielo) in celdas[0].items():
+        if all(momento in celda for celda in celdas):
+            media = sum(celda[momento][0] for celda in celdas) / len(celdas)
+            nuevas[momento] = [momento, round(media), cielo]
     if len(nuevas) < 12:
         sys.exit("El pronóstico llegó incompleto")
     horas.update(nuevas)
