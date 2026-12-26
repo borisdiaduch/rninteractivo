@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="robots" content="noindex, indexifembedded">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Estacionamiento en Catedral (preliminar)</title>
+<title>Estacionamiento en Catedral</title>
 <style>
   @import url('https://fonts.googleapis.com/css2?family=Chivo:wght@400;500;600;700;800;900&family=PT+Serif:ital,wght@0,400;0,700;1,400&display=swap');
   .rn-tv *{ box-sizing:border-box; }
@@ -221,8 +221,6 @@
 
   /* ================= propio de esta nota ================= */
   .rn-tv{ --nuevo:#1f63c6; --hoy:#8b887d; }
-  .ph, .rev{ -webkit-box-decoration-break:clone; box-decoration-break:clone; background:#fff1a6; box-shadow:0 0 0 2px #fff1a6; }   /* PRELIMINAR: texto a completar o a confirmar. Borrar esta regla al publicar */
-  .aviso{ background:#fff1a6; font-size:14px; line-height:1.4; text-align:center; padding:9px 18px; color:#2b2a25; }
 
   #scMap .sc-stage{ background:#161c14; }
   .foto{ position:absolute; left:0; top:0; transform-origin:0 0; max-width:none; opacity:0; transition:opacity 1.2s ease; will-change:transform,opacity; pointer-events:none; }
@@ -309,7 +307,7 @@
     #scMap .sc-step:not(:first-child):not(:last-child){ padding-top:0; padding-bottom:calc(var(--vh) * .45 + 36px); }
     #scMap .sc-step:last-child{ padding-bottom:calc(var(--vh) * .3 + 36px); }
     .lb2 > span{ font-size:13px; } .lb2 b{ font-size:14.5px; } .lb2 small{ font-size:13px; } .lb2.via > span{ font-size:12px; } .lb2.gira > span{ font-size:14px; }
-    .lb2.esc{ display:none; }
+    .lb2.esc{ display:none; } .lb2.aba.izq > span{ transform:translate(-72%,11px); }
     .box > .render{ display:none; }   /* el dibujo del portal solo va en pantallas grandes */
     /* en celular el detalle se abre como franja al pie, por debajo de la tarjeta */
     .osm{ left:0; right:0; bottom:0; padding-right:4px; justify-content:flex-end; } #scMap .osm button{ position:relative; z-index:1; }
@@ -329,7 +327,6 @@
 <body style="margin:0;">
 <div class="rn-tv hint-on" id="rnTv">
   <div class="scroll-hint" id="scrollHint" aria-hidden="true"><svg class="arrow" width="26" height="16" viewBox="0 0 26 16"><path d="M2 2l11 11 11-11" fill="none" stroke="#141414" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
-  <div class="aviso">Preliminar, versión 1.45</div>
   <header class="enc">
     <div class="enc-in">
       <h1>Catedral: un nuevo acceso y casi 1.300 lugares más para estacionar, pendientes de autorización</h1>
@@ -575,7 +572,7 @@ var LB = {
   valle0:{ x:-3340, y:1160, h:"<b>Del Valle</b><small>1.500 plazas</small>", p:"aba" },
   norte1:{ x:-2075, y:478, h:"<b>Norte</b><small>300 plazas</small>", c:"nv" },
   sur1:{ x:-2800, y:606, h:"<b>Sur</b><small>927 plazas</small>" },
-  valle1:{ x:-3420, y:1160, h:"<b>Del Valle</b><small>1.600 plazas</small>", p:"aba" },
+  valle1:{ x:-3420, y:1160, h:"<b>Del Valle</b><small>1.600 plazas</small>", p:"aba", c:"izq" },
   condor:{ x:-690, y:900, h:"<b>Cóndor</b><small>1.070 plazas</small>", c:"nv" },
   bustosH:{ x:-2290, y:1219, h:"Av. Carlos Bustos", a:2, d:20, c:"via" },
   bustosN:{ x:-762, y:1060, h:"Av. Carlos Bustos", a:21, d:17, c:"via" },
