@@ -1,0 +1,34 @@
+name: Clima Las Grutas
+
+on:
+  schedule:
+    - cron: "17 * * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["clima/**", ".github/workflows/clima-lasgrutas.yml"]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: clima-lasgrutas
+  cancel-in-progress: false
+
+jobs:
+  actualizar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Bajar el pronóstico
+        run: |
+          if git fetch -q --depth=1 origin clima-datos 2>/dev/null; then git show FETCH_HEAD:lasgrutas.json > previo.json || rm -f previo.json; fi
+          python3 clima/actualizar.py salida/lasgrutas.json previo.json
+      - name: Publicar en la rama de datos
+        run: |
+          cd salida
+          git init -q -b clima-datos
+          git add lasgrutas.json
+          git -c user.name="github-actions[bot]" -c user.email="41898699+github-actions[bot]@users.noreply.github.com" commit -q -m "Pronóstico de Las Grutas"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" clima-datos

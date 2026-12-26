@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Clima y mareas en Las Grutas</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--texto:#36444d;--oscuro:#0b2a3a;--azul:#2a86b3}
+*{box-sizing:border-box;margin:0}
+body{background:#fff;color:#000;font-family:"Fira Sans",Arial,sans-serif;overflow:hidden}
+#marea{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:232px 48px;height:312px;padding:15px;border-top:2px solid #ececec}
+.texto{grid-row:1/3;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding:0 20px 0 0}
+h2{font-size:28px;white-space:nowrap;font-weight:800;line-height:1.03;letter-spacing:-.01em;margin:0 0 5px;font-variant-numeric:tabular-nums}
+small{font-size:18px;font-weight:400;color:var(--texto);margin-top:4px}
+#curva{display:block;width:100%;height:232px;overflow:visible;cursor:default;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+text{font-size:13px;font-weight:500;fill:var(--texto);font-variant-numeric:tabular-nums}
+.pill{fill:#fff;font-weight:700;font-size:13px;text-anchor:middle}
+.hm{fill:var(--oscuro);font-size:17px;font-weight:500}
+.sig{font-weight:800}
+.pie{position:absolute;left:15px;bottom:20px;font-size:11px;line-height:1.3;color:#6b7880;white-space:nowrap}
+#clima{list-style:none;padding:0 0 0 40px;display:grid;grid-template-columns:repeat(25,minmax(0,1fr));font-size:13px;font-weight:500;color:var(--texto);font-variant-numeric:tabular-nums}
+#clima li{min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border-radius:8px;white-space:nowrap}
+#clima svg{flex:none;width:22px;height:22px;overflow:visible}
+#clima .paso{opacity:.4}
+#clima .ahora{background:#e4f3fa;font-weight:700}
+#clima .aviso{grid-column:1/-1}
+.pie span{display:none}
+.pie a{color:inherit;text-decoration:none}
+.pie a:hover,.pie a:focus-visible{text-decoration:underline}
+@media(max-width:860px){h2{font-size:clamp(20px,3vw,26px)}}
+@media(max-width:640px){
+#marea{grid-template-columns:minmax(0,1fr);grid-template-rows:56px 156px 46px 22px}
+.texto{grid-row:auto;padding:0;justify-content:flex-start}
+#clima{padding-left:29px;font-size:12px}#clima svg{width:20px;height:20px}.pie{bottom:15px}.pie br{display:none}.pie span{display:inline}
+small{font-size:15px;margin:0;line-height:1.3}
+h2 br{display:none}h2{font-size:clamp(17px,6.3vw,21px);margin:0 0 2px}
+#curva{height:156px}text{font-size:12px}.pill{font-size:12px}.hm{font-size:14px}}
+</style>
+</head>
+<body>
+<div id="marea">
+  <div class="texto">
+    <h2>Clima y mareas <br>en Las Grutas</h2>
+    <small>Valores estimados</small>
+    <p class="pie"><a href="https://doi.org/10.17882/79489" target="_blank" rel="noopener">Marea: EOT20 (TUM)</a><span> · </span><br><a href="https://api.met.no/" target="_blank" rel="noopener">Clima: MET Norway</a> · <a href="https://www.hidro.gov.ar/oceanografia/AlturasMareaEstacion.asp?codigo=SAES&amp;estacion=San%20Antonio%20Este" target="_blank" rel="noopener">Datos oficiales</a></p>
+  </div>
+  <svg id="curva" role="img"></svg>
+  <ol id="clima" aria-label="Pronóstico por hora"></ol>
+</div>
+<script>
+(() => {
+  const HORA = 3600000, DIA = 24 * HORA, UTC3 = 3 * HORA, MEDIA = HORA / 2, VENTANA = DIA + HORA;
+  // Datos: EOT20, Hart-Davis y otros (2021), https://doi.org/10.17882/79489, CC BY 4.0. Adaptados a Las Grutas.
+  // Z0: altura en metros sobre el cero de las tablas de San Antonio. AJUSTE: demora de la marea local respecto del modelo, en minutos.
+  const AJUSTE = 14 * 60000;
+  const Z0 = 5, RAD = Math.PI / 180;
+  const C = [[2,-2,2,0,0,2.9546,65.24,"m"], [2,0,0,0,0,0.5682,140.56,""], [2,-3,2,1,0,0.6545,25.34,"m"],
+    [2,0,2,0,0,0.1666,138.1,"k2"], [2,-4,2,2,0,0.0755,350.42,"m"], [1,0,1,0,90,0.1853,7.76,"k1"],
+    [1,-2,1,0,-90,0.1024,290.77,"o1"], [1,0,-1,0,-90,0.0512,3.99,""], [1,-3,1,1,-90,0.0061,229.94,"o1"],
+    [4,-4,4,0,0,0.019,22.88,"mm"], [2,-3,4,-1,0,0.127,30.69,"m"], [2,-1,2,-1,180,0.0949,105.14,"m"],
+    [2,-4,4,0,0,0.0709,-10.08,"m"]];
+
+  const nivel = ms => {
+    const t = (ms - AJUSTE - Date.UTC(2000,0,1,12)) / DIA, T = 360 * ((t + .5) % 1), s = 218.3164 + 13.17639648*t, h = 280.4661 + .98564736*t, p = 83.3532 + .11140353*t, N = (125.0445 - .05295377*t) * RAD;
+    const c = Math.cos(N), n = Math.sin(N), m = 1 - .037*c, u = -2.1*n;
+    const nodo = {"":[1,0],m:[m,u],mm:[m*m,2*u],k2:[1.024+.286*c,-17.7*n],k1:[1.006+.115*c,-8.9*n],o1:[1.009+.187*c,10.8*n]};
+    return C.reduce((z,[a,b,d,e,f,amp,g,k]) => z + amp*nodo[k][0]*Math.cos((a*T+b*s+d*h+e*p+f+nodo[k][1]-g)*RAD), Z0);
+  };
+
+  const extremos = (desde, hasta) => {
+    const paso = 600000, r = [];
+    for (let t = desde, a = nivel(t-paso), b = nivel(t); t < hasta; t += paso) {
+      const c = nivel(t+paso), k = b >= a && b > c ? 1 : b <= a && b < c ? -1 : 0;
+      if (k) { const x = t + paso*(a-c)/(2*(a-2*b+c)); r.push({t:x, h:nivel(x), k}); }
+      a = b; b = c;
+    }
+    return r;
+  };
+  const metros = m => m.toFixed(1).replace(".", ",").replace("-", "−") + " m";
+  const medianoche = ms => Math.floor((ms-UTC3)/DIA)*DIA + UTC3;
+  const a5 = ms => hhmm(Math.round(ms/300000)*300000);
+  const hhmm = ms => new Date(Math.round(ms/60000)*60000 - UTC3).toISOString().slice(11,16);
+  const svg = document.getElementById("curva");
+  const LAT = -40.81, LON = -65.09;
+
+  const sol = ini => {
+    const d = Math.round((ini - Date.UTC(2000,0,1)) / DIA), J = d - LON/360, g = (357.5291 + .98560028*J) * RAD;
+    const l = (357.5291 + .98560028*J + 1.9148*Math.sin(g) + .02*Math.sin(2*g) + 282.9372) * RAD;
+    const medio = Date.UTC(2000,0,1,12) + (J + .0053*Math.sin(g) - .0069*Math.sin(2*l)) * DIA;
+    const dec = Math.asin(Math.sin(l)*Math.sin(23.44*RAD)), w = Math.acos((Math.sin(-.833*RAD) - Math.sin(LAT*RAD)*Math.sin(dec)) / (Math.cos(LAT*RAD)*Math.cos(dec)));
+    return [medio - w/(2*Math.PI)*DIA, medio + w/(2*Math.PI)*DIA];
+  };
+  const MAX = 9.4, MIN = 0;
+  const flecha = (x, y, k, l) => `M${x} ${y+l*k}V${y-l*k}m${-l*.85} ${l*.85*k}l${l*.85} ${-l*.85*k}l${l*.85} ${l*.85*k}`;
+  let dedo = null, horas = null;
+
+  function dibujar() {
+    const ahora = Date.now(), ini = medianoche(ahora), hoy = extremos(ini, ini+DIA);
+    const prox = hoy.find(e => e.t > ahora);
+    const W = svg.clientWidth, H = svg.clientHeight, N = 160, g = H > 200;
+    if (!W) return;
+    const SOL = g ? 12 : 2, ARRIBA = SOL+21, TECHO = g ? 72 : 52, PISO = g ? 160 : 103, IZQ = g ? 40 : 29;
+    const X = t => IZQ + (t-ini+MEDIA)/VENTANA*(W-IZQ), Y = z => PISO - (z-MIN)/(MAX-MIN)*(PISO-TECHO), n1 = x => x.toFixed(1);
+    const enX = x => nivel(ini - MEDIA + (x-IZQ)/(W-IZQ)*VENTANA);
+    const linea = Array.from({length:N+1}, (_,i) => ini - MEDIA + i*VENTANA/N).map((t,i) => (i ? "L" : "M") + n1(X(t)) + " " + n1(Y(nivel(t)))).join("");
+    const cada = W > 400 ? 2 : 3;
+    const ejeY = [0,4,8].map(m => `<path d="M${IZQ} ${n1(Y(m))}H${W}" stroke="#b4c1c9"/><text x="${IZQ-8}" y="${n1(Y(m)+4)}" text-anchor="end">${m} m</text>`).join("");
+    const ejeX = Array.from({length: 24/cada + 1}, (_,i) => i*cada).map(h => `<text x="${n1(X(ini+h*HORA))}" y="${H-6}" text-anchor="middle" style="fill:#2f434e">${h} h</text>`).join("");
+    const [sale, pone] = sol(ini);
+    const noche = [[ini-MEDIA,sale],[pone,ini+DIA+MEDIA]].map(([p,q]) => `<rect x="${n1(X(p))}" y="${ARRIBA}" width="${n1(X(q)-X(p))}" height="${H-ARRIBA}" fill="url(#nocheG)"/>`).join("");
+    const soles = [[sale,1],[pone,-1]].map(([t,k]) => {
+      const x = Math.min(W-62, Math.max(IZQ, X(t)-28));
+      return `<g transform="translate(${n1(x)} ${SOL})"><g fill="none" stroke="${k > 0 ? "#f0a81c" : "#2a86b3"}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${k > 0
+        ? `<circle cx="9" cy="9.5" r="3.6" fill="#f0a81c"/><path d="M9 1.8v1.8M9 15.4v1.8M1.3 9.5h1.8M14.9 9.5h1.8M3.55 4.05l1.3 1.3M13.15 13.65l1.3 1.3M3.55 14.95l1.3-1.3M13.15 5.35l1.3-1.3"/>`
+        : `<path fill="#2a86b3" d="M15.2 11.6A6.6 6.6 0 1 1 7.9 2.9a5.3 5.3 0 0 0 7.3 8.7z"/>`}</g><text x="22" y="14">${hhmm(t)}</text></g>`;
+    }).join("");
+    const am = g ? 63 : 36, l = g ? 5.2 : 4.4, cajas = [];
+    const marcas = hoy.map(e => {
+      const x = Math.min(W-am-6, Math.max(IZQ+5, X(e.t)-am/2)), xc = x+am/2;
+      const borde = Math.max(...[-3, am/3, am*2/3, am+3].map(q => Y(enX(x+q))), Y(e.h));
+      const y = g ? borde+24 : Math.max(borde+15, Y(enX(xc))+30);
+      const fx = g ? x+l+1 : xc, fy = g ? y-6 : y-18;
+      cajas.push([x-3, x+am+4, fy-8, y+2]);
+      return `<g class="marca"><path d="${flecha(+n1(fx), +n1(fy), e.k, l)}" fill="none" stroke="#0b2a3a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><text class="hm${e === prox ? " sig" : ""}" x="${n1(g ? x+18 : xc)}" y="${n1(y)}"${g ? "" : ' text-anchor="middle"'}>${a5(e.t)}</text></g>`;
+    }).join("");
+    const t = dedo === null ? ahora : Math.min(ini+DIA-60000, Math.max(ini, ini - MEDIA + (dedo-IZQ)/(W-IZQ)*VENTANA)), z = nivel(t), px = X(t), py = Y(z);
+    const grados = horas && horas.get(Math.round(t/HORA)*3600);
+    const cartel = dedo === null ? hhmm(t) + " h" : hhmm(t) + " · " + metros(z) + (grados ? ` · ${grados[1]}°` : ""), ac = dedo === null ? 56 : grados ? 124 : 96, ah = 21;
+    const cy = py - 32;
+    const dentro = x => Math.min(W-ac/2-2, Math.max(ac/2, x)), roce = cajas.find(([p,q,a,b]) => px+ac/2 > p && px-ac/2 < q && cy < b && cy+ah > a);
+    const lado = roce ? (px > (roce[0]+roce[1])/2 ? roce[1]+ac/2 : roce[0]-ac/2) : px, cx = dentro(px + Math.max(8-ac/2, Math.min(ac/2-8, lado-px)));
+    const choca = cajas.find(([p,q]) => px > p && px < q), baja = choca ? Math.max(py, choca[2]) : H-22;
+    svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+    svg.setAttribute("aria-label", "Mareas estimadas de hoy: " + hoy.map(e => (e.k > 0 ? "pleamar " : "bajamar ") + a5(e.t) + ", " + metros(e.h)).join("; ") + `. El sol sale ${hhmm(sale)} y se pone ${hhmm(pone)}.`);
+    svg.innerHTML = `<defs><linearGradient id="agua" gradientUnits="userSpaceOnUse" x1="0" y1="${TECHO}" x2="0" y2="${H}"><stop offset="0" stop-color="#a9d8ee" stop-opacity=".95"/><stop offset="1" stop-color="#d9eef8" stop-opacity="0"/></linearGradient><linearGradient id="nocheG" gradientUnits="userSpaceOnUse" x1="0" y1="${ARRIBA}" x2="0" y2="${H}"><stop offset=".45" stop-color="#f1f4f6"/><stop offset="1" stop-color="#f1f4f6" stop-opacity="0"/></linearGradient><clipPath id="marco"><rect x="${IZQ}" y="${ARRIBA}" width="${W-IZQ}" height="${H-ARRIBA}" rx="12"/></clipPath></defs>`
+      + `${soles}<g clip-path="url(#marco)">${noche}</g>${ejeY}<g clip-path="url(#marco)"><path d="${linea}V${H}H${IZQ}Z" fill="url(#agua)"/></g>`
+      + `<path d="M${n1(px)} ${n1(py)}V${n1(baja)}" stroke="#0b2a3a" stroke-width="1" stroke-dasharray="3 3"/>${marcas}`
+      + `<path d="${linea}" fill="none" stroke="#2a86b3" stroke-width="2.25" stroke-linejoin="round"/>${ejeX}`
+      + `<circle cx="${n1(px)}" cy="${n1(py)}" r="5" fill="#2a86b3" stroke="#fff" stroke-width="2"/>`
+      + `<rect x="${n1(cx-ac/2)}" y="${n1(cy)}" width="${ac}" height="${ah}" rx="4" fill="#12384b" stroke="#fff" stroke-width="2" paint-order="stroke"/><text class="pill" x="${n1(cx)}" y="${n1(cy+ah/2+4.5)}">${cartel}</text>`;
+  }
+
+  const mover = e => { dedo = e.clientX - svg.getBoundingClientRect().left; dibujar(); }, soltar = () => { dedo = null; dibujar(); };
+  svg.addEventListener("pointermove", mover);
+  svg.addEventListener("pointerdown", mover);
+  svg.addEventListener("pointerleave", soltar);
+  svg.addEventListener("pointercancel", soltar);
+
+  const CLIMA = "https://raw.githubusercontent.com/borisdiaduch/rninteractivo/clima-datos/lasgrutas.json";
+  const lista = document.getElementById("clima");
+  const NUBE = "M6.5 17.5a4 4 0 0 1-.3-8 5 5 0 0 1 9.6-1.1 4.6 4.6 0 0 1 .2 9.1z";
+  const SOL_LLENO = `<g fill="#f0a81c" stroke="#f0a81c" stroke-width="1.6" stroke-linecap="round"><circle cx="11" cy="11" r="4"/><path d="M11 2.5v1.8M11 17.7v1.8M2.5 11h1.8M17.7 11h1.8M5 5l1.3 1.3M15.7 15.7L17 17M5 17l1.3-1.3M15.7 6.3L17 5"/></g>`;
+  const LUNA = `<path fill="#2a86b3" d="M18 13.5A7.6 7.6 0 1 1 9.3 3.5a6.2 6.2 0 0 0 8.7 10z"/>`;
+  const nube = (y, color) => `<path transform="translate(0 ${y})" fill="${color}" d="${NUBE}"/>`;
+  const gotas = `<path d="M7 17.5l-1 3M11.5 17.5l-1 3M16 17.5l-1 3" stroke="#2a86b3" stroke-width="1.7" stroke-linecap="round"/>`;
+  const copos = `<g fill="#7fb9d6"><circle cx="6.5" cy="19" r="1.3"/><circle cx="11" cy="20" r="1.3"/><circle cx="15.5" cy="19" r="1.3"/></g>`;
+  const rayo = `<path d="M12 13.5l-3 4.2h3l-1.5 3.8 4-5h-2.8l1.3-3z" fill="#f0a81c"/>`;
+  const ASTRO = noche => `<g transform="translate(${noche ? "6.5 -1.5" : "6 -2"}) scale(.72)">${noche ? LUNA : SOL_LLENO}</g>`;
+  const NOMBRES = [["thunder","tormenta"],["sleet","aguanieve"],["snow","nieve"],["rain","lluvia"],["fog","niebla"],["partlycloudy","parcialmente nublado"],["cloudy","nublado"],["fair","algo nublado"],["clearsky","despejado"]];
+  const nombre = c => (NOMBRES.find(([k]) => c.includes(k)) || ["",""])[1];
+  const icono = c => {
+    const noche = c.endsWith("_night");
+    if (c.startsWith("clearsky")) return noche ? LUNA : SOL_LLENO;
+    if (c.startsWith("fair") || c.startsWith("partlycloudy")) return ASTRO(noche) + nube(1.5, "#b3c5cf");
+    if (c.startsWith("cloudy")) return nube(-1, "#9fb3be");
+    if (c.startsWith("fog")) return nube(-3, "#b3c5cf") + `<path d="M4 18h14M6 21h10" stroke="#9fb3be" stroke-width="1.7" stroke-linecap="round"/>`;
+    return nube(-3, "#9fb3be") + (/snow|sleet/.test(c) ? copos : gotas) + (c.includes("thunder") ? rayo : "");
+  };
+
+  function mostrarClima() {
+    const ahora = Date.now(), ini = medianoche(ahora), actual = Math.floor(ahora/HORA)*HORA, ancho = svg.clientWidth;
+    const cada = ancho > 640 ? 1 : ancho > 400 ? 2 : 3;
+    const filas = Array.from({length:25}, (_,h) => [h, ini + h*HORA]).map(([h, t]) => [h, t, horas && horas.get(t/1000)]);
+    if (!filas.some(([, t, d]) => d && t >= actual)) { lista.innerHTML = `<li class="aviso">Pronóstico no disponible por el momento</li>`; return; }
+    lista.innerHTML = filas.map(([h, t, d]) => {
+      if (!d || h % cada) return "<li></li>";
+      const clase = t + (cada-1)*HORA/2 < actual ? "paso" : cada === 1 && t === actual ? "ahora" : "";
+      return `<li class="${clase}"><svg viewBox="0 0 22 22" role="img" aria-label="${h} h, ${nombre(d[2])}">${icono(d[2])}</svg><span>${d[1]}°</span></li>`;
+    }).join("");
+  }
+
+  const traerClima = () => fetch(CLIMA, {cache:"no-cache"}).then(r => r.ok ? r.json() : Promise.reject()).then(d => { horas = new Map(d.horas.map(h => [h[0], h])); }).catch(() => {}).then(mostrarClima);
+
+  dibujar();
+  traerClima();
+  new ResizeObserver(() => { dibujar(); if (horas) mostrarClima(); }).observe(svg);
+  setInterval(() => { dibujar(); if (horas && new Date().getMinutes() === 0) mostrarClima(); }, 60000);
+  setInterval(traerClima, 1800000);
+})();
+</script>
+</body>
+</html>
