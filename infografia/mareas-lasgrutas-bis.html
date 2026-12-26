@@ -116,28 +116,25 @@ h2 br{display:none}h2{font-size:clamp(17px,6.3vw,21px);margin:0 0 2px}
         ? `<circle cx="9" cy="9.5" r="3.6" fill="#f0a81c"/><path d="M9 1.8v1.8M9 15.4v1.8M1.3 9.5h1.8M14.9 9.5h1.8M3.55 4.05l1.3 1.3M13.15 13.65l1.3 1.3M3.55 14.95l1.3-1.3M13.15 5.35l1.3-1.3"/>`
         : `<path fill="#2a86b3" d="M15.2 11.6A6.6 6.6 0 1 1 7.9 2.9a5.3 5.3 0 0 0 7.3 8.7z"/>`}</g><text x="22" y="14">${hhmm(t)}</text></g>`;
     }).join("");
-    const am = g ? 63 : 36, l = g ? 5.2 : 4.4, cajas = [];
+    const am = g ? 63 : 36, l = g ? 5.2 : 4.4;
     const marcas = hoy.map(e => {
       const x = Math.min(W-am-6, Math.max(IZQ+5, X(e.t)-am/2)), xc = x+am/2;
       const borde = Math.max(...[-3, am/3, am*2/3, am+3].map(q => Y(enX(x+q))), Y(e.h));
       const y = g ? borde+24 : Math.max(borde+15, Y(enX(xc))+30);
       const fx = g ? x+l+1 : xc, fy = g ? y-6 : y-18;
-      cajas.push([x-3, x+am+4, fy-8, y+2]);
       return `<g class="marca"><path d="${flecha(+n1(fx), +n1(fy), e.k, l)}" fill="none" stroke="#0b2a3a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><text class="hm${e === prox ? " sig" : ""}" x="${n1(g ? x+18 : xc)}" y="${n1(y)}"${g ? "" : ' text-anchor="middle"'}>${a5(e.t)}</text></g>`;
     }).join("");
     const t = dedo === null ? ahora : Math.min(ini+DIA-60000, Math.max(ini, ini - MEDIA + (dedo-IZQ)/(W-IZQ)*VENTANA)), z = nivel(t), px = X(t), py = Y(z);
     const grados = horas && horas.get(Math.round(t/HORA)*3600);
     const cartel = dedo === null ? hhmm(t) + " h" : hhmm(t) + " · " + metros(z) + (grados ? ` · ${grados[1]}°` : ""), ac = dedo === null ? 56 : grados ? 124 : 96, ah = 21;
-    const cy = py - 32;
-    const dentro = x => Math.min(W-ac/2-2, Math.max(ac/2, x)), roce = cajas.find(([p,q,a,b]) => px+ac/2 > p && px-ac/2 < q && cy < b && cy+ah > a);
-    const lado = roce ? (px > (roce[0]+roce[1])/2 ? roce[1]+ac/2 : roce[0]-ac/2) : px, cx = dentro(px + Math.max(8-ac/2, Math.min(ac/2-8, lado-px)));
-    const choca = cajas.find(([p,q]) => px > p && px < q), baja = choca ? Math.max(py, choca[2]) : H-22;
+    const cy = g ? ARRIBA + 6 : ARRIBA - 1, cx = Math.min(W-ac/2-2, Math.max(ac/2, px));
     svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
     svg.setAttribute("aria-label", "Mareas estimadas de hoy: " + hoy.map(e => (e.k > 0 ? "pleamar " : "bajamar ") + a5(e.t) + ", " + metros(e.h)).join("; ") + `. El sol sale ${hhmm(sale)} y se pone ${hhmm(pone)}.`);
     svg.innerHTML = `<defs><linearGradient id="agua" gradientUnits="userSpaceOnUse" x1="0" y1="${TECHO}" x2="0" y2="${H}"><stop offset="0" stop-color="#a9d8ee" stop-opacity=".95"/><stop offset="1" stop-color="#d9eef8" stop-opacity="0"/></linearGradient><linearGradient id="nocheG" gradientUnits="userSpaceOnUse" x1="0" y1="${ARRIBA}" x2="0" y2="${H}"><stop offset=".45" stop-color="#f1f4f6"/><stop offset="1" stop-color="#f1f4f6" stop-opacity="0"/></linearGradient><clipPath id="marco"><rect x="${IZQ}" y="${ARRIBA}" width="${W-IZQ}" height="${H-ARRIBA}" rx="12"/></clipPath></defs>`
       + `${soles}<g clip-path="url(#marco)">${noche}</g>${ejeY}<g clip-path="url(#marco)"><path d="${linea}V${H}H${IZQ}Z" fill="url(#agua)"/></g>`
-      + `<path d="M${n1(px)} ${n1(py)}V${n1(baja)}" stroke="#0b2a3a" stroke-width="1" stroke-dasharray="3 3"/>${marcas}`
+      + marcas
       + `<path d="${linea}" fill="none" stroke="#2a86b3" stroke-width="2.25" stroke-linejoin="round"/>${ejeX}`
+      + `<path d="M${n1(px)} ${n1(cy+ah)}V${n1(py)}" stroke="#12384b" stroke-width="1.5"/>`
       + `<circle cx="${n1(px)}" cy="${n1(py)}" r="5" fill="#2a86b3" stroke="#fff" stroke-width="2"/>`
       + `<rect x="${n1(cx-ac/2)}" y="${n1(cy)}" width="${ac}" height="${ah}" rx="4" fill="#12384b" stroke="#fff" stroke-width="2" paint-order="stroke"/><text class="pill" x="${n1(cx)}" y="${n1(cy+ah/2+4.5)}">${cartel}</text>`;
   }
