@@ -6,6 +6,16 @@ var CHART_ID = "telecabina-amancay";
 /* URL de la nota para compartir: completar con el link de WordPress cuando esté publicada */
 var NOTA_URL = "", NOTA_TITULO = "De cuatro a diez pasajeros por cabina, así será la nueva Amancay del cerro Catedral";
 var root = document.getElementById("rnTv");
+/* "Lee también" y otros módulos que el sitio inserta solo: si caen en el cabezal, pasan a después del primer párrafo, así la firma queda junto a la bajada */
+(function(){
+  var cab = root && root.querySelector(".enc-in"), primero = root && root.querySelector(".cuerpo > p"); if (!cab || !primero) return;
+  var propios = [].slice.call(cab.children).filter(function(n){ return n.matches("h1, .enc-baj, .enc-firmas"); });
+  var acomodar = function(){
+    [].slice.call(cab.children).forEach(function(n){ if (propios.indexOf(n) < 0) primero.parentNode.insertBefore(n, primero.nextSibling); });
+  };
+  acomodar();
+  if (window.MutationObserver) new MutationObserver(acomodar).observe(cab, { childList:true });
+})();
 // Compatibilidad con el bloque de WordPress anterior a la migración a WebP.
 root.querySelectorAll('.am-fotos a, .am-fotos img, .am-galpon img, #mapSvg image').forEach(el => {
   const attr = el.hasAttribute('src') ? 'src' : 'href';
