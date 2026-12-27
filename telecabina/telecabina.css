@@ -411,7 +411,7 @@ html:has(#rnTv .am-visor[open]) {overflow:hidden}
   #rnTv .enc { width:100%; padding:0 24px; background:#fff; }
   #rnTv .enc-in { --enc-w:1260px; max-width:var(--enc-w); margin:0 auto; padding:20px 0 40px; text-align:center; border-bottom:2px solid var(--black); display:flex; flex-direction:column; align-items:center; }
   #rnTv .enc h1 { margin:12px 0 0; font-family:var(--serif); font-size:50px; line-height:1.08; font-weight:700; color:var(--black); letter-spacing:-.005em; text-wrap:balance; max-width:1040px; }
-  #rnTv .enc .enc-baj { margin:16px 0 28px; max-width:820px; font-family:var(--serif); font-size:clamp(18px, 1.7vw, 21px); line-height:1.4; font-weight:400; color:#3d3b35; text-wrap:balance; }
+  #rnTv .enc .enc-baj { display:block; padding:0; border:0; background:none; font-style:normal; letter-spacing:normal; text-transform:none; margin:16px 0 28px; max-width:820px; font-family:var(--serif); font-size:clamp(18px, 1.7vw, 21px); line-height:1.4; font-weight:400; color:#3d3b35; text-wrap:balance; }
   #rnTv .enc + .nota { padding-top:48px; }
   #rnTv .enc-firmas { display:flex; align-items:center; justify-content:center; gap:14px; flex-wrap:wrap; }
   #rnTv .enc-fotos { display:flex; flex:none; }
@@ -435,3 +435,6 @@ html:has(#rnTv .am-visor[open]) {overflow:hidden}
     #rnTv .enc-fotos img { width:42px; height:42px; }
     #rnTv .enc-quien { font-size:14px; }
   }
+
+/* "Lee también" que inserta el sitio: se oculta solo dentro de la nota */
+#rnTv article.news.news--summary{ display:none !important; }
